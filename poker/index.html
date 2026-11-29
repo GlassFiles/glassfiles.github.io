@@ -397,7 +397,7 @@ body[data-skin=war]{--fa:#4a6690;--fb:#202f4b;--rail1:#8a95a1;--rail2:#4a525b;--
 .amr::-webkit-slider-thumb{width:44px;height:44px}.amr::-moz-range-thumb{width:44px;height:44px}
 .amgo{grid-column:1/-1;min-height:70px}
 /* == PART: auto-advance + check/fold (v14) == */
-.cfb{width:100%;min-height:56px;background:#59606a;font-size:calc(20px*var(--ts))}.cfb.sel{background:#1f6fe0;box-shadow:0 0 0 4px #ffd23c,0 5px 0 rgba(0,0,0,.4)}
+.cfrow{display:flex;gap:10px;width:100%}.cfrow .cfb{flex:1 1 0;min-width:0}.cfb{width:100%;min-height:56px;background:#59606a;font-size:calc(20px*var(--ts))}.cfb.sel{background:#1f6fe0;box-shadow:0 0 0 4px #ffd23c,0 5px 0 rgba(0,0,0,.4)}
 .acd{display:inline-flex;min-width:1.4em;justify-content:center;background:rgba(0,0,0,.3);border-radius:10px;padding:0 6px}
 .autorow .rbb{font-size:calc(20px*var(--ts));min-width:0}
 /* == END PART == */
@@ -2072,7 +2072,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='15.8';
+var VERSION='15.9';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -2755,6 +2755,11 @@ function handLine(h,hole,board){var cnt={},mx=0;h.cards.forEach(function(c){var 
  if(h.cat===0)return RS[mx].charAt(0).toUpperCase()+RS[mx].slice(1)+' high';
  if(h.cat===1){var p=0;for(var r in cnt)if(cnt[r]>=2)p=+r;var pk=pairKind(p,hole,board);return pk?pk+' ('+RW[p]+')':'Pair of '+RW[p]}
  return CATN[h.cat]}
+/* v15.9 (Guy, 29 Nov 2026 09:34): two pair where one pair is on the board is shown and said as his own pair, e.g. "Top pair (jacks). Pair on the board (sevens)." */
+function boardPairOf(hole,b,h){if(!h||h.cat!==2||!hole||!b||b.length<3)return null;var cnt={};h.cards.forEach(function(c){var r=rk(c);cnt[r]=(cnt[r]||0)+1});
+ var own=[],brd=[];Object.keys(cnt).forEach(function(r){if(cnt[r]<2)return;r=+r;(hole.some(function(c){return rk(c)===r})?own:brd).push(r)});return own.length===1&&brd.length===1?{own:own[0],board:brd[0]}:null}
+function shownCat(hole,b,h){return boardPairOf(hole,b,h)?1:h.cat}
+function shownKeys(hole,b,h){var bp=boardPairOf(hole,b,h);return bp?h.cards.filter(function(c){return rk(c)===bp.own}):keyCards(h)}
 function keyCards(h){var cnt={},mx=-1,mc=h.cards[0];h.cards.forEach(function(c){var r=rk(c);cnt[r]=(cnt[r]||0)+1;if(r>mx){mx=r;mc=c}});
  if(h.cat===0)return [mc];if(h.cat===1||h.cat===2||h.cat===3||h.cat===7)return h.cards.filter(function(c){return cnt[rk(c)]>=2});return h.cards}
 
@@ -2809,10 +2814,11 @@ function nutsHTML(){var u=ui.nuts;if(!u||u.pre||u.beat==null)return '';return u.
 var HITW=['','','two pair','three of a kind','a straight','a flush','a full house','four of a kind','a straight flush'],STREETW={3:'flop',4:'turn',5:'river'};
 function ownPart(hole,b){try{return PK.E0&&PK.E0.own?PK.E0.own(hole,b):true}catch(e){return true}}
 function madeSay(hole,b){var h=PK.made(hole,b);if(b.length===5&&PK.best&&PK.best(b).score>=h.score)return "You're playing the board.";
+ var bp=boardPairOf(hole,b,h);if(bp)return pairKind(bp.own,hole,b)+' ('+RW[bp.own]+'). Pair on the board ('+RW[bp.board]+').';
  if(h.cat>=2&&!ownPart(hole,b))return CATN[h.cat]+' on the board.';return handLine(h,hole,b)+'.'}
 function handSay(){var b=cxBoard();return b.length?handSayOf(cxHole(),b):startLine()}
 function handSayOf(hole,b){var h=PK.made(hole,b),pb=b.length===3?[]:b.slice(0,b.length-1),ph=PK.made(hole,pb),now=madeSay(hole,b);
- if(h.cat>=2&&h.cat>ph.cat&&ownPart(hole,b)&&now.indexOf('board')<0)return 'Great '+STREETW[b.length]+'! You hit '+HITW[h.cat]+'.';
+ if(h.cat>=2&&h.cat>ph.cat&&ownPart(hole,b)&&now.indexOf('board')<0&&!boardPairOf(hole,b,h))return 'Great '+STREETW[b.length]+'! You hit '+HITW[h.cat]+'.';
  if(pb.length>=3&&madeSay(hole,pb)===now)return '';return now}
 function flushWarn(hole,b){if(!b||b.length<3)return false;var n={};b.forEach(function(c){var s=sd(c);n[s]=(n[s]||0)+1});var three=Object.keys(n).some(function(s){return n[s]>=3});return three&&PK.made(hole,b).cat<5}
 function coachLine(){var m=ui.m,nm=cxName(),hs=handSay(),p=hs?[hs]:[],dr=drawInfo(),dn=dangerInfo(),mv=ui.adv.move;
@@ -2830,7 +2836,7 @@ function coachLine(){var m=ui.m,nm=cxName(),hs=handSay(),p=hs?[hs]:[],dr=drawInf
  return p.join(' ')}
 function step(){clearTimeout(ui.timer);var m=ui.m;if(m.over){endHand();return}
  if(m.toAct===1){ui.thinking=true;render();ui.timer=setTimeout(botMove,ui.delay)}
- else{ui.thinking=false;var L=PK.legal(m);if(cfFire(L.canCheck))return;/*v14 check/fold*/var eq=PK.equity(m.hole[0],m.board,500,ui.rng2);ui.read=null;if(L.call>0&&m.board.length>=3&&PK.facedRaise(m)){var RG=PK.RANGES[ui.level]||PK.RANGES[1];eq=PK.rangeEquity(m.hole[0],m.board,RG.top,RG.bluff,300,ui.rng2);ui.read={name:opp().n,bluff:RG.bluff}}else if(L.call>m.bb)eq*=0.85;ui.eq=eq;ui.L=L;ui.ins=PK.insight(m.hole[0],m.board);ui.nuts=ui.ins.pre?null:{isNuts:ui.ins.isNuts,beat:ui.ins.beatN,total:ui.ins.total};if(ui.nuts&&ui.nuts.isNuts)bfGet().nuts=true;ui.adv=PK.advise(m,eq,ui.ins,{hole:m.hole[0],board:m.board,lvl:ui.level,rng:ui.rng2,read:!!ui.read});render();if(ui.coach)say(coachLine())}}
+ else{ui.thinking=false;var L=PK.legal(m);if(cfFire(L))return;/*v14 check/fold*/var eq=PK.equity(m.hole[0],m.board,500,ui.rng2);ui.read=null;if(L.call>0&&m.board.length>=3&&PK.facedRaise(m)){var RG=PK.RANGES[ui.level]||PK.RANGES[1];eq=PK.rangeEquity(m.hole[0],m.board,RG.top,RG.bluff,300,ui.rng2);ui.read={name:opp().n,bluff:RG.bluff}}else if(L.call>m.bb)eq*=0.85;ui.eq=eq;ui.L=L;ui.ins=PK.insight(m.hole[0],m.board);ui.nuts=ui.ins.pre?null:{isNuts:ui.ins.isNuts,beat:ui.ins.beatN,total:ui.ins.total};if(ui.nuts&&ui.nuts.isNuts)bfGet().nuts=true;ui.adv=PK.advise(m,eq,ui.ins,{hole:m.hole[0],board:m.board,lvl:ui.level,rng:ui.rng2,read:!!ui.read});render();if(ui.coach)say(coachLine())}}
 function bubbleOf(e,callBefore){var t=e.type;if(t==='raise')return e.allin?{k:'allin',i:'flame',w:'ALL IN'}:{k:'raise',i:'up',w:callBefore>0?'RAISE':'BET'};
  return {k:t,i:t==='fold'?'hand':t==='check'?'tick':'thumb',w:t.toUpperCase()}}
 function botMove(){var m=ui.m;if(m.over||m.toAct!==1||ui.phase!=='play')return;var L=PK.legal(m),a=PK.botAct(m,ui.level,ui.rng2);PK.act(m,a);ui.bubble=bubbleOf(m.log[m.log.length-1],L.call);ui.thinking=false;step()}
@@ -2862,7 +2868,7 @@ function tableHTML(){if(ui.mode!=='h')return tableTHTML();
  var m=Object.create(ui.m);if(!m.bet){m.bet=[0,0];m.pot=0;m.board=[]}var inHand=ui.phase==='play'||ui.phase==='end',end=ui.phase==='end',res=m.result,show=(end||!!ui.ro)&&res&&!res.fold;
  var vals={bet0:m.bet[0],bet1:m.bet[1],pot:m.pot,stack0:m.stack[0],stack1:m.stack[1]};ui.pop={};for(var k in vals)if(vals[k]>(ui.prev[k]||0))ui.pop[k]=1;ui.prev=vals;
  var soft={},strong={},madeCat=-1;
- if(inHand){var mh=PK.made(m.hole[0],m.board);if(ui.coach){madeCat=mh.cat;if(ui.phase==='play')keyCards(mh).forEach(function(c){soft[c]=1})}if(show)madeCat=res.hands[0].cat}
+ if(inHand){var mh=PK.made(m.hole[0],m.board);if(ui.coach){madeCat=shownCat(m.hole[0],m.board,mh);if(ui.phase==='play')shownKeys(m.hole[0],m.board,mh).forEach(function(c){soft[c]=1})}if(show)madeCat=res.hands[0].cat}
  if(show&&res.winner<0)[0,1].forEach(function(w){res.hands[w].cards.forEach(function(c){strong[c]=1})});
  function cl(c,base){return base+(strong[c]?' glow':soft[c]?' soft':'')}
  var bub;
@@ -3303,14 +3309,30 @@ setInterval(autoPoll,250);
 /* == PART: check/fold (v14) == a toggle while it is not his turn; on his turn: check if legal, else fold, at once. Kept for this hand only (keyed to the hand). */
 function cfRef(){return ui.multi?ui.ctl:ui.m}
 function cfNo(){return ui.multi?(ui.mv&&ui.mv.handNo):ui.m.handNo}
-function cfOn(){var c=ui.cf;return !!(c&&c.on&&c.ref===cfRef()&&c.no===cfNo())}
+/* v15.9 (Guy, 29 Nov 2026 09:35 "it asks this even when no blind paid so it shud be call blind/fold"; 09:40 "check fold shud not persist to the next round"):
+   the pre-select names what will happen. Nothing to call: CHECK / FOLD. Something to call: FOLD, or CALL <amount> (cancelled by itself if the amount changes).
+   One decision only: cleared once it acts, when the betting round ends and at a new deal. */
+function cfSt(){if(ui.multi){var v=ui.mv;return v?v.street:-1}return ui.m?ui.m.street:-1}
+function cfToCall(){if(ui.multi){var v=ui.mv;if(!v||v.you<0||!v.seats)return 0;var me=v.seats[v.you],cur=0;v.seats.forEach(function(o){if(o.inHand&&o.bet>cur)cur=o.bet});return Math.max(0,Math.min(cur-(me.bet||0),me.stack))}
+ var m=ui.m;return m?Math.max(0,Math.min(m.bet[1]-m.bet[0],m.stack[0])):0}
+function cfOn(){var c=ui.cf;return !!(c&&c.on&&c.ref===cfRef()&&c.no===cfNo()&&c.st===cfSt()&&(c.kind!=='call'||c.amt===cfToCall()))}
+function cfKind(){return cfOn()?ui.cf.kind:null}
 function cfCan(){if(ui.multi){var v=ui.mv;if(!v||!v.started||v.over||v.you<0)return false;var s=v.seats[v.you];return !!s&&!!s.inHand&&!s.folded&&!s.out&&s.stack>0&&v.toAct!==v.you}
  var m=ui.m;return ui.phase==='play'&&!m.over&&m.toAct!==0&&m.stack[0]>0}
-function cfHTML(){if(!cfCan())return '';var on=cfOn();return '<button class="btn cfb'+(on?' sel':'')+'" data-cf="1" aria-pressed="'+on+'" aria-label="check or fold">'+(on?I('tick'):'')+'CHECK / FOLD</button>'}
-function cfToggle(){ui.cf=cfOn()?null:{ref:cfRef(),no:cfNo(),on:true};render();/* v15: a tick that lands as his own turn begins acts at once */if(cfOn()&&!cfCan()){if(ui.multi){var v=ui.mv;if(v&&!v.over&&v.toAct===v.you&&v.L)cfFire(v.L.canCheck)}else if(ui.phase==='play'&&ui.m&&!ui.m.over&&ui.m.toAct===0)cfFire(PK.legal(ui.m).canCheck)}}
-function cfFire(canCheck){if(!cfOn())return false;/* v14 review M1/M4: one action per decision, deferred so a nested step()/onTbl on the next street acts again; guests re-render */
+function cfBtn(kind,on,label,aria){return '<button class="btn cfb'+(on?' sel':'')+'" data-cf="'+kind+'" aria-pressed="'+on+'" aria-label="'+aria+'">'+(on?I('tick'):'')+label+'</button>'}
+function cfHTML(){if(!cfCan())return '';var k=cfKind(),tc=cfToCall();
+ if(tc<=0)return cfBtn('cf',k==='cf','CHECK / FOLD','check or fold');
+ var me=ui.multi?ui.mv.seats[ui.mv.you].stack:ui.m.stack[0],all=tc>=me;
+ return '<div class="cfrow">'+cfBtn('fold',k==='fold'||k==='cf','FOLD','fold')+cfBtn('call',k==='call',all?'ALL IN '+tc:'CALL '+tc,all?'all in '+tc:'call '+tc)+'</div>'}
+function cfToggle(kind){kind=kind==='fold'||kind==='call'?kind:'cf';var k=cfKind();
+ ui.cf=(k===kind||(kind==='fold'&&k==='cf'))?null:{ref:cfRef(),no:cfNo(),st:cfSt(),kind:kind,amt:cfToCall(),on:true};render();
+ /* v15: a tick that lands as his own turn begins acts at once */if(cfOn()&&!cfCan()){if(ui.multi){var v=ui.mv;if(v&&!v.over&&v.toAct===v.you&&v.L)cfFire(v.L)}else if(ui.phase==='play'&&ui.m&&!ui.m.over&&ui.m.toAct===0)cfFire(PK.legal(ui.m))}}
+function cfFire(L){if(!cfOn())return false;var c=ui.cf;
+ if(c.kind==='call'&&L.call!==c.amt){ui.cf=null;return false}/* the amount changed: cancelled, his turn as usual */
+ /* v14 review M1/M4: one action per decision, deferred so a nested step()/onTbl on the next street acts again; guests re-render */
  var m=ui.m,v=ui.mv,key=ui.multi?('t'+(v&&v.handNo)+':'+(v&&v.street)+':'+(v&&v.pot)+':'+(v&&v.L&&v.L.call)):('h'+m.handNo+':'+m.street+':'+m.pot+':'+m.log.length);if(ui.cfKey===key)return true;ui.cfKey=key;
- setTimeout(function(){if(!cfOn())return;var a={type:canCheck?'check':'fold'};if(ui.multi){if(ui.ctl)ui.ctl.act(a);render()}else playerAct(a)},0);return true}
+ var a={type:c.kind==='call'?'call':L.canCheck?'check':'fold'};
+ setTimeout(function(){if(!cfOn())return;ui.cf=null;if(ui.multi){if(ui.ctl)ui.ctl.act(a);render()}else playerAct(a)},0);return true}
 
 /* == END PART == */
 function codeFmt(c){return c}
@@ -3339,7 +3361,7 @@ function onTbl(){var c=ui.ctl;if(!c)return;var v=c.view;ui.mv=v;if(!v){ui.phase=
  ui.reb=v.seats.map(function(s){return s.rebuys});
  if(v.handNo!==ui.tHand){if(v.tour&&v.blindsUp)tourUp(v.sb,v.bb);/* v15 */if(ui.ro){var ro0=ui.ro,pv=ui.roV;roStop();if(pv&&pv.handNo===ro0.no&&pv.over){endT(pv);detectOut(pv)}}/* v14 review M3: a new hand mid-staging still finishes the old one */ui.tHand=v.handNo;ui.stats.hands++;clearTimeout(ui.sdT);ui.sd=null}
  ui.phase=v.over&&!(ui.ro&&ui.ro.no===v.handNo)?'end':'play';
- if(!v.over&&v.toAct===v.you&&v.L&&cfFire(v.L.canCheck))return;/*v14 check/fold*/
+ if(!v.over&&v.toAct===v.you&&v.L&&cfFire(v.L))return;/*v14 check/fold*/
  var fresh=false;
  if(!v.over&&v.toAct===v.you&&v.L){var key=v.handNo+':'+v.street+':'+v.L.call+':'+v.pot+':'+v.board.length;
   if(ui.ckey!==key){ui.ckey=key;fresh=true;var cc=TB.coach(v,ui.rng2,400);ui.eq=cc.eq;ui.ins=cc.ins;ui.adv=cc.adv;ui.nuts=cc.nuts||null;if(ui.nuts&&ui.nuts.isNuts)bfGet().nuts=true;ui.L=v.L;ui.nOpp=cc.nOpp;ui.read=cc.read?{name:v.seats[cc.read.seat].name,bluff:cc.read.bluff}:null;ui.dseat=-1;ui.cname='Someone';
@@ -3412,7 +3434,7 @@ function previewView(){var seats=[{name:ui.me.name,av:ui.me.av,kind:'human',lvl:
  return {you:0,button:-1,over:true,started:false,street:0,board:[],pot:0,toAct:-1,nAlive:0,handNo:0,seats:seats}}
 function tableTHTML(){var pv=!ui.multi||!ui.mv,v=pv?previewView():ui.mv,n=v.seats.length,pos=(window.innerWidth<700?POSN:POS)[n-1],sl=function(k){return (k-v.you+n)%n},onl=!pv&&ui.ctl&&ui.ctl.kind!=='local',r=v.over&&v.result?v.result:null,i,
  mc=v.seats[v.you].cards,played=v.started&&!pv,soft={},strong={},madeCat=-1,bestCat=-1;
- if(mc&&played&&(ui.coach||v.over)){var mh=PK.made(mc,v.board);madeCat=mh.cat;if(!v.over&&!v.seats[v.you].folded)keyCards(mh).forEach(function(c){soft[c]=1})}
+ if(mc&&played&&(ui.coach||v.over)){var mh=PK.made(mc,v.board);madeCat=v.over?mh.cat:shownCat(mc,v.board,mh);if(!v.over&&!v.seats[v.you].folded)shownKeys(mc,v.board,mh).forEach(function(c){soft[c]=1})}
  if(r&&!r.fold&&r.best!=null&&r.shown&&r.shown[r.best])bestCat=r.shown[r.best].cat;
  function cl(c,base){return base+(strong[c]?' glow':soft[c]?' soft':'')}
  function seat(i){var s=v.seats[i],me=i===v.you,cards='',cls='seat'+(me?' me':'')+(s.folded?' fold':'')+(s.out?' out':'')+(played&&!v.over&&v.toAct===i?' turn':''),fl=ui.flash&&ui.flash[i],st,nm=esc(me&&ui.me.name&&ui.me.name!=='You'&&ui.multi?ui.me.name:s.name),bm=s.kind==='bot'?/ (\d)$/.exec(nm):null;
@@ -3625,7 +3647,7 @@ document.addEventListener('visibilitychange',function(){try{if(document.hidden){
 document.addEventListener('click',function(e){SFX.unlock();var el=e.target.closest&&e.target.closest('[data-bg],[data-cf],[data-au],[data-df],[data-set],[data-rb],[data-amt],[data-in],[data-av],[data-on],[data-a],[data-go],[data-t],[data-mode],[data-lv],[data-i],[data-rep],[data-vs],[data-vp],[data-nq]');if(!el||el.disabled)return;
  var d=el.dataset;buzz();
  if(d.bg!==undefined){bgClose();return}
- if(d.cf!==undefined){cfToggle();return}/*v14 check/fold*/
+ if(d.cf!==undefined){cfToggle(d.cf);return}/*v14 check/fold*/
  if(d.au!==undefined){ui.auto=+d.au;lsSet(akey(),String(ui.auto));ui.autoK=null;render();return}/*v14 auto-advance*/
  if(d.a!==undefined||d.go!==undefined||d.set!==undefined||d.t==='settings'||d.t==='home'||d.t==='me'||d.t==='screen'||d['in']!==undefined||d.on!==undefined)stopVoice();
  if(d.set!==undefined){setClick(d.set);return}
