@@ -42,6 +42,12 @@ h2{font-size:20px;margin:18px 0 8px}
 .meter{height:8px;border-radius:4px;background:#0006;overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:var(--good)}
 .lessons{display:grid;gap:10px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:thin}
+.tab{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;font-size:14px;padding:8px 12px;max-width:170px}
+.tab.sel{background:var(--accent)}
+.tab .bar{height:5px;border-radius:3px;background:#0005;overflow:hidden}
+.tab .bar i{display:block;height:100%;background:var(--good)}
+.new{display:inline-block;background:#ff6b3d;color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle;transform:rotate(-3deg)}
 .lesson{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 14px}
 .lesson .n{flex:0 0 40px;height:40px;border-radius:50%;background:#0004;display:grid;place-items:center;font-weight:700}
 .lesson .t{flex:1}
@@ -101,6 +107,11 @@ textarea{width:100%;font:16px/1.4 inherit;border-radius:10px;border:0;padding:10
     <h1>First Keys</h1>
     <div class="muted">Short piano lessons. Notes fall towards the keys; play each one when it reaches them.</div>
 
+    <h2>Lessons</h2>
+    <div class="tabs" id="mod-tabs" role="tablist"></div>
+    <div class="lessons" id="lesson-list"></div>
+
+    <p class="muted" id="playing-on" style="margin:14px 0 0"></p>
     <h2>How will you play?</h2>
     <div class="inputs">
       <div class="card" id="in-screen">
@@ -122,15 +133,12 @@ textarea{width:100%;font:16px/1.4 inherit;border-radius:10px;border:0;padding:10
       </div>
     </div>
 
-    <h2>Lessons</h2>
-    <div class="lessons" id="lesson-list"></div>
-
     <div class="row" style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
       <button id="feedback-btn">Send feedback</button>
     </div>
 
     <div class="credits">
-      Piano sound: Salamander Grand Piano by Alexander Holm, licensed <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>; samples as prepared for Tone.js (MP3). Tunes: traditional, and Beethoven (1824), all in the public domain; arranged for this app. Version 0.1.2. Visits are counted — no cookies, no names.
+      Piano sound: Salamander Grand Piano by Alexander Holm, licensed <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>; samples as prepared for Tone.js (MP3). Tunes: traditional, and Beethoven (1824), all in the public domain; arranged for this app. Version 0.2.0. Visits are counted — no cookies, no names.
     </div>
   </div>
 </section>
@@ -148,6 +156,7 @@ textarea{width:100%;font:16px/1.4 inherit;border-radius:10px;border:0;padding:10
     <button id="mode-wait" class="sel">Wait for me</button>
     <button id="mode-go">Keep going</button>
     <button id="listen-btn">&#9654; Listen</button>
+    <button id="speed-btn">Speed 1×</button>
     <button id="names-btn">Letters: on</button>
     <button id="sound-btn">Note sound: on</button>
     <button id="flag-btn" aria-label="Report a problem with this lesson">&#x1F6A9;</button>
@@ -164,6 +173,7 @@ textarea{width:100%;font:16px/1.4 inherit;border-radius:10px;border:0;padding:10
   <h2 id="intro-title" style="margin-top:0">Lesson</h2>
   <p id="intro-text"></p>
   <p class="muted" id="intro-input"></p>
+  <div class="row"><button id="intro-speed">Speed 1×</button></div>
   <div class="row"><button class="primary" id="start-btn">Start</button></div>
 </div></div>
 
@@ -210,14 +220,18 @@ textarea{width:100%;font:16px/1.4 inherit;border-radius:10px;border:0;padding:10
 "use strict";
 /* == PART: usage tracker (GoatCounter, DES-673): visits and parts opened; no cookies, no names == */
 function countPart(part,title){ try{ window.goatcounter && window.goatcounter.count && window.goatcounter.count({path:"piano/"+part, title:title||part, event:true}); }catch(e){} }
-const VERSION = "0.1.2";
+const VERSION = "0.2.0";
 const EDITION = "test";
 const STORE = "pno_" + EDITION + "_";
 
 /* == PART: content == */
-// Each token: NOTE:beats (beats default 1). Melodies written out by hand for this app from
-// public-domain tunes; no notes copied from any other app.
-const LESSONS = [
+// Token: NOTE[:beats][/finger]; R:beats is a rest; | marks a bar line (checked by the tests against
+// the lesson's meter and pickup). Melodies written out by hand for this app from public-domain tunes,
+// each checked against an independent transcription (tests/check); no notes copied from any other app.
+// pos = the right thumb's key, lpos = the left thumb's key (finger numbers are counted from them).
+const NEW_UNTIL = "2026-12-07";   // "New!" markers show to the end of this day (phone games guide §13)
+const MODULES = [
+ {id:"m1", title:"First steps", lessons:[
   {id:"l1", title:"Meet C, D and E", sub:"Right hand, three notes", bpm:60,
    intro:"Find middle C: the white key just to the left of the two black keys in the middle. Right thumb on C (finger 1), finger 2 on D, finger 3 on E. The numbers on the falling notes are your fingers.",
    tune:"C4 D4 E4:2 E4 D4 C4:2 C4 D4 E4 D4 C4:4"},
@@ -236,14 +250,95 @@ const LESSONS = [
   {id:"l6", title:"Frère Jacques", sub:"Traditional French, a stretch", bpm:92,
    intro:"Your hand leaves home: A is one key above G, and the low G is below middle C. Notes without a number are outside the five-finger position.",
    tune:"C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2 G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4 C4 G4:0.5 A4:0.5 G4:0.5 F4:0.5 E4 C4 C4 G3 C4:2 C4 G3 C4:2"}
+ ]},
+ {id:"m2", title:"Left hand", isNew:true, lessons:[
+  {id:"m2a", title:"Left hand: C, D and E", sub:"Three notes below middle C", bpm:66, hand:"L", meter:4,
+   intro:"Now the left hand, an octave below middle C. Little finger (5) on C, finger 4 on D, finger 3 on E. Left-hand notes fall in green.",
+   tune:"C3 D3 E3:2 | E3 D3 C3:2 | C3 E3 D3 C3 | E3 D3 C3:2"},
+  {id:"m2b", title:"Left hand: all five", sub:"C to G, little finger to thumb", bpm:72, hand:"L", meter:4,
+   intro:"Add F (finger 2) and G (your thumb, finger 1). Up and back down, then a jump from C to E to G.",
+   tune:"C3 D3 E3 F3 | G3:4 | G3 F3 E3 D3 | C3:4 | C3 E3 G3:2 | G3 E3 C3:2"},
+  {id:"m2c", title:"Hot Cross Buns, left hand", sub:"Traditional", bpm:76, hand:"L", meter:4,
+   intro:"The tune you know from lesson 2, played by the left hand: fingers 3, 4 and 5.",
+   tune:"E3 D3 C3:2 | E3 D3 C3:2 | C3:0.5 C3:0.5 C3:0.5 C3:0.5 D3:0.5 D3:0.5 D3:0.5 D3:0.5 | E3 D3 C3:2"},
+  {id:"m2d", title:"Mary Had a Little Lamb", sub:"Traditional, left hand", bpm:84, hand:"L", meter:4,
+   intro:"A whole song for the left hand. It stays on C, D and E, with one hop up to G.",
+   tune:"E3 D3 C3 D3 | E3 E3 E3:2 | D3 D3 D3:2 | E3 G3 G3:2 | E3 D3 C3 D3 | E3 E3 E3 E3 | D3 D3 E3 D3 | C3:4"},
+  {id:"m2e", title:"Taking turns", sub:"Right hand, then left hand", bpm:72, hand:"both", meter:4,
+   intro:"Both hands on the keys: right thumb on middle C, left little finger on the C below. Purple notes are the right hand, green the left. They take turns, never together.",
+   tune:"C4 D4 E4:2 | C3 D3 E3:2 | E4 F4 G4:2 | E3 F3 G3:2 | G4 F4 E4 D4 | G3 F3 E3 D3 | C4:2 C3:2"}
+ ]},
+ {id:"m3", title:"Favourite tunes", isNew:true, lessons:[
+  {id:"m3a", title:"Twinkle, Twinkle, Little Star", sub:"French tune, 1761", bpm:88, meter:4,
+   intro:"Starts on middle C and jumps up to G. A is one key past your little finger: stretch for it, then come back.",
+   tune:"C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2 | G4 G4 F4 F4 | E4 E4 D4:2 | G4 G4 F4 F4 | E4 E4 D4:2 | C4 C4 G4 G4 | A4 A4 G4:2 | F4 F4 E4 E4 | D4 D4 C4:2"},
+  {id:"m3b", title:"Lightly Row", sub:"Traditional German", bpm:92, meter:4,
+   intro:"All five fingers in C position, no stretches. The middle part repeats D and E four times: keep it light.",
+   tune:"G4 E4 E4:2 | F4 D4 D4:2 | C4 D4 E4 F4 | G4 G4 G4:2 | G4 E4 E4:2 | F4 D4 D4:2 | C4 E4 G4 G4 | E4:4 | D4 D4 D4 D4 | D4 E4 F4:2 | E4 E4 E4 E4 | E4 F4 G4:2 | G4 E4 E4:2 | F4 D4 D4:2 | C4 E4 G4 G4 | C4:4"},
+  {id:"m3c", title:"London Bridge", sub:"Traditional", bpm:92, meter:4,
+   intro:"Starts on G with a little skip up to A. The long notes at the ends of the lines are two beats.",
+   tune:"G4:1.5 A4:0.5 G4 F4 | E4 F4 G4:2 | D4 E4 F4:2 | E4 F4 G4:2 | G4:1.5 A4:0.5 G4 F4 | E4 F4 G4:2 | D4:2 G4:2 | E4:2 C4:2"},
+  {id:"m3d", title:"Row, Row, Row Your Boat", sub:"Traditional", bpm:100, meter:3,
+   intro:"A rocking, rowing rhythm. In the middle the tune jumps up to high C and comes down in threes: \"merrily, merrily\".",
+   tune:"C4:1.5 C4:1.5 | C4 D4:0.5 E4:1.5 | E4 D4:0.5 E4 F4:0.5 | G4:3 | C5:0.5 C5:0.5 C5:0.5 G4:0.5 G4:0.5 G4:0.5 | E4:0.5 E4:0.5 E4:0.5 C4:0.5 C4:0.5 C4:0.5 | G4 F4:0.5 E4 D4:0.5 | C4:3"}
+ ]},
+ {id:"m4", title:"Christmas tunes", isNew:true, lessons:[
+  {id:"m4a", title:"Jingle Bells", sub:"Chorus, 1857", bpm:100, meter:4,
+   intro:"C position. Lots of E with finger 3: \"jingle bells, jingle bells\". The jump from G down to C is the same hand, no stretch.",
+   tune:"E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4 | F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | E4 D4 D4 E4 | D4:2 G4:2 | E4 E4 E4:2 | E4 E4 E4:2 | E4 G4 C4:1.5 D4:0.5 | E4:4 | F4 F4 F4:1.5 F4:0.5 | F4 E4 E4 E4:0.5 E4:0.5 | G4 G4 F4 D4 | C4:4"},
+  {id:"m4b", title:"Deck the Halls", sub:"Traditional Welsh, first line", bpm:92, meter:4,
+   intro:"Starts on G and walks down. Near the end the tune dips to B, just below middle C: reach for it with your thumb.",
+   tune:"G4:1.5 F4:0.5 E4 D4 | C4 D4 E4 C4 | D4:0.5 E4:0.5 F4:0.5 D4:0.5 E4:1.5 D4:0.5 | C4 B3 C4:2 | G4:1.5 F4:0.5 E4 D4 | C4 D4 E4 C4 | D4:0.5 E4:0.5 F4:0.5 D4:0.5 E4:1.5 D4:0.5 | C4 B3 C4:2"},
+  {id:"m4c", title:"We Wish You a Merry Christmas", sub:"Traditional English", bpm:96, meter:3, pickup:1, pos:"G4",
+   intro:"A move up: right thumb on the G above middle C. Three beats in a bar, and the high notes go past your little finger.",
+   tune:"G4 | C5 C5:0.5 D5:0.5 C5:0.5 B4:0.5 | A4 A4 A4 | D5 D5:0.5 E5:0.5 D5:0.5 C5:0.5 | B4 G4 G4 | E5 E5:0.5 F5:0.5 E5:0.5 D5:0.5 | C5 A4 G4:0.5 G4:0.5 | A4 D5 B4 | C5:2"},
+  {id:"m4d", title:"Joy to the World", sub:"1839, first line", bpm:72, pos:"G4",
+   intro:"The whole C scale, high C down to middle C, one key at a time. Start with your little finger on high C and let your hand walk down.",
+   tune:"C5:2 B4:1.5 A4:0.5 G4:3 F4 E4:2 D4:2 C4:3"}
+ ]},
+ {id:"m5", title:"Black keys and classics", isNew:true, lessons:[
+  {id:"m5a", title:"G position and F sharp", sub:"Your first black key", bpm:80, meter:4, pos:"G4",
+   intro:"Right thumb on G. Then meet F sharp (F♯): the black key just left of G. Reach it with your thumb tucked a little under.",
+   tune:"G4 A4 B4 C5 | D5:4 | D5 C5 B4 A4 | G4:4 | G4 F#4 G4 A4 | B4:2 G4:2 | D5 C5 B4 A4 | G4 F#4 G4:2"},
+  {id:"m5b", title:"Minuet in G", sub:"Petzold, about 1725", bpm:100, meter:3, pos:"G4",
+   intro:"A dance in three. The quick notes come in fours; the F sharp is the black key left of G.",
+   tune:"D5 G4:0.5 A4:0.5 B4:0.5 C5:0.5 | D5 G4 G4 | E5 C5:0.5 D5:0.5 E5:0.5 F#5:0.5 | G5 G4 G4 | C5 D5:0.5 C5:0.5 B4:0.5 A4:0.5 | B4 C5:0.5 B4:0.5 A4:0.5 G4:0.5 | F#4 G4:0.5 A4:0.5 B4:0.5 G4:0.5 | A4:3"},
+  {id:"m5c", title:"Für Elise", sub:"Beethoven, 1810, the opening", bpm:72, meter:3, pickup:1, pos:"A4",
+   intro:"The famous rocking start: E and D sharp, back and forth. Then the hand walks down, with short broken chords in between. Rests are silent: just wait.",
+   tune:"E5:0.5 D#5:0.5 | E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 | A4 R:0.5 C4:0.5 E4:0.5 A4:0.5 | B4 R:0.5 E4:0.5 G#4:0.5 B4:0.5 | C5 R:0.5 E4:0.5 E5:0.5 D#5:0.5 | E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 | A4 R:0.5 C4:0.5 E4:0.5 A4:0.5 | B4 R:0.5 E4:0.5 C5:0.5 B4:0.5 | A4:3"},
+  {id:"m5d", title:"Brahms' Lullaby", sub:"Brahms, 1868", bpm:84, meter:3, pickup:1,
+   intro:"Gentle and slow, three beats in a bar. It starts with two quick Es and climbs to high C.",
+   tune:"E4:0.5 E4:0.5 | G4:2 E4:0.5 E4:0.5 | G4:2 E4:0.5 G4:0.5 | C5 B4:1.5 A4:0.5 | A4 G4 D4:0.5 E4:0.5 | F4 D4 D4:0.5 E4:0.5 | F4:2 D4:0.5 F4:0.5 | B4:0.5 A4:0.5 G4 B4 | C5:3"}
+ ]}
 ];
-const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
-const FINGER = {60:1,62:2,64:3,65:4,67:5};
-function toMidi(s){const m=/^([A-G])(#|s)?(\d)$/.exec(s); if(!m) throw new Error("bad note "+s);
-  return 12*(+m[3]+1)+[0,2,4,5,7,9,11]["CDEFGAB".indexOf(m[1])]+(m[2]?1:0);}
-function parseTune(str){let t=0;return str.trim().split(/\s+/).map(tok=>{const [n,b]=tok.split(":");const d=b?+b:1;const o={midi:toMidi(n),time:t,dur:d,state:"todo"};t+=d;return o;});}
-function noteName(m){return NAMES[m%12];}
-LESSONS.forEach(L=>{L.notes=parseTune(L.tune);});
+const LESSONS = [];
+MODULES.forEach(M=>M.lessons.forEach((L,i)=>{ L.module=M; L.num=i+1; LESSONS.push(L); }));
+const NAMES = ["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"];
+const WHITE = m=>[0,2,4,5,7,9,11].includes(((m%12)+12)%12);
+function toMidi(s){const m=/^([A-G])(#|s|b)?(\d)$/.exec(s); if(!m) throw new Error("bad note "+s);
+  return 12*(+m[3]+1)+[0,2,4,5,7,9,11]["CDEFGAB".indexOf(m[1])]+(m[2]==="b"?-1:m[2]?1:0);}
+function spell(s){const m=/^([A-G])(#|s|b)?/.exec(s); return m[1]+(m[2]==="b"?"♭":m[2]?"♯":"");}
+function fingerFor(L,midi,hand){
+  if(!WHITE(midi)) return 0;
+  const thumb=toMidi(hand==="L"?(L.lpos||"G3"):(L.pos||"C4")); let k=0, m=thumb;
+  while(k<5){ if(m===midi) return k+1; m+= hand==="L"?-1:1; while(!WHITE(m)) m+= hand==="L"?-1:1; k++; }
+  return 0;
+}
+function parseTune(L){
+  let t=0, barStart=0; const notes=[], bars=[];
+  for(const tok of L.tune.trim().split(/\s+/)){
+    if(tok==="|"){ bars.push(+(t-barStart).toFixed(4)); barStart=t; continue; }
+    const [nb,fs]=tok.split("/"); const [n,b]=nb.split(":"); const d=b?+b:1;
+    if(n==="R"){ t+=d; continue; }
+    const midi=toMidi(n), hand = L.hand==="L" ? "L" : (L.hand==="both" && midi<60 ? "L" : "R");
+    notes.push({midi, name:spell(n), time:t, dur:d, hand, finger: fs!==undefined ? +fs : fingerFor(L,midi,hand), state:"todo"}); t+=d;
+  }
+  if(L.tune.includes("|")) bars.push(+(t-barStart).toFixed(4));
+  return {notes, bars};
+}
+function noteName(m){return NAMES[((m%12)+12)%12];}
+LESSONS.forEach(L=>{ const p=parseTune(L); L.notes=p.notes; L.bars=p.bars; });
+function isNewNow(){ const d=new Date(); const today=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); return today<=NEW_UNTIL; }
 
 /* == PART: player record == */
 const save = {
@@ -251,7 +346,8 @@ const save = {
   set(k,v){try{localStorage.setItem(STORE+k,JSON.stringify(v));}catch(e){}}
 };
 let best = save.get("best",{});   // {lessonId:{stars,score,streak}}  never goes down
-const prefs = Object.assign({names:true,mode:"wait",input:"screen"}, save.get("prefs",{}));
+const prefs = Object.assign({names:true,mode:"wait",input:"screen",speed:1,tab:"m1"}, save.get("prefs",{}));
+const SPEEDS=[0.75,1,1.25,1.5,2];
 
 /* == PART: audio (piano sampler and effects) == */
 const Audio_ = {
@@ -351,7 +447,7 @@ const Game = {
   },
   stop(){ this.running=false; },
   next(){ return this.notes.find(n=>n.state==="todo"); },
-  spb(){ return 60/this.L.bpm; },
+  spb(){ return 60/(this.L.bpm*(prefs.speed||1)); },
   frame(ts){
     if(!this.running) return;
     const dt=Math.min(0.1,(ts-this.lastTs)/1000); this.lastTs=ts; let adv=dt/this.spb();
@@ -380,7 +476,7 @@ const Game = {
       if(this.mode==="wait" && this.t<cand.time) this.t=cand.time; // catching it early is fine
       UI.flash(this.streak>=5&&this.streak%5===0?("Streak "+this.streak+"!"):(timing===100?"Yes!":"Good"),"good"); UI.hud(); return "ok";
     } else {
-      this.wrong++; this.triedThis=true; this.streak=0; UI.flash("That was "+noteName(m)+", look for "+noteName(cand.midi),"bad"); UI.hud(); return "bad";
+      this.wrong++; this.triedThis=true; this.streak=0; UI.flash("That was "+noteName(m)+", look for "+cand.name,"bad"); UI.hud(); return "bad";
     }
   },
   finish(){
@@ -405,6 +501,8 @@ var UI; UI = {
     prefs.input="screen"; this.mark("screen");
     $("back-btn").onclick=()=>history.back();
     $("mode-wait").onclick=()=>this.setMode("wait"); $("mode-go").onclick=()=>this.setMode("go");
+    const nextSpeed=()=>{ const i=SPEEDS.indexOf(prefs.speed); prefs.speed=SPEEDS[(i+1)%SPEEDS.length]; save.set("prefs",prefs); this.labels(); };
+    $("speed-btn").onclick=nextSpeed; $("intro-speed").onclick=nextSpeed;
     $("names-btn").onclick=()=>{prefs.names=!prefs.names; save.set("prefs",prefs); this.labels();};
     $("sound-btn").onclick=()=>{this.appSound=!this.appSound; this.labels();};
     $("listen-btn").onclick=()=>this.listen();
@@ -426,11 +524,18 @@ var UI; UI = {
     this.appSound=true; this.labels(); this.micShow(); this.route();
   },
   list(){
-    $("lesson-list").innerHTML = LESSONS.map((L,i)=>{const s=(best[L.id]||{}).stars||0;
-      return `<button class="lesson" data-l="${i}"><span class="n">${i+1}</span><span class="t">${L.title}<small>${L.sub}</small></span><span class="stars" aria-label="${s} of 3 stars">${"★".repeat(s)}<span class="off">${"★".repeat(3-s)}</span></span></button>`;}).join("");
+    const NEWB='<span class="new">New!</span>', fresh=isNewNow();
+    if(!MODULES.find(M=>M.id===prefs.tab)) prefs.tab="m1";
+    $("mod-tabs").innerHTML = MODULES.map(M=>{ const got=M.lessons.reduce((a,L)=>a+((best[L.id]||{}).stars||0),0), max=M.lessons.length*3;
+      return `<button class="tab${M.id===prefs.tab?" sel":""}" role="tab" aria-selected="${M.id===prefs.tab}" data-m="${M.id}"><span>${M.title}${M.isNew&&fresh?NEWB:""}</span><span class="bar" aria-label="${got} of ${max} stars"><i style="width:${Math.round(100*got/max)}%"></i></span></button>`; }).join("");
+    document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{ prefs.tab=b.dataset.m; save.set("prefs",prefs); this.list(); });
+    const M=MODULES.find(M=>M.id===prefs.tab);
+    $("lesson-list").innerHTML = M.lessons.map(L=>{const s=(best[L.id]||{}).stars||0; const i=LESSONS.indexOf(L);
+      return `<button class="lesson" data-l="${i}"><span class="n">${L.num}</span><span class="t">${L.title}<small>${L.sub}</small></span><span class="stars" aria-label="${s} of 3 stars">${"★".repeat(s)}<span class="off">${"★".repeat(3-s)}</span></span></button>`;}).join("");
     document.querySelectorAll(".lesson").forEach(b=>b.onclick=()=>{ Audio_.unlock(); this.open(LESSONS[+b.dataset.l]); });
   },
-  mark(which){ ["screen","midi","mic"].forEach(k=>$("in-"+k).classList.toggle("chosen",k===which)); },
+  mark(which){ ["screen","midi","mic"].forEach(k=>$("in-"+k).classList.toggle("chosen",k===which));
+    $("playing-on").textContent = "Playing with: " + {screen:"the keys on this screen", midi:"your keyboard by cable", mic:"the microphone"}[which] + ". Change it below."; },
   async pick(which){
     Audio_.unlock();
     if(which==="screen"){ prefs.input="screen"; Input.stopMic(); this.appSound=true; }
@@ -457,7 +562,9 @@ var UI; UI = {
     if(!on){ this.micMeter(0); if(s && prefs.input==="mic"){ s.textContent="Microphone off. It turns on when a lesson starts and off when it ends."; s.className="state"; } }
   },
   micMeter(r){ const el=$("mic-meter"); if(el) el.style.width=Math.min(100,r*600)+"%"; },
-  labels(){ $("names-btn").textContent="Letters: "+(prefs.names?"on":"off"); $("sound-btn").textContent="Note sound: "+(this.appSound?"on":"off");
+  labels(){ const sp="Speed "+String(prefs.speed).replace(/^0/,"")+"×", nb=isNewNow()?'<span class="new">New!</span>':"";
+    $("speed-btn").innerHTML=sp+nb; $("intro-speed").innerHTML=sp+" (tap to change)"+nb;
+    $("names-btn").textContent="Letters: "+(prefs.names?"on":"off"); $("sound-btn").textContent="Note sound: "+(this.appSound?"on":"off");
     $("mode-wait").classList.toggle("sel",prefs.mode==="wait"); $("mode-go").classList.toggle("sel",prefs.mode==="go"); this.buildKeys(); },
   setMode(m){ prefs.mode=m; Game.mode=m; save.set("prefs",prefs); this.labels(); },
   route(){
@@ -466,15 +573,16 @@ var UI; UI = {
     else { Game.stop(); Input.stopMic(); ["intro","done","report","howto"].forEach(id=>$(id).classList.remove("on")); this.list(); show("home"); }
   },
   open(L,replace){
-    countPart("lesson-"+(LESSONS.indexOf(L)+1), "Lesson "+(LESSONS.indexOf(L)+1));
+    { const ev = L.module.id==="m1" ? "lesson-"+L.num : "lesson-"+L.id; countPart(ev, L.module.title+" "+L.num+": "+L.title); }
     this.cur=L; const ms=L.notes.map(n=>n.midi); let lo=Math.min(...ms), hi=Math.max(...ms);
-    const white=m=>[0,2,4,5,7,9,11].includes(m%12);
+    const white=WHITE;
     while(!white(lo)) lo--; while(!white(hi)) hi++;
     const span=[...Array(hi-lo+1).keys()].filter(i=>white(lo+i)).length;
     if(span<=5){ lo--; while(!white(lo)) lo--; hi++; while(!white(hi)) hi++; }
     this.range=[lo,hi];
     try{ replace? history.replaceState({},"","#play") : history.pushState({},"","#play"); }catch(e){ location.hash="#play"; }
-    show("play"); $("play-title").textContent=L.title; this.buildKeys(); Game.stop(); Game.L=L; Game.notes=L.notes.map(n=>Object.assign({},n)); Game.t=-Game.lead; this.draw(Game);
+    show("play"); $("play-title").textContent=L.title;
+    if(prefs.tab!==L.module.id){ prefs.tab=L.module.id; save.set("prefs",prefs); } this.buildKeys(); Game.stop(); Game.L=L; Game.notes=L.notes.map(n=>Object.assign({},n)); Game.t=-Game.lead; this.draw(Game);
     $("intro-title").textContent=L.title; $("intro-text").textContent=L.intro;
     $("intro-input").textContent = {screen:"Playing on the screen keys.", midi:"Playing on your keyboard by cable.", mic:"The microphone is listening: play one note at a time."}[prefs.input];
     $("intro").classList.add("on"); this.hud();
@@ -528,11 +636,12 @@ var UI; UI = {
       const yBottom=hitY-(n.time-G.t)*pxb, hgt=Math.max(18,n.dur*pxb-6), y=yBottom-hgt;
       if(yBottom<-10||y>r.height+10) continue;
       const pad=p.white?6:2, x=offX+p.x+pad, wd=p.w-pad*2;
-      ctx.fillStyle = n.state==="hit"?"#3fd18a":n.state==="miss"?"#6b6488":(n===nx&&G.mode==="wait"&&G.t>=n.time-0.001?"#c4b2ff":"#8f6bff");
+      const waitingOn = n===nx&&G.mode==="wait"&&G.t>=n.time-0.001;
+      ctx.fillStyle = n.state==="hit"?"#3fd18a":n.state==="miss"?"#6b6488": n.hand==="L" ? (waitingOn?"#9ff0e0":"#22a98f") : (waitingOn?"#c4b2ff":"#8f6bff");
       if(n.state==="hit") ctx.globalAlpha=0.35;
       roundRect(ctx,x,y,wd,hgt,8); ctx.fill(); ctx.globalAlpha=1;
       if(hgt>=18&&n.state!=="hit"){ ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="bottom"; ctx.font="bold 15px system-ui,sans-serif";
-        const f=FINGER[n.midi]; const label=(prefs.names?noteName(n.midi):"")+(f?(prefs.names?" ":"")+f:""); ctx.fillText(label,x+wd/2,yBottom-4); }
+        const f=n.finger; const label=(prefs.names?n.name:"")+(f?(prefs.names?" ":"")+f:""); ctx.fillText(label,x+wd/2,yBottom-4); }
     }
     if(G.t<0){ ctx.fillStyle="#fff"; ctx.font="bold 40px system-ui"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(String(Math.ceil(-G.t)),r.width/2,r.height*0.22); }
     if(DEBUG) dbg();
@@ -581,7 +690,7 @@ if(DEBUG) setInterval(dbg,250);
 
 UI.init();
 /* == PART: test hooks (test edition only) == */
-window.__pno={Game,UI,Input,detectPitch,LESSONS,MIC,Audio_};
+window.__pno={Game,UI,Input,detectPitch,LESSONS,MODULES,MIC,Audio_,prefs,SPEEDS,isNewNow,NEW_UNTIL};
 </script>
 <script data-goatcounter="https://glassfiles.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
