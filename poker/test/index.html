@@ -2071,7 +2071,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='15.9';
+var VERSION='16.0';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -2892,7 +2892,7 @@ function creditHTML(){return ''}
 function sideHTML(){var m=ui.m;
  if(ui.phase==='menu'&&ui.onl)return onlHTML();
  if(ui.phase==='menu'){var p='<div class="picks">'+[1,2,3].map(function(l,i){var o=oppFor(l),im=o.p;return '<button class="pick'+(ui.level===i+1?' sel':'')+'" data-lv="'+(i+1)+'" aria-label="'+o.n+'"><div class="avatar'+(i===0?' wob':'')+'">'+(im?'<img alt="" src="'+im+'">':AV[i])+'</div><div class="nm">'+o.n+'</div>'+starsHTML(o.s)+'</button>'}).join('')+'</div>';
-  var sp=SKINS[ui.skin].images.splash;return xcountHTML()+(sp?'<img alt="" src="'+sp+'" style="width:100%;border-radius:12px">':'')+chooserHTML()+(ui.mode==='h'?p:'')+(ui.onl?'':onlBtns()+'<button class="btn big" data-go="deal">'+I('play')+'DEAL</button>')+creditHTML()}
+  var sp=SKINS[ui.skin].images.splash;return xcountHTML()+(sp?'<img alt="" src="'+sp+'" style="width:100%;border-radius:12px">':'')+chooserHTML()+(ui.mode==='h'?p:'')+(ui.onl?'':onlBtns()+'<button class="btn big" data-go="deal">'+I('play')+'DEAL</button>')+'<button class="btn pcbtn" data-set="pcopen">🎉 Party chip pile'+newTag2()+'</button>'+creditHTML()}
  if(ui.multi&&!ui.mv)return '<div class="bigpic" data-pic="wait">'+I('hourglass')+'</div>';
  if(ui.phase==='end')return ui.multi&&ui.mv?endTHTML():endHTML();
  var mine=ui.multi&&ui.mv?(!ui.mv.over&&ui.mv.toAct===ui.mv.you&&!!ui.mv.L&&!!ui.adv):(!m.over&&m.toAct===0&&ui.phase==='play');
@@ -3536,15 +3536,86 @@ function hlPostH(m,pre){if(!pre||!hlCur)return;var l=m.log[m.log.length-1];if(!l
 function hlSave(){var s=lsGet(SK('hands'))||'';try{var b=new Blob([s],{type:'application/x-ndjson'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='poker-hands-'+new Date().toISOString().slice(0,10)+'.jsonl';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500)}catch(e){}}
 function hlCopy(){var s=lsGet(SK('hands'))||'';try{navigator.clipboard.writeText(s).then(function(){ui.hlMsg='Copied '+hlCount()+' hands';render()},function(){ui.hlMsg='Copy did not work here: use Save';render()})}catch(e){ui.hlMsg='Copy did not work here: use Save';render()}}
 /* == END PART == */
+/* == PART: party chip pile (v16.0; Guy 29 Nov 2026 16:43 "so Tate is going to have a party ... add in the chips he's got ... how many people are playing and how long he has ... work out the most optimal starting chip stack and also a blinds format, and whether that's by time or by rounds")
+   For a real game round a real table: Tate types the chips in his box, the players and the time; the page works out each player's starting stack (exact chips) and a blinds schedule by time,
+   with the same schedule in hands as the other way. Nothing leaves the device; the answers are kept under SK('party'). No money anywhere. == */
+var PC_DEN=[1,5,10,25,50,100,500,1000,5000,10000,25000,100000,1000000];
+function pcFmt(n){return n>=1000000&&n%1000000===0?(n/1000000)+'M':n>=1000&&n%1000===0?(n/1000)+'K':fmtN(n)}
+function pcLoad(){var s=null;try{s=JSON.parse(localStorage.getItem(SK('party'))||'null')}catch(e){}if(!s||typeof s!=='object')s={};if(!s.c||typeof s.c!=='object')s.c={};return {c:s.c,n:s.n||'',t:s.t||''}}
+function pcSave(s){lsSet(SK('party'),JSON.stringify(s))}
+function pcNice(x,unit,prev){var best=0,bd=1e9,e,m,v,M=[1,1.5,2,2.5,3,4,5,6,8];for(e=0;e<9;e++)for(m=0;m<M.length;m++){v=Math.round(M[m]*Math.pow(10,e));if(v%unit||v<=prev)continue;var dd=Math.abs(Math.log(v/x));if(dd<bd){bd=dd;best=v}}
+ return best||Math.max(prev+unit,Math.ceil(x/unit)*unit)}
+function pcGcd(a,b){while(b){var t=a%b;a=b;b=t}return a}
+/* exact change for one stack S from the chips each player can have (av), as close as possible to a sensible spread:
+   about 10 of the smallest chip, enough of each middle chip to change two of the next one up, the rest in the biggest (a small exact search; S is at most a few hundred chip units) */
+function pcFill(S,U,av){var g=U.reduce(pcGcd,0),V=S/g,i,d,t={},sum=0;if(V!==Math.floor(V)||V>4000)return null;
+ for(i=0;i<U.length;i++){d=U[i];t[d]=i===U.length-1?0:Math.min(av[d],i===0?10:Math.ceil(2*U[i+1]/d),Math.floor(0.4*S/d));sum+=t[d]*d}
+ if(U.length){d=U[U.length-1];t[d]=Math.max(0,Math.round((S-sum)/d))}
+ var INF=1e9,cost=[0],from=[],v,n;for(v=1;v<=V;v++)cost.push(INF);
+ for(i=0;i<U.length;i++){d=U[i];var u=d/g,nc=[],ch=[];for(v=0;v<=V;v++){nc.push(INF);ch.push(0)}
+  for(v=0;v<=V;v++){if(cost[v]>=INF)continue;for(n=i===0?Math.min(av[d],8,Math.floor(V/u)):0;n<=av[d]&&v+n*u<=V;n++){var c2=cost[v]+100*Math.abs(n-t[d])+n;if(c2<nc[v+n*u]){nc[v+n*u]=c2;ch[v+n*u]=n}}}
+  from.push(ch);cost=nc}
+ if(cost[V]>=INF)return null;var cnt={};v=V;for(i=U.length-1;i>=0;i--){d=U[i];n=from[i][v];cnt[d]=n;v-=n*d/g}return cnt}
+function pcPlan(c,N,T){var out={ok:false};N=Math.floor(N);T=Math.floor(T);
+ if(!(N>=2)){out.msg='Type how many people are playing (2 or more).';return out}
+ if(!(T>=15)){out.msg='Type how long you have, in minutes (15 or more).';return out}
+ var av={},U=[],i,d;PC_DEN.forEach(function(x){var k=Math.max(0,Math.floor(+c[x]||0));av[x]=Math.floor(k/N)});
+ var D=PC_DEN.filter(function(x){return av[x]>0});if(!D.length){out.msg='Not enough chips yet: type how many of each chip you have.';return out}
+ var depth=T<=30?20:T<=60?30:T<=90?40:T<=120?50:T<=180?75:100,best=null;
+ /* try each chip as the small blind; keep the plan that reaches the depth wanted with a stack of about 15 to 40 chips; a tie goes to the bigger chip */
+ D.forEach(function(u){if(av[u]<4)return;var UU=D.filter(function(x){return x>=u}),sm=0;UU.forEach(function(x){sm+=av[x]*x});var BB=2*u,St=Math.min(depth*BB,sm);if(St<10*BB)return;
+  var steps=[100,50,25,10,5,1].map(function(k){return k*u}).filter(function(x){return x<=St/10}),cn=null,SS=0,jj,vv;if(!steps.length)steps=[u];
+  for(jj=0;jj<steps.length&&!cn;jj++)for(vv=Math.floor(St/steps[jj])*steps[jj];vv>=10*BB&&!cn;vv-=steps[jj]){cn=pcFill(vv,UU,av);if(cn)SS=vv}
+  if(!cn)return;var chips=0;UU.forEach(function(x){chips+=cn[x]||0});var dep=SS/BB,sc=Math.max(0,depth-dep)*2+Math.max(0,chips-40)+Math.max(0,15-chips);
+  if(!best||sc<best.sc||(sc===best.sc&&u>best.u))best={u:u,U:UU,S:SS,cnt:cn,sc:sc}});
+ if(!best){var any=D.some(function(u){return av[u]>=4});out.msg=any?'Not enough chips for '+N+' players: each would start with under 10 big blinds. Fewer players, or more chips?':'Not enough chips for '+N+' players. Fewer players, or more chips?';return out}
+ var d0=best.u,BB0=2*d0,S=best.S,cnt=best.cnt;U=best.U;
+ var C=S*N,end=Math.max(BB0*2,C/20),Ls=[30,20,15,12,10],L=10,k=Math.floor(T/10),r=0;
+ for(i=0;i<Ls.length;i++){var kk=Math.floor(T/Ls[i]);if(kk<3)continue;var rr=Math.pow(end/BB0,1/(kk-1));if(rr<=1.55){L=Ls[i];k=kk;r=rr;break}}
+ if(!r){L=T<60?Math.max(5,Math.floor(T/6)):10;k=Math.floor(T/L);r=Math.pow(end/BB0,1/Math.max(1,k-1))}
+ var lv=[],prev=0;for(i=0;i<k+3;i++){var bb=i===0?BB0:pcNice(BB0*Math.pow(r,i),2*d0,prev);lv.push({n:i+1,sb:bb/2,bb:bb,at:i*L,extra:i>=k});prev=bb}
+ var up=null;if(U.length>1)for(i=0;i<lv.length;i++)if(lv[i].sb>=10*d0&&lv[i].sb%U[1]===0){up={lvl:lv[i].n,d:d0};break}
+ var hpl=Math.max(2,Math.round(L*25/60));
+ out.ok=true;out.N=N;out.T=T;out.S=S;out.cnt=cnt;out.U=U;out.bb0=BB0;out.depth=Math.round(S/BB0);out.L=L;out.k=k;out.levels=lv;out.hands=hpl;out.orbits=Math.max(1,Math.round(hpl/N));out.up=up;out.C=C;
+ out.left=PC_DEN.filter(function(x){return (+c[x]||0)>0}).map(function(x){return [x,Math.floor(+c[x]||0)-(cnt[x]||0)*N]}).filter(function(a){return a[1]>0});out.tables=N>10?Math.ceil(N/9):1;return out}
+function pcClock(m){return Math.floor(m/60)+':'+('0'+(m%60)).slice(-2)}
+function pcOutHTML(s){var p=pcPlan(s.c,+s.n,+s.t);if(!p.ok)return '<div class="pcmsg" data-pcmsg="1">'+p.msg+'</div>';
+ var h='<div class="pcres" data-pcok="1"><div class="pch">Each player starts with <b data-pcs="1">'+fmtN(p.S)+'</b> <small>('+p.depth+' big blinds)</small></div><div class="pcstack">'
+  +p.U.filter(function(d){return p.cnt[d]>0}).map(function(d){return '<span class="pcch"><b>'+p.cnt[d]+'</b> × <span class="pcc">'+pcFmt(d)+'</span></span>'}).join('')+'</div>'
+  +(p.tables>1?'<div class="pcnote">'+p.N+' players is too many for one table: use '+p.tables+' tables, and move players across as tables get short.</div>':'')
+  +'<div class="pch">Blinds go up every <b data-pcl="1">'+p.L+' minutes</b></div><div class="pcnote">Set a timer on a phone. You can also go by hands: every '+p.hands+' hands (about '+(p.orbits===1?'once':p.orbits+' times')+' round the table), but then the game may not end on time.</div>'
+  +'<table class="pctab" data-pctab="1"><tr><th>Level</th><th>Blinds</th><th>Starts</th></tr>'
+  +p.levels.map(function(l){return '<tr'+(l.extra?' class="pcx"':'')+'><td>'+l.n+'</td><td>'+fmtN(l.sb)+' / '+fmtN(l.bb)+'</td><td>'+(l.at===p.T?'time\'s up':pcClock(l.at))+'</td></tr>'}).join('')+'</table>'
+  +'<div class="pcnote">Faded levels are for after your time is up. If you must stop, the player with the most chips wins.'+(p.up?' From level '+p.up.lvl+' the '+pcFmt(p.up.d)+' chips are too small to matter: swap them for bigger ones.':'')+'</div>'
+  +(p.left.length?'<div class="pcnote">Left in the box: '+p.left.map(function(a){return a[1]+' × '+pcFmt(a[0])}).join(', ')+'. Keep them for change.</div>':'')+'</div>';return h}
+function pcHTML(){var s=ui.pcS||(ui.pcS=pcLoad());
+ var cells=PC_DEN.map(function(d){return '<label class="pccell"><span class="pcc">'+pcFmt(d)+'</span><input id="pc-'+d+'" data-pcin="'+d+'" type="number" inputmode="numeric" min="0" step="1" enterkeyhint="next" placeholder="0" value="'+(s.c[d]||'')+'" aria-label="how many '+fmtN(d)+' chips"></label>'}).join('');
+ return '<div class="setov" data-pc="1" role="dialog" aria-label="party chips"><div class="setcard pccard"><div class="settit">🎉 PARTY CHIP PILE</div>'
+  +'<div class="pcnote">For a real game with friends. Count the chips in your box: how many of each.</div><div class="pcgrid">'+cells+'</div>'
+  +'<div class="pcgrid two"><label class="pccell"><span class="pcl">Players</span><input id="pc-n" data-pcin="n" type="number" inputmode="numeric" min="2" max="30" placeholder="6" value="'+(s.n||'')+'" enterkeyhint="next"></label>'
+  +'<label class="pccell"><span class="pcl">Minutes</span><input id="pc-t" data-pcin="t" type="number" inputmode="numeric" min="15" max="600" placeholder="120" value="'+(s.t||'')+'" enterkeyhint="done"></label></div>'
+  +'<div id="pcout" aria-live="polite">'+pcOutHTML(s)+'</div>'
+  +'<button class="btn big setok" data-set="pcclose" aria-label="ok">'+I('tick')+'</button></div></div>'}
+function pcInput(el){var s=ui.pcS||(ui.pcS=pcLoad()),k=el.getAttribute('data-pcin'),v=el.value.replace(/[^0-9]/g,'');if(k==='n')s.n=v;else if(k==='t')s.t=v;else{if(v)s.c[k]=+v;else delete s.c[k]}pcSave(s);var o=document.getElementById('pcout');if(o)o.innerHTML=pcOutHTML(s)}
+document.addEventListener('input',function(e){if(e.target&&e.target.getAttribute&&e.target.getAttribute('data-pcin'))pcInput(e.target)});
+try{document.head.insertAdjacentHTML('beforeend','<style>.pccard{gap:8px}.pcgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.pcgrid.two{margin-top:4px}.pccell{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border-radius:12px;padding:4px 6px;min-width:0}'
+ +'.pcc{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:44px;padding:0 4px;border-radius:22px;border:3px dashed rgba(255,255,255,.75);background:#7a2b22;color:#fff;font-weight:900;font-size:calc(15px*var(--ts));flex:none}'
+ +'.pcl{flex:none;font-weight:900;font-size:calc(15px*var(--ts))}.pccell input{flex:1 1 auto;min-width:0;width:100%;height:44px;font-size:max(16px,calc(18px*var(--ts)));font-weight:800;border-radius:10px;border:2px solid #caa24a;background:#fff8e6;color:#1d130c;padding:0 8px;touch-action:manipulation}'
+ +'.pcnote{font-size:calc(14px*var(--ts));opacity:.9;line-height:1.35}.pcmsg{background:rgba(0,0,0,.3);border-radius:12px;padding:10px;font-weight:800;font-size:calc(16px*var(--ts))}.pcres{display:flex;flex-direction:column;gap:8px;background:rgba(0,0,0,.25);border-radius:14px;padding:10px}'
+ +'.pch{font-size:calc(18px*var(--ts));font-weight:800}.pch b{color:#ffd23c}.pcstack{display:flex;flex-wrap:wrap;gap:6px}.pcch{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:calc(16px*var(--ts))}.pcch .pcc{height:36px;min-width:44px}'
+ +'.pctab{width:100%;border-collapse:collapse;font-size:calc(16px*var(--ts))}.pctab th,.pctab td{padding:5px 4px;text-align:left;border-bottom:1px solid rgba(255,255,255,.15)}.pctab tr.pcx td{opacity:.55}.pcbtn{margin-top:8px;width:100%;min-height:52px;background:#7a2b22}</style>')}catch(e){}
+/* == END PART == */
+
 
 /*TEST-HOOKS-BEGIN*/
 window.__v158h={count:function(){return hlCount()},lines:function(){return (lsGet(SK('hands'))||'').split('\n').filter(function(x){return x})}};
 window.__v158={on:function(){return BDAY},forMe:function(){return bdayForMe()},splash:function(){return PS===BDAY_IMG.PS},xg:function(){return XMAS_IMG.XG===BDAY_IMG.XG}};
 window.__v157={on:function(){return XMAS},line:function(){return xmasLine()},same:function(){return P1===XMAS_IMG.P1&&P8===XMAS_IMG.P8&&P9===XMAS_IMG.P9&&P2===XMAS_IMG.P2&&P11===XMAS_IMG.P11&&PT===XMAS_IMG.PT&&PS===XMAS_IMG.PS}};
-window.__v154={flushWarn:function(h,b){return flushWarn(h,b)},nums:function(x){var o=ui.adv;ui.adv=x;var h=numsHTML();ui.adv=o;return h},madeSay:function(h,b){return madeSay(h,b)},handSayOf:function(h,b){return handSayOf(h,b)}};
+window.__pc={plan:pcPlan,out:pcOutHTML,load:pcLoad,nice:pcNice};window.__v154={flushWarn:function(h,b){return flushWarn(h,b)},nums:function(x){var o=ui.adv;ui.adv=x;var h=numsHTML();ui.adv=o;return h},madeSay:function(h,b){return madeSay(h,b)},handSayOf:function(h,b){return handSayOf(h,b)}};
 window.__v153={pairKind:function(p,h,b){return pairKind(p,h,b)},handLine:function(h,o,b){return handLine(h,o,b)},map:function(l){return PHR.map(l)},ids:function(){return PHR.ids()},phase:function(){return musicPhase()},pv:function(v){return mPhaseView(v)},phu:function(m){return mPhaseHU(m)},theme:function(){return musicTheme()},sets:function(){return MSETS},url:function(){return MUSIC_URL},info:function(){return SFX.info()},ui:function(){return {mstyle:ui.mstyle,tmode:ui.tmode,tspeed:ui.tspeed}},coachLine:function(){return coachLine()}};
 /*TEST-HOOKS-END*/
 /* v15.3: a New! tag on what changed, shown to the end of 3 Dec 2026 (the release approach: New! for at least a week) */
+function newTag2(){return Date.now()<Date.UTC(2026,11,13)?'<span class="newt" data-new="1">New!</span>':''}
 function newTag(){return Date.now()<Date.UTC(2026,11,4)?'<span class="newt" data-new="1">New!</span>':''}
 try{document.head.insertAdjacentHTML('beforeend','<style>[data-row=mstyle] .setb{white-space:normal;line-height:1.15}[data-row=mstyle] .setb small{display:block;white-space:normal}.newt{display:inline-block;margin-left:8px;background:#e0342b;color:#fff;border-radius:9px;padding:0 7px;font-size:.8em;font-weight:900;vertical-align:middle}</style>')}catch(e){}
 try{document.head.insertAdjacentHTML('beforeend','<style>.felt>.tbadge{position:absolute;left:50%;top:calc(var(--rw,12px) + 2px);transform:translateX(-50%);z-index:8;background:rgba(0,0,0,.62);color:#ffd23c;font-weight:900;font-size:calc(14px*min(var(--ts),1.05));/* v15.3: tournament is the default now; the level badge must fit at Larger text */border-radius:12px;padding:2px 10px;white-space:nowrap;pointer-events:none;max-width:96%;overflow:hidden;text-overflow:ellipsis}.tbpop{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:86;display:flex;align-items:center;gap:10px;background:var(--panel,#2a1c12);color:#ffd23c;border:4px solid #ffd23c;border-radius:18px;padding:10px 18px;font-weight:900;font-size:calc(28px*var(--ts));white-space:nowrap;pointer-events:none;animation:pop .3s;box-shadow:0 8px 24px rgba(0,0,0,.6)}.tbpop .ic{font-size:34px}.tplaces{display:flex;flex-direction:column;gap:4px;width:100%;max-width:360px}.tptit{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:calc(24px*var(--ts));color:#ffd23c}.tpr{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.28);border-radius:10px;padding:4px 10px;font-weight:800;font-size:calc(18px*var(--ts))}.tpr b{min-width:3em;color:#ffd23c}.tourrow{margin-top:4px}</style>')}catch(e){}
@@ -3589,7 +3660,7 @@ function introHTML(){var s=ui.intro,i;
  return '<div class="intro entry"><div class="entrow"><button class="mechip" data-in="who" aria-label="you"><span class="mepic">'+profPic()+'</span><span class="lb">'+esc(ui.me.name)+'</span></button><button class="hb" data-t="badges" aria-label="badges">'+I('trophy')+'</button><button class="hb" data-t="settings" aria-label="settings">'+I('gear')+'</button></div><div class="big3">'
   +'<button class="entbtn ph learn" data-in="learn" style="background-image:url('+PE.learn+')"><span class="ribbon">SOON</span><span class="lb">POKER TUITION</span></button>'
   +'<button class="entbtn ph guided" data-in="guided" style="background-image:url('+PE.guided+')"><span class="lb">GUIDED PLAY</span></button>'
-  +'<button class="entbtn ph plain" data-in="plain" style="background-image:url('+PE.plain+')"><span class="lb">JUST POKER</span></button></div></div>'}
+  +'<button class="entbtn ph plain" data-in="plain" style="background-image:url('+PE.plain+')"><span class="lb">JUST POKER</span></button></div><button class="btn pcbtn entpc" data-set="pcopen">🎉 Party chip pile'+newTag2()+'</button></div>'}
 function introClick(x){
  if(x==='play'){if(ui.intro!=='splash')return;ui.intro=ui.meSaved?'entry':'who';ui.whoBack='entry';ui.nmDraft=null}
  else if(x==='who'){ui.intro='who';ui.whoBack='entry';ui.nmDraft=null}
@@ -3598,7 +3669,7 @@ function introClick(x){
  else if(x==='back')ui.intro='entry';
  else if(x==='guided'||x==='plain'){ui.coach=x==='guided';save();ui.intro=null}
  render()}
-function overlayHTML(){return (ui.settings?settingsHTML():'')+(ui.badges?badgesHTML():'')+(ui.leaveAsk?leaveHTML():'')}
+function overlayHTML(){return (ui.pc?pcHTML():'')+(ui.settings?settingsHTML():'')+(ui.badges?badgesHTML():'')+(ui.leaveAsk?leaveHTML():'')}
 function render(){if(ui.down&&Date.now()-ui.down<10000){ui.pendR=1;return}ui.pendR=0;render0();try{syncHist()}catch(e){}}
 function relDown(){if(!ui.down)return;ui.down=0;if(ui.pendR){clearTimeout(ui.pendT);ui.pendT=setTimeout(function(){if(ui.pendR&&!ui.down)render()},120)}}
 document.addEventListener('pointerdown',function(){ui.down=Date.now()},true);
@@ -3612,7 +3683,7 @@ function settingsHTML(){var sz=[[1,'Normal'],[1.15,'Large'],[1.3,'Larger']];
  return '<div class="setov" data-settings="1" role="dialog" aria-label="settings"><div class="setcard"><div class="settit">'+I('gear')+'SETTINGS</div><div data-version="1" style="text-align:center;opacity:.75;font-weight:700;font-size:calc(14px*var(--ts))">Version '+VERSION+' · coach: engine E0</div>'
   +'<div class="setlab">Text size</div><div class="setrow" data-row="size">'+sz.map(function(x,i){return '<button class="setb'+(ui.ts===x[0]?' sel':'')+'" data-set="size:'+x[0]+'" aria-pressed="'+(ui.ts===x[0])+'"><span class="aa" style="font-size:'+(18+i*4)+'px">Aa</span>'+x[1]+'</button>'}).join('')+'</div>'
   +'<div class="setlab">Text style</div><div class="setrow two" data-row="font"><button class="setb'+(ui.font==='default'?' sel':'')+'" data-set="font:default" aria-pressed="'+(ui.font==='default')+'"><span class="aa">Aa</span>Current font</button><button class="setb lexb'+(ui.font==='lexend'?' sel':'')+'" data-set="font:lexend" aria-pressed="'+(ui.font==='lexend')+'"><span class="aa">Aa</span>Lexend<small>(easy-read)</small></button></div>'
-  +'<div class="setlab">More</div><div class="setrow two" data-row="more"><button class="setb" data-t="me" aria-label="you"><span class="mepic sm">'+profPic()+'</span>You</button><button class="setb" data-t="screen" aria-label="screen">'+(ui.screen==='table'?I('dice')+'Make a hand':I('cards')+'Back to the table')+'</button><button class="setb" data-t="skin" aria-label="skin">'+I('brush')+'Table look</button><button class="setb'+(ui.vpanel?' sel':'')+'" data-t="voice" aria-label="voice">'+I('voice')+'Voice</button><button class="setb wide" data-t="badges" aria-label="badges">'+I('trophy')+'Badges '+bgCount()+'/'+BDS.length+'</button></div>'+(ui.vpanel?vpanelHTML():'')
+  +'<div class="setlab">More</div><div class="setrow two" data-row="more"><button class="setb" data-t="me" aria-label="you"><span class="mepic sm">'+profPic()+'</span>You</button><button class="setb" data-t="screen" aria-label="screen">'+(ui.screen==='table'?I('dice')+'Make a hand':I('cards')+'Back to the table')+'</button><button class="setb" data-t="skin" aria-label="skin">'+I('brush')+'Table look</button><button class="setb'+(ui.vpanel?' sel':'')+'" data-t="voice" aria-label="voice">'+I('voice')+'Voice</button><button class="setb wide" data-set="pcopen" aria-label="party chips">🎉 Party chip pile</button><button class="setb wide" data-t="badges" aria-label="badges">'+I('trophy')+'Badges '+bgCount()+'/'+BDS.length+'</button></div>'+(ui.vpanel?vpanelHTML():'')
   +'<div class="setlab">Music</div><div class="setrow two" data-row="music"><button class="setb'+(ui.music?' sel':'')+'" data-set="music:1" aria-pressed="'+ui.music+'">On</button><button class="setb'+(ui.music?'':' sel')+'" data-set="music:0" aria-pressed="'+!ui.music+'">Off</button></div>'
   +'<div class="setlab">Hand log'+newTag()+'</div><div class="setrow two" data-row="hlog"><button class="setb" data-set="hlsave">Save ('+hlCount()+' hands)</button><button class="setb" data-set="hlcopy">'+(ui.hlMsg||'Copy')+'</button></div>'
   +'<div class="setlab">Music style'+newTag()+'</div><div class="setrow two" data-row="mstyle">'+[['auto','Auto','Christmas in Dec'],['tavern','Tavern',''],['christmas','Christmas',''],['metal','Metal','']].map(function(x){return '<button class="setb'+(ui.mstyle===x[0]?' sel':'')+'" data-set="mstyle:'+x[0]+'" aria-pressed="'+(ui.mstyle===x[0])+'">'+x[1]+(x[2]?'<small>('+x[2]+')</small>':'')+'</button>'}).join('')+'</div>'
@@ -3622,6 +3693,8 @@ function leaveTable(){ui.leaveAsk=false;stopTable();onlStop();clearTimeout(ui.ti
 function setClick(x){var m;
  if(x==='close')ui.settings=false;
  else if(x==='bclose')ui.badges=false;
+ else if(x==='pcopen'){ui.settings=false;ui.pc=true}
+ else if(x==='pcclose')ui.pc=false;
  else if((m=/^size:(1|1\.15|1\.3)$/.exec(x))){ui.ts=+m[1];lsSet(SK('ts'),m[1]);applyText()}
  else if(x==='font:lexend'||x==='font:default'){ui.font=x.slice(5);lsSet(SK('font'),ui.font);applyText()}
  else if(x==='music:1'||x==='music:0'){ui.music=x==='music:1';lsSet(SK('music'),ui.music?'1':'0');SFX.musicSync()}
@@ -3636,12 +3709,13 @@ function setClick(x){var m;
 var H={armed:false};
 try{H.armed=!!(history.state&&history.state.pks)}catch(e){}
 function inGame(){return ui.screen==='table'&&(ui.multi||ui.phase==='play'||ui.phase==='end')}
-function canUp(){return !!(ui.leaveAsk||ui.badges||ui.settings||ui.screen==='make'||inGame()||ui.intro==='learn'||ui.intro==='who'||(ui.onl&&!ui.multi)||(!ui.intro&&!ui.fast))}
+function canUp(){return !!(ui.leaveAsk||ui.badges||ui.pc||ui.settings||ui.screen==='make'||inGame()||ui.intro==='learn'||ui.intro==='who'||(ui.onl&&!ui.multi)||(!ui.intro&&!ui.fast))}
 function armHist(){try{history.pushState({pks:1},'');H.armed=true}catch(e){}}
 function syncHist(){if(!H.armed&&canUp())armHist()}
 function upOne(){
  if(ui.leaveAsk){ui.leaveAsk=false;render();return true}
  if(ui.badges){ui.badges=false;render();return true}
+ if(ui.pc){ui.pc=false;render();return true}
  if(ui.settings){ui.settings=false;render();return true}
  if(ui.screen==='make'){ui.screen='table';render();return true}
  if(inGame()){ui.leaveAsk=true;stopVoice();render();return true}
