@@ -2132,7 +2132,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.6';
+var VERSION='16.9';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -2845,7 +2845,7 @@ function numsHTML(){var a=ui.adv,p=a&&a.pay,q=a&&a.pre;if(!a)return '';var r=fun
  else{t='CHECK '+r(p.ev.check)+(p.ev.half!=null?' · BET '+p.size.half+': '+r(p.ev.half):'')+(p.ev.full!=null?' · BET '+p.size.full+': '+r(p.ev.full):'')+(p.ev.geo!=null&&p.size.geo!=null?' · BOOK SIZE '+p.size.geo+': '+r(p.ev.geo):'')+(p.ev.allin!=null?' · ALL IN '+p.size.allin+': '+r(p.ev.allin):'');src='BOOK pp.51, 86-88 · '+est}
  if(a.source)src=String(a.source).toUpperCase();
  return '<div class="nums" data-nums="'+(q?'pre':p?p.mode:'none')+'">'+t+(t?'<br>':'')+'<span class="src">'+src+'</span></div>'}
-function whyOf(mv,sz,n){if(ui.adv&&ui.adv.pre){if(mv==='raise')return ui.adv.pre.jam?['flame','SHORT STACK']:['flame','GOOD START'];if(mv==='fold')return ['hand','WEAK START'];if(mv==='call')return ['tag',ui.adv.limp?'JUST THE BLIND':'GOOD PRICE'];return ['cards','FREE CARD']}if(mv==='bet'&&ui.adv&&ui.adv.why==='protect')return ['hand','PUSH THEM OUT'];if(mv==='call'&&ui.adv&&ui.adv.later>0)return ['coin','PAYS LATER'];if(mv==='raise'||(mv==='bet'&&sz==='big'))return ['flame','VERY STRONG'];if(mv==='bet')return ['coin','HE PAYS'];if(mv==='call')return ['tag',ui.adv&&ui.adv.limp?'JUST THE BLIND':'GOOD PRICE'];if(mv==='fold')return ['hand','BAD PRICE'];return n&&n.cardsToCome===0?['cards','SHOW CARDS']:['cards','FREE CARD']}
+function whyOf(mv,sz,n){if(ui.adv&&ui.adv.pre){if(mv==='raise')return ui.adv.pre.jam?['flame','SHORT STACK']:['flame','GOOD START'];if(mv==='fold')return ['hand','WEAK START'];if(mv==='call')return ['tag',advLimp()?'JUST THE BLIND':'GOOD PRICE'];return ['cards','FREE CARD']}if(mv==='bet'&&ui.adv&&ui.adv.why==='protect')return ['hand','PUSH THEM OUT'];if(mv==='call'&&ui.adv&&ui.adv.later>0)return ['coin','PAYS LATER'];if(mv==='raise'||(mv==='bet'&&sz==='big'))return ['flame','VERY STRONG'];if(mv==='bet')return ['coin','HE PAYS'];if(mv==='call')return ['tag',advLimp()?'JUST THE BLIND':'GOOD PRICE'];if(mv==='fold')return ['hand','BAD PRICE'];return n&&n.cardsToCome===0?['cards','SHOW CARDS']:['cards','FREE CARD']}
 var THN=['','a pair','two pair','three of a kind','a straight','a flush','a full house','four of a kind','a straight flush'];
 function szPic(sz){var c=CC[25],n=sz==='big'?7:3,t='';for(var i=0;i<n;i++)t+='<i class="chip" style="--c:'+c[0]+';--e:'+c[1]+';--t:'+c[2]+'"></i>';return '<span class="sz szpile" data-size="'+sz+'"><div class="col">'+t+'</div></span>'}
 function nA(w){return (/^[aeiou]/.test(w)?'an ':'a ')+w}
@@ -2892,7 +2892,7 @@ function coachLine(){var m=ui.m,nm=cxName(),hs=handSay(),p=hs?[hs]:[],dr=drawInf
  if(!cxBoard().length&&ui.adv.seat)p.splice(1,0,cap(ui.adv.seat.toLowerCase())+'.');/* p[0] is the start line before the flop (handSay never empty there) */
  if(ui.nuts&&ui.nuts.isNuts)p.push('The nuts. Nothing beats you.');
  if(FA)p.push(nm+' is all in.');
- p.push(mv==='check'?(ui.ins.cardsToCome===0?'Check. Show the cards.':'Check. See the next card for free.'):mv==='bet'?(ui.adv&&ui.adv.why==='protect'?(AI?'All in. Make them fold or pay.':'Bet. Make them pay to chase.'):AI?'All in. '+nm+' calls with worse.':sz==='book'?'Bet '+ui.adv.amount+'. '+nm+' pays with worse.':sz==='big'?'Very strong. Bet big.':'Bet small. '+nm+' pays with worse.'):mv==='raise'?(ui.adv.pre?'Good start. '+(ui.adv.pre.k>0?(ui.adv.pre.k===1?'One player':cap(NUMW[Math.min(ui.adv.pre.k,20)])+' players')+' left to act. ':'')+(ui.adv.pre.jam||AI?'Short stack. All in.':'Raise.'):AI?'Very strong. All in.':'Very strong. Raise.'):mv==='call'?(AI?'All in. Call.':ui.adv&&ui.adv.limp?'Limp. Just call the blind.':ui.adv&&ui.adv.later>0?'Call. If you hit, '+nm+' pays more.':'Good price. Call.'):(ui.adv.pre?'Weak start. Fold.':ui.read?(ui.read.bluff===0?ui.read.name+' only bets good hands. Fold.':ui.read.name+' bet. Your hand is too weak. Fold.'):'Bad price. Fold.'));
+ p.push(mv==='check'?(ui.ins.cardsToCome===0?'Check. Show the cards.':'Check. See the next card for free.'):mv==='bet'?(ui.adv&&ui.adv.why==='protect'?(AI?'All in. Make them fold or pay.':'Bet. Make them pay to chase.'):AI?'All in. '+nm+' calls with worse.':sz==='book'?'Bet '+ui.adv.amount+'. '+nm+' pays with worse.':sz==='big'?'Very strong. Bet big.':'Bet small. '+nm+' pays with worse.'):mv==='raise'?(ui.adv.pre?'Good start. '+(ui.adv.pre.k>0?(ui.adv.pre.k===1?'One player':cap(NUMW[Math.min(ui.adv.pre.k,20)])+' players')+' left to act. ':'')+(ui.adv.pre.jam||AI?'Short stack. All in.':'Raise.'):AI?'Very strong. All in.':'Very strong. Raise.'):mv==='call'?(AI?'All in. Call.':advLimp()?'Limp. Just call the blind.':ui.adv&&ui.adv.later>0?'Call. If you hit, '+nm+' pays more.':'Good price. Call.'):(ui.adv.pre?'Weak start. Fold.':ui.read?(ui.read.bluff===0?ui.read.name+' only bets good hands. Fold.':ui.read.name+' bet. Your hand is too weak. Fold.'):'Bad price. Fold.'));
  return p.join(' ')}
 function step(){clearTimeout(ui.timer);var m=ui.m;if(m.over){endHand();return}
  if(m.toAct===1){ui.thinking=true;render();ui.timer=setTimeout(botMove,ui.delay)}
@@ -2961,7 +2961,7 @@ function sideHTML(){var m=ui.m;
  if(ui.coach){
   if(mine){var k=Math.round(ui.eq*10),need=ui.adv.need,n2=Math.ceil(need*10-1e-9),d1='',d2='';
    for(var i=0;i<10;i++){d1+='<i class="'+(i<k?'g':'')+'"></i>';d2+='<i class="'+(i<n2?'o':'')+'"></i>'}
-   var mv=ui.adv.move,vk=mv==='raise'?'bet':mv,vi={bet:'up',check:'tick',call:'thumb',fold:'hand'}[vk],vw=ui.adv.allIn?'ALL IN':ui.adv.limp?'LIMP':mv==='raise'?'RAISE':mv.toUpperCase();if(ui.adv.allIn)vi='flame';
+   var mv=ui.adv.move,vk=mv==='raise'?'bet':mv,vi={bet:'up',check:'tick',call:'thumb',fold:'hand'}[vk],vw=ui.adv.allIn?'ALL IN':advLimp()?'LIMP':mv==='raise'?'RAISE':mv.toUpperCase();if(ui.adv.allIn)vi='flame';
    var ins=ui.ins,dn=dangerInfo(),dr=drawInfo(),why=whyOf(mv,ui.adv.size,ins),rows='';
    rows+='<div class="drow" style="color:#4cf07e">'+I('trophy')+'<div class="dots">'+d1+'</div><div class="frac">'+k+' / 10</div></div>';
    if(dn&&dn.k>=1){var dd='';for(var q=0;q<10;q++)dd+='<i class="'+(q<dn.k?'r':'')+'"></i>';
@@ -2975,7 +2975,7 @@ function sideHTML(){var m=ui.m;
  var a='<div class="acts">';
  var L=mine?(ui.multi?ui.mv.L:PK.legal(m)):null,adv=mine&&ui.coach?ui.adv.move:'';
  a+='<button class="btn fold'+(adv==='fold'?' pulse':'')+'" data-a="fold"'+(mine&&L.call>0?'':' disabled')+'>'+bimg('fold')+'FOLD</button>';
- if(mine&&L.call>0)a+='<button class="btn call'+(adv==='call'?' pulse':'')+'" data-a="call">'+(ui.adv&&ui.adv.allIn&&ui.adv.move==='call'?bimg('allin')+'ALL IN':ui.coach&&ui.adv&&ui.adv.limp&&ui.adv.move==='call'?bimg('call')+'LIMP':bimg('call')+'CALL')+pile(L.call,{me:0}).replace('class="pilebox','class="pilebox x')+'</button>';
+ if(mine&&L.call>0)a+='<button class="btn call'+(adv==='call'?' pulse':'')+'" data-a="call">'+(ui.adv&&ui.adv.allIn&&ui.adv.move==='call'?bimg('allin')+'ALL IN':ui.coach&&advLimp()&&ui.adv.move==='call'?bimg('call')+'LIMP':bimg('call')+'CALL')+pile(L.call,{me:0}).replace('class="pilebox','class="pilebox x')+'</button>';
  else a+='<button class="btn call'+(adv==='check'?' pulse':'')+'" data-a="check"'+(mine?'':' disabled')+'>'+bimg('check')+'CHECK</button>';
  var g='';
  if(mine&&L.canRaise){var sm=ui.multi?L.half:PK.sizeTo(m,.5),bg=ui.multi?L.full:PK.sizeTo(m,1),al=L.maxTo,list=[];
@@ -2984,7 +2984,7 @@ function sideHTML(){var m=ui.m;
   list.forEach(function(e,ix){var w=e[1]==='al'?'ALL IN':verb;g+='<button class="btn bet'+(pul&&ix===pi?' pulse':'')+'" data-a="raise" data-to="'+e[0]+'">'+'<span style="display:flex;align-items:center;gap:4px">'+bimg(e[1]==='al'?'allin':(verb==='RAISE'?'raise':'bet'))+w+'</span>'+pile(e[0],{})+'</button>'})}
  a+='<div class="greens">'+g+'</div>'+(mine&&L.canRaise?amtHTML(L,list,pi):'')+'</div>';
  var vh='';
- if(vinfo&&mine){var vl=vinfo.mv==='fold'?'FOLD':vinfo.mv==='check'?'CHECK':vinfo.mv==='call'?(ui.adv.allIn?'ALL IN':ui.adv.limp?'LIMP':'CALL'):null;
+ if(vinfo&&mine){var vl=vinfo.mv==='fold'?'FOLD':vinfo.mv==='check'?'CHECK':vinfo.mv==='call'?(ui.adv.allIn?'ALL IN':advLimp()?'LIMP':'CALL'):null;
   if(vl===null){var bkx=ui.adv.bookSize&&ui.adv.bookSize.amount?ui.adv.bookSize:null,bkax=bkx&&L?Math.max(L.minTo,Math.min(L.maxTo,Math.round(bkx.amount/5)*5)):0,amt=0;
    if(ui.adv.allIn||ui.adv.size==='allin')vl='ALL IN';
    else{amt=ui.adv.size==='book'&&bkax?bkax:(list&&list[pi]?list[pi][0]:0);vl=amt&&L&&amt>=L.maxTo?'ALL IN':(L&&L.call>0?'RAISE':'BET')+(amt?' '+amt:'')}}
@@ -3372,6 +3372,10 @@ function cfNo(){return ui.multi?(ui.mv&&ui.mv.handNo):ui.m.handNo}
 /* v15.9 (Guy, 29 Nov 2026 09:35 "it asks this even when no blind paid so it shud be call blind/fold"; 09:40 "check fold shud not persist to the next round"):
    the pre-select names what will happen. Nothing to call: CHECK / FOLD. Something to call: FOLD, or CALL <amount> (cancelled by itself if the amount changes).
    One decision only: cleared once it acts, when the betting round ends and at a new deal. */
+/* v16.9 (Guy 3 Dec 2026 09:48 "if u re calling a raise.. it shudne say limp"; 09:59 "when i was the small blind and someone had raised before me"): the engines mark a call
+   of no more than the big blind as a limp, which is also true when a short player has gone all in for less than the big blind before him. The page then says CALL, not LIMP
+   (button, badge and coach line). The advice itself is unchanged. */
+function advLimp(){if(!ui.adv||!ui.adv.limp)return false;var v=ui.multi?ui.mv:null;if(v&&v.seats)return !v.seats.some(function(x,i){return i!==v.you&&x.inHand&&!x.folded&&x.stack===0&&x.bet>0});var m=ui.m;if(m&&m.stack)return !(m.stack[1]===0&&m.bet[1]>0);return true}
 function cfSt(){if(ui.multi){var v=ui.mv;return v?v.street:-1}return ui.m?ui.m.street:-1}
 function cfToCall(){if(ui.multi){var v=ui.mv;if(!v||v.you<0||!v.seats)return 0;var me=v.seats[v.you],cur=0;v.seats.forEach(function(o){if(o.inHand&&o.bet>cur)cur=o.bet});return Math.max(0,Math.min(cur-(me.bet||0),me.stack))}
  var m=ui.m;return m?Math.max(0,Math.min(m.bet[1]-m.bet[0],m.stack[0])):0}
@@ -3603,7 +3607,7 @@ function hlCopy(){var s=lsGet(SK('hands'))||'';try{navigator.clipboard.writeText
 /*TEST-HOOKS-BEGIN*/
 window.__v158h={count:function(){return hlCount()},lines:function(){return (lsGet(SK('hands'))||'').split('\n').filter(function(x){return x})}};
 window.__v158={on:function(){return BDAY},forMe:function(){return bdayForMe()},splash:function(){return PS===BDAY_IMG.PS},xg:function(){return XMAS_IMG.XG===BDAY_IMG.XG}};
-window.__v157={bones:function(){return [P12===P12_XMAS,typeof AVP!=='undefined'&&AVP.bones===P12]},on:function(){return XMAS},line:function(){return xmasLine()},same:function(){return P1===XMAS_IMG.P1&&P8===XMAS_IMG.P8&&P9===XMAS_IMG.P9&&P2===XMAS_IMG.P2&&P11===XMAS_IMG.P11&&PT===XMAS_IMG.PT&&PS===XMAS_IMG.PS}};
+window.__v169={advLimp:function(){return advLimp()}};window.__v157={bones:function(){return [P12===P12_XMAS,typeof AVP!=='undefined'&&AVP.bones===P12]},on:function(){return XMAS},line:function(){return xmasLine()},same:function(){return P1===XMAS_IMG.P1&&P8===XMAS_IMG.P8&&P9===XMAS_IMG.P9&&P2===XMAS_IMG.P2&&P11===XMAS_IMG.P11&&PT===XMAS_IMG.PT&&PS===XMAS_IMG.PS}};
 window.__v154={flushWarn:function(h,b){return flushWarn(h,b)},nums:function(x){var o=ui.adv;ui.adv=x;var h=numsHTML();ui.adv=o;return h},madeSay:function(h,b){return madeSay(h,b)},handSayOf:function(h,b){return handSayOf(h,b)}};
 window.__v153={pairKind:function(p,h,b){return pairKind(p,h,b)},handLine:function(h,o,b){return handLine(h,o,b)},map:function(l){return PHR.map(l)},ids:function(){return PHR.ids()},phase:function(){return musicPhase()},pv:function(v){return mPhaseView(v)},phu:function(m){return mPhaseHU(m)},theme:function(){return musicTheme()},sets:function(){return MSETS},url:function(){return MUSIC_URL},info:function(){return SFX.info()},ui:function(){return {mstyle:ui.mstyle,tmode:ui.tmode,tspeed:ui.tspeed}},coachLine:function(){return coachLine()}};
 /*TEST-HOOKS-END*/
