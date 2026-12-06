@@ -82,6 +82,52 @@ table.lim{width:100%;border-collapse:collapse;font-size:15px}
 table.lim td{border-top:1px solid var(--line);padding:8px 4px;vertical-align:top}
 table.lim td:first-child{font-weight:600;width:42%}
 .ok{color:#2f6b3a}.no{color:var(--red)}
+
+/* == PART: skin (Modern); Classic is the base above == */
+.skinswitch{display:flex;gap:0;margin:10px 0 4px;background:#e9e4d8;border-radius:999px;padding:4px}
+.skinswitch button{flex:1;margin:0;min-height:44px;border-radius:999px;background:transparent;color:var(--soft);font-size:15px;border:0}
+.skinswitch button.on{background:#fff;color:var(--green);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.grid{display:block}
+body.modern{--ink:#1c1b29;--soft:#6b6880;--bg:#fbf7f4;--card:#fff;--green:#e2574c;--leaf:#ff8a65;--line:#efe7e2;--grad:linear-gradient(135deg,#ff6f61 0%,#ff9a62 55%,#ffc07a 100%);
+  background:radial-gradient(1200px 500px at 110% -10%,#ffe3d3 0%,transparent 60%),radial-gradient(900px 500px at -20% 30%,#e7f0ff 0%,transparent 55%),var(--bg);
+  font-family:"Avenir Next","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body.modern h1,body.modern h2{font-family:inherit;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+body.modern h1{font-size:34px}
+body.modern .banner{background:var(--grad);border-radius:0 0 16px 16px}
+body.modern button{background:var(--grad);border-radius:999px;box-shadow:0 6px 16px rgba(226,87,76,.25)}
+body.modern button.alt{background:#fff;color:var(--ink);border:0;box-shadow:0 2px 10px rgba(28,27,41,.08)}
+body.modern button.flag{background:#fff;box-shadow:none;border:1px solid var(--line);color:var(--soft)}
+body.modern .card{border:0;border-radius:22px;box-shadow:0 8px 24px rgba(28,27,41,.07)}
+body.modern .chip{background:#fff0eb;color:#c2473d}
+body.modern .chip.ex{background:#eef2ff;color:#4450a8}
+body.modern .demo{background:#eef2ff;border-color:#d7ddff;color:#3a438f;border-radius:14px}
+body.modern .pic{border-radius:22px;box-shadow:0 10px 30px rgba(28,27,41,.12)}
+body.modern .portrait{border-radius:50%;max-width:220px;box-shadow:0 0 0 5px #fff,0 0 0 8px #ffb08a}
+body.modern img.av{border:0;box-shadow:0 0 0 3px #fff,0 0 0 5px #ff9a62}
+body.modern .m.me{background:var(--grad)}
+body.modern .m.them{border:0;box-shadow:0 2px 8px rgba(28,27,41,.08)}
+body.modern .steps i.on{background:var(--grad)}
+body.modern .opt{border-radius:16px}
+body.modern .opt.sel{border-color:#ff8a65;background:#fff5f0}
+body.modern nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border:0;border-radius:24px;background:rgba(255,255,255,.85);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(28,27,41,.15)}
+body.modern nav button{background:none;box-shadow:none;color:var(--soft);border-radius:18px}
+body.modern nav button.on{background:#fff0eb;color:#c2473d}
+body.modern .skinswitch{background:#f1ebe7}
+body.modern .skinswitch button{background:transparent;box-shadow:none;color:var(--soft)}
+body.modern .skinswitch button.on{background:var(--grad);color:#fff}
+@media (min-width:340px){
+ body.modern .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ body.modern .grid .card{margin:0;padding:12px;display:flex;flex-direction:column}
+ body.modern .grid .card .row{flex-direction:column;text-align:center;gap:6px}
+ body.modern .grid .card img.av{width:88px;height:88px;flex-basis:88px}
+ body.modern .grid .card .chips{justify-content:center}
+ body.modern .grid .card button{margin-top:auto;font-size:15px;padding:10px 8px}
+}
+body.modern .wrap>*{animation:rise .35s ease both}
+body.modern .wrap>*:nth-child(3){animation-delay:.05s}body.modern .wrap>*:nth-child(4){animation-delay:.1s}body.modern .wrap>*:nth-child(5){animation-delay:.15s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){body.modern .wrap>*{animation:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -97,7 +143,7 @@ table.lim td:first-child{font-weight:600;width:42%}
 
 <script>
 /* == PART: version == */
-var VERSION = "0.1.2";
+var VERSION = "0.2";
 var BASE = "";
 var STORE = "ssdemo_";
 
@@ -118,6 +164,9 @@ var OFFAPP_WORDS=/\b(whatsapp|telegram|signal|hangouts|text me|email me)\b/i;
 /* == PART: player record (this device only) == */
 function load(k,d){try{var v=localStorage.getItem(STORE+k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(STORE+k,JSON.stringify(v));}catch(e){}}
+function skinSwitch(){var m=document.body.classList.contains("modern");return '<div class="skinswitch" role="group" aria-label="Look"><button data-act="skin" data-arg="classic" class="'+(m?"":"on")+'" aria-pressed="'+(!m)+'">Classic look</button><button data-act="skin" data-arg="modern" class="'+(m?"on":"")+'" aria-pressed="'+m+'">Modern look</button></div>';}
+function setSkin(k){document.body.classList.toggle("modern",k==="modern");save("skin",k);}
+setSkin(load("skin","classic"));
 var S=load("state",{me:null,step:0,chats:{},liked:{},reports:[]});
 function persist(){save("state",S);}
 
@@ -143,7 +192,7 @@ var SIGNUP_STEPS=6;
 var SCREENS={
  home:function(){
   var back=S.me&&S.me.approved;
-  return pic('field.jpg',1000,558,'A young tree in spring growing beside an old tree stump')+'<h1>Second Spring</h1><p>A gentle place for widowed people to find friendship, companionship or love.</p>'+
+  return pic('field.jpg',1000,558,'A young tree in spring growing beside an old tree stump')+'<h1>Second Spring</h1><p>A gentle place for widowed people to find friendship, companionship or love.</p>'+skinSwitch()+
   demo('This is a clickable mock-up for a feasibility study. The people are made up, the checks are pretend, and nothing you type leaves this device.')+
   '<button data-go="readme">Read me first: the brief and what we found</button>'+
   (back?'<button class="alt" data-go="browse">Carry on browsing</button><button class="alt" data-act="reset">Start the tour again</button>':'<button class="alt" data-go="signup">Take the tour: sign up</button>')+
@@ -179,10 +228,10 @@ var SCREENS={
  browse:function(){
   var me=S.me||{},seek=me.seek||[];
   return '<h2>People near you</h2>'+demo('All six people are invented, labelled EXAMPLE. One of them is a pretend scammer, so you can see how the app would warn you.')+
-  PROFILES.map(function(p,i){var match=p.seek.some(function(x){return seek.indexOf(x)>=0;});
+  '<div class="grid">'+PROFILES.map(function(p,i){var match=p.seek.some(function(x){return seek.indexOf(x)>=0;});
    return '<div class="card"><div class="row">'+av(p,i)+'<div style="flex:1"><b>'+p.name+', '+p.age+'</b> <span class="chip ex">EXAMPLE</span><br><span class="muted">'+esc(p.area)+' · '+p.since+'</span></div></div>'+
    '<div class="chips">'+p.seek.map(function(x){return '<span class="chip">'+x+'</span>';}).join("")+(match?'':'<span class="chip ex">looking for something different</span>')+'</div>'+
-   '<button class="alt" data-go="profile" data-arg="'+p.id+'">See profile</button></div>';}).join("");
+   '<button class="alt" data-go="profile" data-arg="'+p.id+'">See profile</button></div>';}).join("")+'</div>';
  },
  profile:function(id){
   var i=idx(id),p=PROFILES[i];
@@ -225,7 +274,7 @@ var SCREENS={
   function ul(a){return '<ul style="margin:0;padding-left:20px">'+a.map(function(x){return '<li style="margin:0 0 6px">'+x+'</li>';}).join("")+'</ul>';}
   return '<button class="small alt" data-back="1">← Back</button><h1 style="font-size:26px">Read me first</h1>'+
   sec('The brief','<p>Guy was challenged by a friend to come up with a dating app for widowed people, without spending any money and without needing lots of people to help. The goal: see how far a free version can go, and report back honestly on what it can\'t do.</p>')+
-  sec('Who made this','<p>This demo was designed and built by Claude, an AI assistant made by Anthropic, working from Guy\'s brief over one weekend. Claude came up with the name <b>Second Spring</b>, the look, the six example people and all the wording. The pictures were made with Google\'s Gemini from Claude\'s descriptions; everyone in them is invented.</p><p><b>All of it can be changed</b>: the name, colours, pictures, features and tone. A quick web search found no widow dating app already called Second Spring, but a proper name and trademark check would be needed before using it for real.</p>')+
+  sec('Who made this','<p>This demo was designed and built by Claude, an AI assistant made by Anthropic, working from Guy\'s brief over one weekend. Claude came up with the name <b>Second Spring</b>, the look, the six example people and all the wording. The pictures were made with Google\'s Gemini from Claude\'s descriptions; everyone in them is invented.</p><p><b>All of it can be changed</b>: the name, colours, pictures, features and tone. To show that, the demo has two looks, Classic and Modern: switch between them on the home page. A quick web search found no widow dating app already called Second Spring, but a proper name and trademark check would be needed before using it for real.</p>')+
   sec('What you can try','<p>Tap <b>Take the tour</b> on the home page to sign up (the checks are pretend), browse six made-up people, and message them. One of them, Robert, is a pretend romance scammer, so you can see the app warn you. Nothing you type leaves your device.</p>')+
   sec('What we found',ul([
    '<b>It already exists in a basic form.</b> Chapter 2 is a UK app for widows and widowers, with about 25,000 users, also in the US and Australia.',
@@ -264,7 +313,7 @@ var SCREENS={
    ["Cost","ok","£0 — hosted free on GitHub Pages"],
    ["UK online safety law","no","A real service would need a risk assessment and moderation duties under the Online Safety Act"]];
   return '<button class="small alt" data-back="1">← Back</button><h2>What this demo can and can\'t do</h2>'+
-  '<p>This is a free, look-and-feel mock-up. It shows how a widow-only dating app could work, but it cannot connect real people.</p>'+
+  skinSwitch()+'<p>This is a free, look-and-feel mock-up. It shows how a widow-only dating app could work, but it cannot connect real people.</p>'+
   '<table class="lim">'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td><span class="'+r[1]+'">'+(r[1]==="ok"?"✓ ":"✗ ")+'</span>'+r[2]+'</td></tr>';}).join("")+'</table>'+
   '<button class="alt" data-act="reset" style="margin-top:16px">Clear everything on this device</button>';
  }
@@ -322,6 +371,7 @@ document.addEventListener("click",function(e){
     if(!picked.length){setErr("Choose at least one.");return;}S.me.seek=picked;S.step=4;persist();go("signup",null,true);}
   else if(a==="s4"){S.me.about=val("ab");S.me.showSince=document.getElementById("showsince").checked;S.step=5;persist();go("signup",null,true);}
   else if(a==="approve"){S.me.approved=true;persist();go("browse");}
+  else if(a==="skin"){setSkin(arg);go(current,null,true);}
   else if(a==="send")send(arg);
   else if(a==="report")report(arg);
   else if(a==="closesheet")closeSheet();
