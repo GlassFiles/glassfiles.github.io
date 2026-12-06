@@ -88,6 +88,9 @@ table.lim td:first-child{font-weight:600;width:42%}
 .skinswitch button{flex:1;margin:0;min-height:44px;border-radius:999px;background:transparent;color:var(--soft);font-size:15px;border:0}
 .skinswitch button.on{background:#fff;color:var(--green);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .grid{display:block}
+.only-modern{display:none!important}
+body.modern .only-modern{display:block!important}
+body.modern .only-classic{display:none!important}
 body.modern{--ink:#1c1b29;--soft:#6b6880;--bg:#fbf7f4;--card:#fff;--green:#e2574c;--leaf:#ff8a65;--line:#efe7e2;--grad:linear-gradient(135deg,#ff6f61 0%,#ff9a62 55%,#ffc07a 100%);
   background:radial-gradient(1200px 500px at 110% -10%,#ffe3d3 0%,transparent 60%),radial-gradient(900px 500px at -20% 30%,#e7f0ff 0%,transparent 55%),var(--bg);
   font-family:"Avenir Next","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -143,7 +146,7 @@ body.modern .wrap>*:nth-child(3){animation-delay:.05s}body.modern .wrap>*:nth-ch
 
 <script>
 /* == PART: version == */
-var VERSION = "0.2";
+var VERSION = "0.2.1";
 var BASE = "../";
 var STORE = "ssdemo_";
 
@@ -175,7 +178,7 @@ var app=document.getElementById("app"),nav=document.getElementById("nav");
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function demo(t){return '<span class="demo"><b>DEMO</b> · '+t+'</span>';}
 function av(p,i){if(p.img)return '<img class="av" src="'+BASE+'img/'+p.img+'" alt="" width="56" height="56" loading="lazy">';return '<div class="av" style="background:'+COLOURS[i%COLOURS.length]+'" aria-hidden="true">'+p.name[0]+'</div>';}
-function pic(file,w,h,alt){return '<img class="pic" src="'+BASE+'img/'+file+'" width="'+w+'" height="'+h+'" alt="'+alt+'">';}
+function pic(file,w,h,alt){var m=file.replace('.jpg','-modern.jpg');return '<img class="pic only-classic" src="'+BASE+'img/'+file+'" width="'+w+'" height="'+h+'" alt="'+alt+'" loading="lazy"><img class="pic only-modern" src="'+BASE+'img/'+m+'" width="'+w+'" height="'+h+'" alt="'+alt+'" loading="lazy">';}
 var current="home";
 function go(screen,arg,noHist){
   current=screen;
@@ -274,7 +277,7 @@ var SCREENS={
   function ul(a){return '<ul style="margin:0;padding-left:20px">'+a.map(function(x){return '<li style="margin:0 0 6px">'+x+'</li>';}).join("")+'</ul>';}
   return '<button class="small alt" data-back="1">← Back</button><h1 style="font-size:26px">Read me first</h1>'+
   sec('The brief','<p>Guy was challenged by a friend to come up with a dating app for widowed people, without spending any money and without needing lots of people to help. The goal: see how far a free version can go, and report back honestly on what it can\'t do.</p>')+
-  sec('Who made this','<p>This demo was designed and built by Claude, an AI assistant made by Anthropic, working from Guy\'s brief over one weekend. Claude came up with the name <b>Second Spring</b>, the look, the six example people and all the wording. The pictures were made with Google\'s Gemini from Claude\'s descriptions; everyone in them is invented.</p><p><b>All of it can be changed</b>: the name, colours, pictures, features and tone. To show that, the demo has two looks, Classic and Modern: switch between them on the home page. A quick web search found no widow dating app already called Second Spring, but a proper name and trademark check would be needed before using it for real.</p>')+
+  sec('Who made this','<p>This demo was designed and built by Claude, an AI assistant made by Anthropic, working from Guy\'s brief over one weekend. Claude came up with the name <b>Second Spring</b>, the look, the six example people and all the wording. The pictures were made with Google\'s Gemini from Claude\'s descriptions, with a separate set for each look; everyone in them is invented.</p><p><b>All of it can be changed</b>: the name, colours, pictures, features and tone. To show that, the demo has two looks, Classic and Modern: switch between them on the home page. A quick web search found no widow dating app already called Second Spring, but a proper name and trademark check would be needed before using it for real.</p>')+
   sec('What you can try','<p>Tap <b>Take the tour</b> on the home page to sign up (the checks are pretend), browse six made-up people, and message them. One of them, Robert, is a pretend romance scammer, so you can see the app warn you. Nothing you type leaves your device.</p>')+
   sec('What we found',ul([
    '<b>It already exists in a basic form.</b> Chapter 2 is a UK app for widows and widowers, with about 25,000 users, also in the US and Australia.',
