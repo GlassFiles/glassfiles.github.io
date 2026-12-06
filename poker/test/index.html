@@ -1644,7 +1644,7 @@ safe-buffer/index.js:
   function aliveSeats(t) { var h = t.h, a = [], i; for (i = 0; i < t.seats.length; i++) if (h.inHand[i] && !h.folded[i]) a.push(i); return a; }
   function potTotal(t) { var s = 0, i; for (i = 0; i < t.seats.length; i++) s += t.h.total[i]; return s; }
   // (g) a human seat with no chips gets a fresh stack before the next hand while it has rebuys left; a computer seat never does
-  function canRebuy(t, s) { return s.kind === 'human' && !s.out && (t.rebuyMax === Infinity || s.rebuys < t.rebuyMax) && !(t.tour && PK.tourLevel(t.tour, t.handNo + 1).lvl > 3); }   // v15: tournament rebuys only for a hand in levels 1-3
+  function canRebuy(t, s) { return /* FNF-173 (Guy 5 Dec 2026, option B; test copy): computer players rebuy like people, same limit */ !s.out && (t.rebuyMax === Infinity || s.rebuys < t.rebuyMax) && !(t.tour && PK.tourLevel(t.tour, t.handNo + 1).lvl > 3); }   // v15: tournament rebuys only for a hand in levels 1-3
   function rebuy(t) { t.seats.forEach(function (s) { if (s.stack <= 0 && canRebuy(t, s)) { s.stack = t.start; s.rebuys++; } }); }
   // (g) after a hand is paid: seats with no chips and no rebuy left are OUT (their seat numbers go in result.outs, for the defeat picture);
   // the table is over when fewer than two seats can play another hand, and the winner is the seat still holding chips.
@@ -1774,7 +1774,7 @@ safe-buffer/index.js:
       rebuyMax: t.rebuyMax === Infinity ? -1 : t.rebuyMax, tableOver: !!t.tableOver, winner: t.winner == null ? -1 : t.winner, humansOut: !!t.humansOut,   // rebuyMax -1 = unlimited
       pos: h && h.pos && seat >= 0 ? h.pos[seat] : null };
     v.seats = t.seats.map(function (s, j) {
-      var o = { name: s.name, av: s.av, kind: s.kind, lvl: s.lvl, stack: s.stack, rebuys: s.rebuys, rebuysLeft: s.kind !== 'human' ? 0 : t.rebuyMax === Infinity ? -1 : Math.max(0, t.rebuyMax - s.rebuys), canReb: canRebuy(t, s), out: !!s.out, pos: h && h.pos ? h.pos[j] : null, bet: h ? h.bet[j] : 0, inHand: h ? h.inHand[j] : false, folded: h ? h.folded[j] : false, allin: h ? (h.inHand[j] && !h.folded[j] && s.stack === 0) : false, cards: null };
+      var o = { name: s.name, av: s.av, kind: s.kind, lvl: s.lvl, stack: s.stack, rebuys: s.rebuys, rebuysLeft: t.rebuyMax === Infinity ? -1 : Math.max(0, t.rebuyMax - s.rebuys), canReb: canRebuy(t, s), out: !!s.out, pos: h && h.pos ? h.pos[j] : null, bet: h ? h.bet[j] : 0, inHand: h ? h.inHand[j] : false, folded: h ? h.folded[j] : false, allin: h ? (h.inHand[j] && !h.folded[j] && s.stack === 0) : false, cards: null };
       if (h && h.inHand[j]) { if (j === seat) o.cards = h.hole[j]; else if (t.over && t.result && !t.result.fold && t.result.shown[j]) o.cards = h.hole[j]; }
       return o;
     });
@@ -2062,7 +2062,7 @@ safe-buffer/index.js:
     }
     var eq = equityN(h.hole[seat], h.board, nOpp, 120, rng), e1 = Math.pow(eq, 1 / nOpp);
     if (L.call > 0) {
-      var al = L.call / Math.max(1, L.pot), slack = (L.call > 0.4 * (t.seats[seat].stack + h.bet[seat]) ? P.slack / 2 : P.slack) / nOpp;
+      var myMax = h.total[seat] + t.seats[seat].stack, potWin = 0, jj; for (jj = 0; jj < t.seats.length; jj++) potWin += Math.min(h.total[jj], myMax); /* R-21 mend (test copy, 6 Dec 2026): count as pot only the chips this player can win, not chips he can never call */ var al = L.call / Math.max(1, potWin), slack = (L.call > 0.4 * (t.seats[seat].stack + h.bet[seat]) ? P.slack / 2 : P.slack) / nOpp;
       if (L.canRaise && e1 > P.raise + 0.06 && rng() < 0.6) return { type: 'raise', to: sizeToL(t, L, P.frac) };
       var str = h.board.length >= 3 ? Math.max(e1, PK.rangeAhead(h.hole[seat], h.board, 1, 0)) : Math.max(e1, 1 - PK.START.pct[PK.startIdx(h.hole[seat])] / 1000);
       return str >= al * (1 - 4 * slack) ? { type: 'call' } : { type: 'fold' };
@@ -2076,7 +2076,9 @@ safe-buffer/index.js:
      others dealt together, never e1^(n-1); (10c) an all-in seat cannot fold, so a bet with one in the hand must beat his cards (pp.353-357); (4) heads-up at the table,
      a draw raises when the raise gets the money in (pp.76-78, 84). Every multiway number: APPLICATION, NOT IN THE BOOK (p.349, p.358). */
   var coachBase = coach;
-  coach = function (v, rng, iters) { var r = coachBase(v, rng, iters); if (!r || !r.adv) return r; if (PK.v15c) { try { v15cTable(v, r, rng); } catch (e) { } } if (r.adv.e01) PK.E01.finish(r.adv); /* E0.1: its labels, last */ return r; };
+  /* R-21 mend for the coach (test copy, 6 Dec 2026): the pot used for your price counts from each player no more than you can put in yourself */
+  function winnableView(v) { if (!v || !v.L || v.you < 0) return v; var me = v.seats[v.you], myMax = me.bet + me.stack, pw = v.pot, j; for (j = 0; j < v.seats.length; j++) pw += Math.min(v.seats[j].bet || 0, myMax); if (pw >= v.L.pot) return v; var c = Object.assign({}, v); c.L = Object.assign({}, v.L, { pot: pw }); c.potWinnable = pw; return c; }
+  coach = function (v, rng, iters) { v = winnableView(v); var r = coachBase(v, rng, iters); if (!r || !r.adv) return r; if (PK.v15c) { try { v15cTable(v, r, rng); } catch (e) { } } if (r.adv.e01) PK.E01.finish(r.adv); /* E0.1: its labels, last */ return r; };
   function v15cTable(v, r, rng) {
     var X = PK.v15c, L = v.L, me = v.seats[v.you], hole = me.cards, post = v.board.length >= 3, i, opp = [], allin = [], a = r.adv;
     for (i = 0; i < v.seats.length; i++) { var s = v.seats[i]; if (i !== v.you && s.inHand && !s.folded) { opp.push(i); if (s.stack === 0) allin.push(i); } }
@@ -2126,7 +2128,7 @@ safe-buffer/index.js:
     return v;
   }
   /* == END PART == */
-  var TB = { watchView: watchView, seatName: seatName, positions: positions, canRebuy: canRebuy, nutsOf: nutsOf, impliedClass: impliedClass, impliedHit: impliedHit, newTable: newTable, startHand: startHand, legal: legal, sizeTo: sizeTo, act: act, view: view, rebuy: rebuy, equityN: equityN, coach: coach, preflop: preflop, fieldEV: fieldEV, bookRaiseTo: bookRaiseTo, botAct: botAct, potTotal: potTotal };
+  var TB = { winnableView: winnableView, watchView: watchView, seatName: seatName, positions: positions, canRebuy: canRebuy, nutsOf: nutsOf, impliedClass: impliedClass, impliedHit: impliedHit, newTable: newTable, startHand: startHand, legal: legal, sizeTo: sizeTo, act: act, view: view, rebuy: rebuy, equityN: equityN, coach: coach, preflop: preflop, fieldEV: fieldEV, bookRaiseTo: bookRaiseTo, botAct: botAct, potTotal: potTotal };
   if (typeof module !== 'undefined' && module.exports) module.exports = TB; else root.TB = TB;
 })(typeof window !== 'undefined' ? window : this);
 </script><script>window.PK_EDITION="test";</script>
@@ -2135,7 +2137,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.10';
+var VERSION='16.11';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
