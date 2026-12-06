@@ -94,7 +94,7 @@ table.lim td:first-child{font-weight:600;width:42%}
 
 <script>
 /* == PART: version == */
-var VERSION = "0.1";
+var VERSION = "0.1.1";
 var STORE = "ssdemo_";
 
 /* == PART: content (all fictional; every profile is an EXAMPLE) == */
@@ -140,7 +140,8 @@ var SCREENS={
   var back=S.me&&S.me.approved;
   return '<h1>Second Spring</h1><p>A gentle place for widowed people to find friendship, companionship or love.</p>'+
   demo('This is a clickable mock-up for a feasibility study. The people are made up, the checks are pretend, and nothing you type leaves this device.')+
-  (back?'<button data-go="browse">Carry on browsing</button><button class="alt" data-act="reset">Start the tour again</button>':'<button data-go="signup">Take the tour: sign up</button>')+
+  '<button data-go="readme">Read me first: the brief and what we found</button>'+
+  (back?'<button class="alt" data-go="browse">Carry on browsing</button><button class="alt" data-act="reset">Start the tour again</button>':'<button class="alt" data-go="signup">Take the tour: sign up</button>')+
   '<button class="alt" data-go="limits">What this demo can and can\'t do</button>'+
   '<p class="muted">Version '+VERSION+' (test version)</p>';
  },
@@ -212,6 +213,37 @@ var SCREENS={
   '<p class="muted">UK: report fraud to Action Fraud (0300 123 2040). If someone is in danger, call 999.</p>'+
   '<b>Your reports on this device</b>'+(S.reports.length?S.reports.map(function(r){return '<div class="card"><b>'+esc(r.name)+'</b> — '+esc(r.why)+'<br><span class="muted">'+esc(r.note||"")+'</span></div>';}).join(""):'<p class="muted">None yet.</p>')+
   demo('Reports stay on this device. In a real service they go to a moderator who can suspend the account.');
+ },
+
+ readme:function(){
+  function sec(t,body){return '<div class="card"><h2 style="font-size:19px;margin-top:0">'+t+'</h2>'+body+'</div>';}
+  function ul(a){return '<ul style="margin:0;padding-left:20px">'+a.map(function(x){return '<li style="margin:0 0 6px">'+x+'</li>';}).join("")+'</ul>';}
+  return '<button class="small alt" data-back="1">← Back</button><h1 style="font-size:26px">Read me first</h1>'+
+  sec('The brief','<p>Guy was challenged by a friend to come up with a dating app for widowed people, without spending any money and without needing lots of people to help. The goal: see how far a free version can go, and report back honestly on what it can\'t do.</p>')+
+  sec('Who made this','<p>This demo was designed and built by Claude, an AI assistant made by Anthropic, working from Guy\'s brief over one weekend. Claude came up with the name <b>Second Spring</b>, the look, the six example people and all the wording.</p><p><b>All of it can be changed</b>: the name, colours, pictures, features and tone. A quick web search found no widow dating app already called Second Spring, but a proper name and trademark check would be needed before using it for real.</p>')+
+  sec('What you can try','<p>Tap <b>Take the tour</b> on the home page to sign up (the checks are pretend), browse six made-up people, and message them. One of them, Robert, is a pretend romance scammer, so you can see the app warn you. Nothing you type leaves your device.</p>')+
+  sec('What we found',ul([
+   '<b>It already exists in a basic form.</b> Chapter 2 is a UK app for widows and widowers, with about 25,000 users, also in the US and Australia.',
+   '<b>Building a real app costs money.</b> Developers quote roughly $15,000–$70,000 for a basic version, plus running costs.',
+   '<b>Apple turns most new dating apps away</b> unless they are clearly different from what is already there.',
+   '<b>Widowed people are a major target for romance scammers</b>, so a real app needs ID checks (about $0.33–$0.80 per person), proof of widowhood and people checking reports every day.',
+   '<b>UK law applies even to tiny dating services</b> (the Online Safety Act): a written risk assessment and moderation are needed before real people join.'
+  ]))+
+  sec('What can be done for free or cheaply',ul([
+   '<b>This demo</b>: £0, hosted free. It shows the idea but cannot connect real people.',
+   '<b>A private Facebook or WhatsApp group</b> where someone checks each new member by hand: £0, but it takes that person\'s time.',
+   '<b>A simple sign-up page</b> to see how many people are interested: £0.',
+   '<b>Renting an existing dating platform</b> (\"white label\"): little upfront cost, paid from a share of subscriptions, but members are not widow-only.'
+  ]))+
+  sec('Ideas to make it different',ul([
+   '<b>Local first</b>: only people and events near you; start one town at a time.',
+   '<b>Activities, not just dates</b>: small walks, dinners and quiz teams, so friendship comes first and meeting is safer.',
+   '<b>A support team of friends</b>: two or three friends vouch for you, suggest people and do the legwork, while you keep the final say.',
+   '<b>\"Surprise me\" blind dates</b>: you agree once that your team may surprise you; who, where and when stay a surprise until you say yes.',
+   '<b>Safety check-in</b> during a date, and warnings when anyone asks for money.'
+  ])+'<p class="muted" style="margin-top:8px">These ideas are not built into this demo yet.</p>')+
+  '<button data-go="signup">Take the tour</button><button class="alt" data-go="limits">What this demo can and can\'t do</button>'+
+  '<p class="muted">Sources include Ofcom, the ONS, Apple\'s developer forums, AARP and published developer price guides (December 2026).</p>';
  },
  limits:function(){
   var rows=[
