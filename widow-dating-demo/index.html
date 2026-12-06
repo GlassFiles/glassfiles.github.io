@@ -42,6 +42,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--leaf)}
 label{display:block;font-weight:600;margin:12px 0 4px;font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 .row{display:flex;gap:12px;align-items:center}
+img.av{object-fit:cover;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.pic{display:block;width:100%;height:auto;border-radius:14px;margin:6px 0 10px}
+.portrait{display:block;width:100%;max-width:280px;height:auto;margin:4px auto 10px;border-radius:14px}
 .av{flex:0 0 56px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 20px Georgia,serif;color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .chip{font-size:13px;background:#eef3ec;color:var(--green);border-radius:999px;padding:4px 10px}
@@ -94,19 +97,20 @@ table.lim td:first-child{font-weight:600;width:42%}
 
 <script>
 /* == PART: version == */
-var VERSION = "0.1.1";
+var VERSION = "0.1.2";
+var BASE = "";
 var STORE = "ssdemo_";
 
 /* == PART: content (all fictional; every profile is an EXAMPLE) == */
 var COLOURS=["#7a5c8f","#4f7a8c","#8c6a4f","#5f8c4f","#8c4f5f","#4f5f8c"];
 var PROFILES=[
- {id:"p1",name:"Margaret",age:63,area:"Staffordshire",since:"Widowed 4 years",seek:["Companionship","Friendship"],likes:["Gardening","Choirs","Walking"],about:"Retired teacher. I like long walks and a good pub lunch. My husband and I were married 35 years; he would want me to get out more.",replies:["Hello! Thank you for your message.","I'm in a walking group on Sundays — do you walk at all?","That sounds lovely. Perhaps a coffee one day, somewhere public to start?"]},
- {id:"p2",name:"David",age:58,area:"Derbyshire",since:"Widowed 2 years",seek:["Dating","Companionship"],likes:["Cricket","Cooking","Travel"],about:"Engineer, two grown-up children. Learning to cook properly for the first time. Happy to talk about late partners, or not.",replies:["Hi, nice to hear from you.","I've just tried making a curry from scratch — mixed results!","Would you like to chat on a video call first? No rush."]},
- {id:"p3",name:"Anita",age:52,area:"Birmingham",since:"Widowed 6 years",seek:["Dating"],likes:["Theatre","Swimming","Books"],about:"Nurse. Ready for a second chapter. I like people who are kind and can laugh at themselves.",replies:["Hello there!","I've just finished a night shift so forgive the slow replies.","What's the last good book you read?"]},
- {id:"p4",name:"Robert",age:61,area:"\"Working overseas\"",since:"Widowed 1 year",seek:["Dating"],likes:["Sailing","Investing","Faith"],about:"Engineer on an oil rig. Lost my wife and my world. Looking for my soulmate to start again.",scam:true,
+ {id:"p1",name:"Margaret",img:"margaret.jpg",age:63,area:"Staffordshire",since:"Widowed 4 years",seek:["Companionship","Friendship"],likes:["Gardening","Choirs","Walking"],about:"Retired teacher. I like long walks and a good pub lunch. My husband and I were married 35 years; he would want me to get out more.",replies:["Hello! Thank you for your message.","I'm in a walking group on Sundays — do you walk at all?","That sounds lovely. Perhaps a coffee one day, somewhere public to start?"]},
+ {id:"p2",name:"David",img:"david.jpg",age:58,area:"Derbyshire",since:"Widowed 2 years",seek:["Dating","Companionship"],likes:["Cricket","Cooking","Travel"],about:"Engineer, two grown-up children. Learning to cook properly for the first time. Happy to talk about late partners, or not.",replies:["Hi, nice to hear from you.","I've just tried making a curry from scratch — mixed results!","Would you like to chat on a video call first? No rush."]},
+ {id:"p3",name:"Anita",img:"anita.jpg",age:52,area:"Birmingham",since:"Widowed 6 years",seek:["Dating"],likes:["Theatre","Swimming","Books"],about:"Nurse. Ready for a second chapter. I like people who are kind and can laugh at themselves.",replies:["Hello there!","I've just finished a night shift so forgive the slow replies.","What's the last good book you read?"]},
+ {id:"p4",name:"Robert",img:"robert.jpg",age:61,area:"\"Working overseas\"",since:"Widowed 1 year",seek:["Dating"],likes:["Sailing","Investing","Faith"],about:"Engineer on an oil rig. Lost my wife and my world. Looking for my soulmate to start again.",scam:true,
   replies:["Hello my dear, your profile touched my heart deeply.","I feel I can trust you already. Can we talk on WhatsApp instead? This app is slow.","My dear, I am stuck — my bank has frozen my account on the rig. Could you help me with £1,500 by bank transfer or gift cards? I will pay you back when I'm home next month."]},
- {id:"p5",name:"Helen",age:69,area:"Lichfield",since:"Widowed 8 years",seek:["Friendship"],likes:["Bridge","Crosswords","Dogs"],about:"Looking for friends to play bridge and go to the theatre with. Not looking for romance.",replies:["Good afternoon!","Do you play any cards? We have a table short on Thursdays.","Lovely — let's keep chatting."]},
- {id:"p6",name:"Paul",age:55,area:"Burton upon Trent",since:"Widowed 3 years",seek:["Companionship","Dating"],likes:["Football","Music","Hiking"],about:"Dad of three teenagers. Life is busy but I miss having someone to share things with.",replies:["Hi, thanks for saying hello.","Weekends are taken up with football runs at the moment!","Maybe a walk somewhere one evening?"]}
+ {id:"p5",name:"Helen",img:"helen.jpg",age:69,area:"Lichfield",since:"Widowed 8 years",seek:["Friendship"],likes:["Bridge","Crosswords","Dogs"],about:"Looking for friends to play bridge and go to the theatre with. Not looking for romance.",replies:["Good afternoon!","Do you play any cards? We have a table short on Thursdays.","Lovely — let's keep chatting."]},
+ {id:"p6",name:"Paul",img:"paul.jpg",age:55,area:"Burton upon Trent",since:"Widowed 3 years",seek:["Companionship","Dating"],likes:["Football","Music","Hiking"],about:"Dad of three teenagers. Life is busy but I miss having someone to share things with.",replies:["Hi, thanks for saying hello.","Weekends are taken up with football runs at the moment!","Maybe a walk somewhere one evening?"]}
 ];
 var MONEY_WORDS=/(£|\$|\b(money|bank transfer|transfer|gift ?cards?|bitcoin|crypto|western union|invest(ment)?)\b)/i;
 var OFFAPP_WORDS=/\b(whatsapp|telegram|signal|hangouts|text me|email me)\b/i;
@@ -121,7 +125,8 @@ function persist(){save("state",S);}
 var app=document.getElementById("app"),nav=document.getElementById("nav");
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function demo(t){return '<span class="demo"><b>DEMO</b> · '+t+'</span>';}
-function av(p,i){return '<div class="av" style="background:'+COLOURS[i%COLOURS.length]+'" aria-hidden="true">'+p.name[0]+'</div>';}
+function av(p,i){if(p.img)return '<img class="av" src="'+BASE+'img/'+p.img+'" alt="" width="56" height="56" loading="lazy">';return '<div class="av" style="background:'+COLOURS[i%COLOURS.length]+'" aria-hidden="true">'+p.name[0]+'</div>';}
+function pic(file,w,h,alt){return '<img class="pic" src="'+BASE+'img/'+file+'" width="'+w+'" height="'+h+'" alt="'+alt+'">';}
 var current="home";
 function go(screen,arg,noHist){
   current=screen;
@@ -138,7 +143,7 @@ var SIGNUP_STEPS=6;
 var SCREENS={
  home:function(){
   var back=S.me&&S.me.approved;
-  return '<h1>Second Spring</h1><p>A gentle place for widowed people to find friendship, companionship or love.</p>'+
+  return pic('field.jpg',1000,558,'A young tree in spring growing beside an old tree stump')+'<h1>Second Spring</h1><p>A gentle place for widowed people to find friendship, companionship or love.</p>'+
   demo('This is a clickable mock-up for a feasibility study. The people are made up, the checks are pretend, and nothing you type leaves this device.')+
   '<button data-go="readme">Read me first: the brief and what we found</button>'+
   (back?'<button class="alt" data-go="browse">Carry on browsing</button><button class="alt" data-act="reset">Start the tour again</button>':'<button class="alt" data-go="signup">Take the tour: sign up</button>')+
@@ -182,7 +187,7 @@ var SCREENS={
  profile:function(id){
   var i=idx(id),p=PROFILES[i];
   return '<button class="small alt" data-back="1">← Back</button>'+
-  '<div class="card"><div class="row">'+av(p,i)+'<div style="flex:1"><h2 style="margin:0">'+p.name+', '+p.age+'</h2><span class="muted">'+esc(p.area)+' · '+p.since+'</span></div>'+
+  '<div class="card">'+(p.img?'<img class="portrait" src="'+BASE+'img/'+p.img+'" width="360" height="360" alt="Illustration of '+p.name+'">':'')+'<div class="row"><div style="flex:1"><h2 style="margin:0">'+p.name+', '+p.age+'</h2><span class="muted">'+esc(p.area)+' · '+p.since+'</span></div>'+
   '<button class="flag" data-act="report" data-arg="'+p.id+'" aria-label="Report this profile">🚩 Report</button></div>'+
   '<p style="margin-top:12px">'+esc(p.about)+'</p><b>Looking for</b><div class="chips">'+p.seek.map(function(x){return '<span class="chip">'+x+'</span>';}).join("")+'</div>'+
   '<b>Enjoys</b><div class="chips">'+p.likes.map(function(x){return '<span class="chip">'+x+'</span>';}).join("")+'</div></div>'+
@@ -220,7 +225,7 @@ var SCREENS={
   function ul(a){return '<ul style="margin:0;padding-left:20px">'+a.map(function(x){return '<li style="margin:0 0 6px">'+x+'</li>';}).join("")+'</ul>';}
   return '<button class="small alt" data-back="1">← Back</button><h1 style="font-size:26px">Read me first</h1>'+
   sec('The brief','<p>Guy was challenged by a friend to come up with a dating app for widowed people, without spending any money and without needing lots of people to help. The goal: see how far a free version can go, and report back honestly on what it can\'t do.</p>')+
-  sec('Who made this','<p>This demo was designed and built by Claude, an AI assistant made by Anthropic, working from Guy\'s brief over one weekend. Claude came up with the name <b>Second Spring</b>, the look, the six example people and all the wording.</p><p><b>All of it can be changed</b>: the name, colours, pictures, features and tone. A quick web search found no widow dating app already called Second Spring, but a proper name and trademark check would be needed before using it for real.</p>')+
+  sec('Who made this','<p>This demo was designed and built by Claude, an AI assistant made by Anthropic, working from Guy\'s brief over one weekend. Claude came up with the name <b>Second Spring</b>, the look, the six example people and all the wording. The pictures were made with Google\'s Gemini from Claude\'s descriptions; everyone in them is invented.</p><p><b>All of it can be changed</b>: the name, colours, pictures, features and tone. A quick web search found no widow dating app already called Second Spring, but a proper name and trademark check would be needed before using it for real.</p>')+
   sec('What you can try','<p>Tap <b>Take the tour</b> on the home page to sign up (the checks are pretend), browse six made-up people, and message them. One of them, Robert, is a pretend romance scammer, so you can see the app warn you. Nothing you type leaves your device.</p>')+
   sec('What we found',ul([
    '<b>It already exists in a basic form.</b> Chapter 2 is a UK app for widows and widowers, with about 25,000 users, also in the US and Australia.',
@@ -235,7 +240,7 @@ var SCREENS={
    '<b>A simple sign-up page</b> to see how many people are interested: £0.',
    '<b>Renting an existing dating platform</b> (\"white label\"): little upfront cost, paid from a share of subscriptions, but members are not widow-only.'
   ]))+
-  sec('Ideas to make it different',ul([
+  sec('Ideas to make it different',pic('walk.jpg',1000,558,'Six people on a countryside walk')+ul([
    '<b>Local first</b>: only people and events near you; start one town at a time.',
    '<b>Activities, not just dates</b>: small walks, dinners and quiz teams, so friendship comes first and meeting is safer.',
    '<b>A support team of friends</b>: two or three friends vouch for you, suggest people and do the legwork, while you keep the final say.',
