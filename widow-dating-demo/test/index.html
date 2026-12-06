@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow">
+<title>Second Spring (test version)</title>
+<meta name="description" content="A clickable demo of a dating and companionship app for widowed people. Nothing here is real.">
+<link rel="icon" href="../favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#2f4a3a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Second Spring (test version)">
+<meta property="og:description" content="A clickable demo of a dating app for widowed people. Nothing here is real.">
+<meta property="og:image" content="https://glassfiles.github.io/widow-dating-demo/og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* == PART: layout and feel == */
+*{box-sizing:border-box}
+html,body{margin:0}
+:root{--ink:#1f2a24;--soft:#5d6b62;--bg:#f6f3ec;--card:#fff;--green:#2f4a3a;--leaf:#6b9a6f;--amber:#c98a2b;--red:#a8432f;--line:#e2ddd2}
+body{font:17px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh;min-height:100dvh}
+.wrap{max-width:520px;margin:0 auto;padding:12px 16px 110px}
+h1{font:600 30px/1.15 Georgia,"Times New Roman",serif;margin:8px 0 6px;color:var(--green)}
+h2{font:600 22px/1.2 Georgia,serif;margin:6px 0 10px;color:var(--green)}
+p{margin:0 0 12px}
+.muted{color:var(--soft);font-size:15px}
+.demo{display:block;background:#fff4dc;border:1px solid #ecd39b;color:#6b4a10;border-radius:10px;padding:8px 10px;font-size:14px;margin:10px 0}
+.demo b{letter-spacing:.04em}
+.banner{background:var(--green);color:#fff;text-align:center;font-size:13px;font-weight:600;letter-spacing:.06em;padding:6px 8px;border-radius:0 0 10px 10px;margin:0 -16px 6px}
+button,.btn{font-family:inherit;font-weight:600;font-size:17px;line-height:1.2;min-height:48px;min-width:44px;padding:12px 18px;border-radius:12px;border:0;background:var(--green);color:#fff;
+  cursor:pointer;touch-action:manipulation;transition:transform .08s,filter .08s;width:100%;margin:6px 0}
+button.alt{background:#fff;color:var(--green);border:2px solid var(--green)}
+button.small{width:auto;min-height:44px;padding:8px 14px;font-size:15px;margin:0}
+button:active{transform:scale(.97);filter:brightness(.92)}
+@media (hover:hover){button:hover{filter:brightness(1.08)}}
+input,select,textarea{font-family:inherit;font-size:16px;line-height:1.3;width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:48px}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--leaf)}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;gap:12px;align-items:center}
+.av{flex:0 0 56px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 20px Georgia,serif;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:13px;background:#eef3ec;color:var(--green);border-radius:999px;padding:4px 10px}
+.chip.ex{background:#fff4dc;color:#6b4a10}
+.steps{display:flex;gap:4px;margin:6px 0 12px}
+.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--leaf)}
+.opt{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;margin:6px 0;background:#fff;cursor:pointer}
+.opt input{width:22px;height:22px;min-height:0;margin:0;flex:0 0 22px}
+.opt.sel{border-color:var(--leaf);background:#f1f7ef}
+/* chat */
+.msgs{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.m{max-width:82%;padding:9px 12px;border-radius:14px;font-size:16px}
+.m.me{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
+.m.them{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.sys{align-self:center;max-width:100%;background:#fdecea;border:1px solid #f0b8ad;color:#7a2a1c;font-size:15px}
+.m.sys b{display:block;margin-bottom:4px}
+.send{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.send input{flex:1}
+.send button{width:auto;flex:0 0 auto}
+/* bottom bar */
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;
+  padding:6px env(safe-area-inset-right) calc(6px + env(safe-area-inset-bottom)) env(safe-area-inset-left);z-index:5}
+nav div{display:flex;max-width:520px;width:100%}
+nav button{background:none;color:var(--soft);font-size:13px;margin:0;padding:6px 2px;border-radius:8px;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:20px;line-height:1}
+nav button.on{color:var(--green);background:#eef3ec}
+nav.hide{display:none}
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:9;align-items:flex-end;justify-content:center}
+.sheet-bg.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.flag{background:none;color:var(--soft);width:auto;min-height:44px;min-width:44px;padding:6px 8px;margin:0;font-size:14px;border:1px solid var(--line)}
+table.lim{width:100%;border-collapse:collapse;font-size:15px}
+table.lim td{border-top:1px solid var(--line);padding:8px 4px;vertical-align:top}
+table.lim td:first-child{font-weight:600;width:42%}
+.ok{color:#2f6b3a}.no{color:var(--red)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav id="nav" class="hide"><div>
+  <button data-go="browse"><span>◎</span>Browse</button>
+  <button data-go="chats"><span>✉</span>Messages</button>
+  <button data-go="safety"><span>♡</span>Safety</button>
+  <button data-go="limits"><span>ⓘ</span>About demo</button>
+</div></nav>
+<div class="sheet-bg" id="sheetbg"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* == PART: version == */
+var VERSION = "0.1";
+var STORE = "ssdemo_";
+
+/* == PART: content (all fictional; every profile is an EXAMPLE) == */
+var COLOURS=["#7a5c8f","#4f7a8c","#8c6a4f","#5f8c4f","#8c4f5f","#4f5f8c"];
+var PROFILES=[
+ {id:"p1",name:"Margaret",age:63,area:"Staffordshire",since:"Widowed 4 years",seek:["Companionship","Friendship"],likes:["Gardening","Choirs","Walking"],about:"Retired teacher. I like long walks and a good pub lunch. My husband and I were married 35 years; he would want me to get out more.",replies:["Hello! Thank you for your message.","I'm in a walking group on Sundays — do you walk at all?","That sounds lovely. Perhaps a coffee one day, somewhere public to start?"]},
+ {id:"p2",name:"David",age:58,area:"Derbyshire",since:"Widowed 2 years",seek:["Dating","Companionship"],likes:["Cricket","Cooking","Travel"],about:"Engineer, two grown-up children. Learning to cook properly for the first time. Happy to talk about late partners, or not.",replies:["Hi, nice to hear from you.","I've just tried making a curry from scratch — mixed results!","Would you like to chat on a video call first? No rush."]},
+ {id:"p3",name:"Anita",age:52,area:"Birmingham",since:"Widowed 6 years",seek:["Dating"],likes:["Theatre","Swimming","Books"],about:"Nurse. Ready for a second chapter. I like people who are kind and can laugh at themselves.",replies:["Hello there!","I've just finished a night shift so forgive the slow replies.","What's the last good book you read?"]},
+ {id:"p4",name:"Robert",age:61,area:"\"Working overseas\"",since:"Widowed 1 year",seek:["Dating"],likes:["Sailing","Investing","Faith"],about:"Engineer on an oil rig. Lost my wife and my world. Looking for my soulmate to start again.",scam:true,
+  replies:["Hello my dear, your profile touched my heart deeply.","I feel I can trust you already. Can we talk on WhatsApp instead? This app is slow.","My dear, I am stuck — my bank has frozen my account on the rig. Could you help me with £1,500 by bank transfer or gift cards? I will pay you back when I'm home next month."]},
+ {id:"p5",name:"Helen",age:69,area:"Lichfield",since:"Widowed 8 years",seek:["Friendship"],likes:["Bridge","Crosswords","Dogs"],about:"Looking for friends to play bridge and go to the theatre with. Not looking for romance.",replies:["Good afternoon!","Do you play any cards? We have a table short on Thursdays.","Lovely — let's keep chatting."]},
+ {id:"p6",name:"Paul",age:55,area:"Burton upon Trent",since:"Widowed 3 years",seek:["Companionship","Dating"],likes:["Football","Music","Hiking"],about:"Dad of three teenagers. Life is busy but I miss having someone to share things with.",replies:["Hi, thanks for saying hello.","Weekends are taken up with football runs at the moment!","Maybe a walk somewhere one evening?"]}
+];
+var MONEY_WORDS=/(£|\$|\b(money|bank transfer|transfer|gift ?cards?|bitcoin|crypto|western union|invest(ment)?)\b)/i;
+var OFFAPP_WORDS=/\b(whatsapp|telegram|signal|hangouts|text me|email me)\b/i;
+
+/* == PART: player record (this device only) == */
+function load(k,d){try{var v=localStorage.getItem(STORE+k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(STORE+k,JSON.stringify(v));}catch(e){}}
+var S=load("state",{me:null,step:0,chats:{},liked:{},reports:[]});
+function persist(){save("state",S);}
+
+/* == PART: screens == */
+var app=document.getElementById("app"),nav=document.getElementById("nav");
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function demo(t){return '<span class="demo"><b>DEMO</b> · '+t+'</span>';}
+function av(p,i){return '<div class="av" style="background:'+COLOURS[i%COLOURS.length]+'" aria-hidden="true">'+p.name[0]+'</div>';}
+var current="home";
+function go(screen,arg,noHist){
+  current=screen;
+  if(!noHist){try{history.pushState({s:screen,a:arg},"");}catch(e){}}
+  var f=SCREENS[screen]; app.innerHTML='<div class="banner">DEMO · nobody here is real · nobody can join</div>'+f(arg);
+  nav.classList.toggle("hide",!S.me||!S.me.approved||screen==="home"||screen==="signup");
+  Array.prototype.forEach.call(nav.querySelectorAll("button"),function(b){b.classList.toggle("on",b.dataset.go===screen||(screen==="chat"&&b.dataset.go==="chats")||(screen==="profile"&&b.dataset.go==="browse"));});
+  window.scrollTo(0,0);
+  if(AFTER[screen])AFTER[screen](arg);
+}
+window.addEventListener("popstate",function(e){var st=e.state;if(st&&st.s)go(st.s,st.a,true);else go("home",null,true);});
+
+var SIGNUP_STEPS=6;
+var SCREENS={
+ home:function(){
+  var back=S.me&&S.me.approved;
+  return '<h1>Second Spring</h1><p>A gentle place for widowed people to find friendship, companionship or love.</p>'+
+  demo('This is a clickable mock-up for a feasibility study. The people are made up, the checks are pretend, and nothing you type leaves this device.')+
+  (back?'<button data-go="browse">Carry on browsing</button><button class="alt" data-act="reset">Start the tour again</button>':'<button data-go="signup">Take the tour: sign up</button>')+
+  '<button class="alt" data-go="limits">What this demo can and can\'t do</button>'+
+  '<p class="muted">Version '+VERSION+' (test version)</p>';
+ },
+ signup:function(){
+  var s=S.step, me=S.me||{}, bar='<div class="steps" aria-label="Step '+(s+1)+' of '+SIGNUP_STEPS+'">';
+  for(var i=0;i<SIGNUP_STEPS;i++)bar+='<i class="'+(i<=s?'on':'')+'"></i>';bar+='</div>';
+  if(s===0)return bar+'<h2>About you</h2>'+
+   '<label for="fn">First name</label><input id="fn" autocomplete="off" enterkeyhint="next" value="'+esc(me.name||"")+'">'+
+   '<label for="ag">Age</label><input id="ag" inputmode="numeric" enterkeyhint="next" value="'+esc(me.age||"")+'">'+
+   '<label for="ar">Town or county</label><input id="ar" enterkeyhint="go" value="'+esc(me.area||"")+'">'+
+   '<p class="muted" id="err"></p><button data-act="s0">Next</button>';
+  if(s===1)return bar+'<h2>Check it\'s really you</h2><p>Every member takes a photo of their passport or driving licence and a short selfie video. This stops fake profiles, which are how most romance scams start.</p>'+
+   demo('Pretend check. A real one uses an ID-checking company and costs about $0.33–$0.80 per member, so it is not free.')+
+   '<button data-act="next">Pretend I passed the ID check</button>';
+  if(s===2)return bar+'<h2>Confirm you\'re widowed</h2><p>To keep this a space for widowed people only, we ask for one of: a death certificate, a memorialised social-media page, or a letter from a bereavement charity. A person on our team looks at it, then deletes it.</p>'+
+   demo('Nothing is uploaded. A real check needs a trained person to look at each document, and careful handling of very personal papers.')+
+   '<button data-act="next">Pretend I sent proof</button>';
+  if(s===3){var opts=["Friendship","Companionship","Dating"],cur=me.seek||[];
+   return bar+'<h2>What are you looking for?</h2><p class="muted">Choose any. You can change this later.</p>'+
+   opts.map(function(o){var on=cur.indexOf(o)>=0;return '<label class="opt'+(on?' sel':'')+'"><input type="checkbox" value="'+o+'"'+(on?' checked':'')+'>'+o+'</label>';}).join("")+
+   '<p class="muted" id="err"></p><button data-act="s3">Next</button>';}
+  if(s===4)return bar+'<h2>Your story, your way</h2><p>Some people like to mention their late partner; some don\'t. Both are fine.</p>'+
+   '<label for="ab">A few lines about you</label><textarea id="ab" enterkeyhint="done">'+esc(me.about||"")+'</textarea>'+
+   '<label class="opt"><input type="checkbox" id="showsince"'+(me.showSince!==false?' checked':'')+'>Show how long ago I was widowed</label>'+
+   '<button data-act="s4">Send for review</button>';
+  if(s===5)return bar+'<h2>Waiting for a person to review</h2><p>A moderator reads every new profile before it goes live, looking for scam signs: stock photos, overseas jobs, rushed declarations of love.</p>'+
+   demo('No one is reviewing anything. In a real service this is ongoing unpaid or paid work every day.')+
+   '<button data-act="approve">Pretend my profile was approved</button>';
+ },
+ browse:function(){
+  var me=S.me||{},seek=me.seek||[];
+  return '<h2>People near you</h2>'+demo('All six people are invented, labelled EXAMPLE. One of them is a pretend scammer, so you can see how the app would warn you.')+
+  PROFILES.map(function(p,i){var match=p.seek.some(function(x){return seek.indexOf(x)>=0;});
+   return '<div class="card"><div class="row">'+av(p,i)+'<div style="flex:1"><b>'+p.name+', '+p.age+'</b> <span class="chip ex">EXAMPLE</span><br><span class="muted">'+esc(p.area)+' · '+p.since+'</span></div></div>'+
+   '<div class="chips">'+p.seek.map(function(x){return '<span class="chip">'+x+'</span>';}).join("")+(match?'':'<span class="chip ex">looking for something different</span>')+'</div>'+
+   '<button class="alt" data-go="profile" data-arg="'+p.id+'">See profile</button></div>';}).join("");
+ },
+ profile:function(id){
+  var i=idx(id),p=PROFILES[i];
+  return '<button class="small alt" data-back="1">← Back</button>'+
+  '<div class="card"><div class="row">'+av(p,i)+'<div style="flex:1"><h2 style="margin:0">'+p.name+', '+p.age+'</h2><span class="muted">'+esc(p.area)+' · '+p.since+'</span></div>'+
+  '<button class="flag" data-act="report" data-arg="'+p.id+'" aria-label="Report this profile">🚩 Report</button></div>'+
+  '<p style="margin-top:12px">'+esc(p.about)+'</p><b>Looking for</b><div class="chips">'+p.seek.map(function(x){return '<span class="chip">'+x+'</span>';}).join("")+'</div>'+
+  '<b>Enjoys</b><div class="chips">'+p.likes.map(function(x){return '<span class="chip">'+x+'</span>';}).join("")+'</div></div>'+
+  '<button data-go="chat" data-arg="'+p.id+'">Say hello</button>'+demo('EXAMPLE profile. Messages get scripted replies.');
+ },
+ chats:function(){
+  var ids=Object.keys(S.chats);
+  if(!ids.length)return '<h2>Messages</h2><p class="muted">No conversations yet. Say hello to someone in Browse.</p>';
+  return '<h2>Messages</h2>'+ids.map(function(id){var i=idx(id),p=PROFILES[i],c=S.chats[id],last=c[c.length-1];
+   return '<div class="card"><div class="row">'+av(p,i)+'<div style="flex:1"><b>'+p.name+'</b><br><span class="muted">'+esc(last.t).slice(0,60)+'</span></div></div><button class="alt" data-go="chat" data-arg="'+id+'">Open</button></div>';}).join("");
+ },
+ chat:function(id){
+  var i=idx(id),p=PROFILES[i],c=S.chats[id]||[];
+  return '<div class="row"><button class="small alt" data-back="1">← Back</button><b style="flex:1">'+p.name+' <span class="chip ex">EXAMPLE</span></b>'+
+  '<button class="flag" data-act="report" data-arg="'+p.id+'" aria-label="Report this person">🚩</button></div>'+
+  '<p class="muted" style="margin-top:8px">Keep chatting here until you feel sure. Never send money to someone you haven\'t met.</p>'+
+  '<div class="msgs" id="msgs">'+c.map(msgHtml).join("")+'</div>'+
+  '<div class="send"><input id="say" placeholder="Write a message" enterkeyhint="send" autocomplete="off"><button data-act="send" data-arg="'+id+'">Send</button></div>';
+ },
+ safety:function(){
+  return '<h2>Staying safe</h2><div class="card"><ul style="margin:0;padding-left:20px">'+
+  '<li>Never send money, gift cards or crypto to someone you have not met — whatever the reason.</li>'+
+  '<li>Be wary if they want to move to WhatsApp or Telegram quickly.</li>'+
+  '<li>Be wary of jobs overseas, on oil rigs, in the military or at sea.</li>'+
+  '<li>Meet first in a public place and tell a friend where you are.</li>'+
+  '<li>Talk it over with family or a friend before any big decision.</li></ul></div>'+
+  '<p>Worried about someone? Use 🚩 Report on their profile or chat.</p>'+
+  '<p class="muted">UK: report fraud to Action Fraud (0300 123 2040). If someone is in danger, call 999.</p>'+
+  '<b>Your reports on this device</b>'+(S.reports.length?S.reports.map(function(r){return '<div class="card"><b>'+esc(r.name)+'</b> — '+esc(r.why)+'<br><span class="muted">'+esc(r.note||"")+'</span></div>';}).join(""):'<p class="muted">None yet.</p>')+
+  demo('Reports stay on this device. In a real service they go to a moderator who can suspend the account.');
+ },
+ limits:function(){
+  var rows=[
+   ["Sign-up and profile","ok","Works, but only on this device"],
+   ["ID and selfie check","no","Pretend. Real checks cost about $0.33–$0.80 per member"],
+   ["Proof of widowhood","no","Pretend. Needs a person to check documents"],
+   ["Other members","no","Six invented EXAMPLE people. Real members need a server and a database, which are not free at any scale"],
+   ["Messages","no","Scripted replies. Real messages between people need a server"],
+   ["Scam warnings","ok","Spots money and off-app words in messages — a real app would also need human moderators"],
+   ["Report button","no","Saved on this device only; no one receives it"],
+   ["Moderation","no","None. A real service needs someone checking profiles and reports every day"],
+   ["Phones and laptops","ok","Works in any modern browser; not in the App Store or Google Play"],
+   ["Cost","ok","£0 — hosted free on GitHub Pages"],
+   ["UK online safety law","no","A real service would need a risk assessment and moderation duties under the Online Safety Act"]];
+  return '<button class="small alt" data-back="1">← Back</button><h2>What this demo can and can\'t do</h2>'+
+  '<p>This is a free, look-and-feel mock-up. It shows how a widow-only dating app could work, but it cannot connect real people.</p>'+
+  '<table class="lim">'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td><span class="'+r[1]+'">'+(r[1]==="ok"?"✓ ":"✗ ")+'</span>'+r[2]+'</td></tr>';}).join("")+'</table>'+
+  '<button class="alt" data-act="reset" style="margin-top:16px">Clear everything on this device</button>';
+ }
+};
+var AFTER={
+ chat:function(id){var m=document.getElementById("msgs");if(m)m.lastElementChild&&m.lastElementChild.scrollIntoView({block:"end"});}
+};
+function idx(id){for(var i=0;i<PROFILES.length;i++)if(PROFILES[i].id===id)return i;return 0;}
+function msgHtml(m){
+  if(m.who==="sys")return '<div class="m sys" role="alert"><b>⚠ Possible scam</b>'+esc(m.t)+'</div>';
+  return '<div class="m '+m.who+'">'+esc(m.t)+'</div>';
+}
+
+/* == PART: engine (scripted replies and scam warning) == */
+function send(id){
+  var box=document.getElementById("say"),t=(box.value||"").trim(); if(!t)return;
+  var c=S.chats[id]=S.chats[id]||[]; c.push({who:"me",t:t});
+  var p=PROFILES[idx(id)],n=c.filter(function(m){return m.who==="them";}).length;
+  if(n<p.replies.length){
+    var r=p.replies[n]; c.push({who:"them",t:r});
+    if(MONEY_WORDS.test(r))c.push({who:"sys",t:"This message asks for money. Genuine people don't ask for money before you have met, whatever the story. Please don't send anything — use 🚩 Report."});
+    else if(OFFAPP_WORDS.test(r))c.push({who:"sys",t:"This person wants to move to another app early on. Scammers do this to get away from our checks. Keep talking here until you have met."});
+  }
+  persist(); go("chat",id,true); var nb=document.getElementById("say"); if(nb)nb.focus();
+}
+
+/* == PART: reports and feedback == */
+function report(id){
+  var p=PROFILES[idx(id)],why=["Asking for money","Fake or stolen photos","Rude or upsetting","Not widowed / lying","Something else"];
+  var sh=document.getElementById("sheet");
+  sh.innerHTML='<h2>Report '+p.name+'</h2><p class="muted">Pick what is wrong.</p>'+why.map(function(w){return '<label class="opt"><input type="radio" name="why" value="'+w+'">'+w+'</label>';}).join("")+
+   '<label for="note">Anything else (optional)</label><textarea id="note"></textarea>'+
+   '<button id="rsend" disabled style="opacity:.5">Send report</button><button class="alt" data-act="closesheet">Cancel</button>';
+  document.getElementById("sheetbg").classList.add("show");
+  sh.querySelectorAll("input[name=why]").forEach(function(r){r.addEventListener("change",function(){var b=document.getElementById("rsend");b.disabled=false;b.style.opacity=1;
+    sh.querySelectorAll(".opt").forEach(function(o){o.classList.toggle("sel",o.querySelector("input").checked);});});});
+  document.getElementById("rsend").onclick=function(){var w=sh.querySelector("input[name=why]:checked");if(!w)return;
+    S.reports.push({id:id,name:p.name,why:w.value,note:document.getElementById("note").value});persist();
+    sh.innerHTML='<h2>Thank you</h2><p>In a real service a moderator would look at this within a day and could suspend the account.</p>'+demo('Saved on this device only.')+'<button data-act="closesheet">Close</button>';};
+}
+function closeSheet(){document.getElementById("sheetbg").classList.remove("show");}
+
+/* == PART: taps == */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-go],[data-act],[data-back]"); if(!b)return;
+  if(b.dataset.back){try{history.back();}catch(_){go("home");}return;}
+  if(b.dataset.go){go(b.dataset.go,b.dataset.arg);return;}
+  var a=b.dataset.act,arg=b.dataset.arg;
+  if(a==="s0"){var fn=val("fn"),ag=parseInt(val("ag"),10),ar=val("ar");
+    if(!fn||!ag||!ar){setErr("Please fill in all three.");return;}
+    if(ag<18){setErr("You must be 18 or over.");return;}
+    S.me={name:fn,age:ag,area:ar};S.step=1;persist();go("signup",null,true);}
+  else if(a==="next"){S.step++;persist();go("signup",null,true);}
+  else if(a==="s3"){var picked=[].map.call(document.querySelectorAll(".opt input:checked"),function(x){return x.value;});
+    if(!picked.length){setErr("Choose at least one.");return;}S.me.seek=picked;S.step=4;persist();go("signup",null,true);}
+  else if(a==="s4"){S.me.about=val("ab");S.me.showSince=document.getElementById("showsince").checked;S.step=5;persist();go("signup",null,true);}
+  else if(a==="approve"){S.me.approved=true;persist();go("browse");}
+  else if(a==="send")send(arg);
+  else if(a==="report")report(arg);
+  else if(a==="closesheet")closeSheet();
+  else if(a==="reset"){S={me:null,step:0,chats:{},liked:{},reports:[]};persist();go("home");}
+});
+document.addEventListener("change",function(e){var o=e.target.closest(".opt");if(o&&e.target.type==="checkbox")o.classList.toggle("sel",e.target.checked);});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="say"){e.preventDefault();var b=document.querySelector('[data-act="send"]');if(b)send(b.dataset.arg);}});
+document.getElementById("sheetbg").addEventListener("click",function(e){if(e.target.id==="sheetbg")closeSheet();});
+function val(id){var x=document.getElementById(id);return x?x.value.trim():"";}
+function setErr(t){var x=document.getElementById("err");if(x)x.textContent=t;}
+
+try{history.replaceState({s:"home"},"");}catch(e){}
+go("home",null,true);
+</script>
+</body>
+</html>
