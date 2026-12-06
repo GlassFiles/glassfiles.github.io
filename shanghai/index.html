@@ -238,6 +238,7 @@ table.sc td.n{text-align:right}
 .zone{position:absolute;transform:translate(-50%,0);display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:112px;z-index:3;padding:2px;border-radius:7px;cursor:pointer}
 .zone.open{outline:2px solid var(--c)}
 .zone.mine{transform:translate(-50%,-100%);max-width:230px}
+.zone.edge-l{left:2px!important;transform:none;max-width:min(42%,320px);justify-content:flex-start}.zone.edge-r{left:auto!important;right:2px;transform:none;max-width:min(42%,320px);justify-content:flex-end}
 .oval.has-melds .centre{top:56%;z-index:5}
 .mm{display:flex;align-items:center;padding:3px 4px;border-radius:5px;background:rgba(0,0,0,.28);border-bottom:2px solid var(--c);border-top:2px solid transparent;border-left:2px solid transparent;border-right:2px solid transparent}
 .mm.can{border-color:var(--gold);background:rgba(242,193,78,.35);min-height:44px;min-width:44px}
@@ -417,6 +418,17 @@ body[data-skin=tavern] .coach .who b{color:#ffd23c}
 .heropick img{width:100%;height:100%;object-fit:cover;display:block}
 .heropick.on{border-color:#ffd23c;box-shadow:0 0 0 4px rgba(255,210,60,.45)}
 .herobtns{display:flex;justify-content:center;gap:12px;margin-top:18px}
+.lenpick{display:flex;justify-content:center;gap:10px;margin-top:16px}.lenpick .btn{min-width:130px;line-height:1.15}.lenpick small{font-weight:500;opacity:.85}
+.badges{margin:22px auto 8px;max-width:640px}.badges h2{font-size:18px;color:#ffd23c;margin:0 0 8px;text-align:center}.badges h2 .muted{font-size:13px;color:#e8dcc4}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.badge1{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 4px;border-radius:12px;background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.08);opacity:.5}
+.badge1.on{opacity:1;border-color:#c9a24a;background:rgba(44,27,12,.85)}
+.badge1 .bi{font-size:28px;line-height:1;filter:grayscale(1)}.badge1.on .bi{filter:none}
+.badge1 .bn{font-weight:700;font-size:12px;color:#fff3dc}.badge1 .bh{font-size:11px;color:#e8dcc4;line-height:1.2}
+.badgepop{position:fixed;left:50%;top:18%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(44,27,12,.97);border:3px solid #ffd23c;color:#fff3dc;border-radius:16px;padding:12px 18px;font-size:17px;box-shadow:0 8px 26px rgba(0,0,0,.5);animation:bpop .45s cubic-bezier(.2,1.4,.4,1);transition:opacity .5s;z-index:70}
+.badgepop .bi{font-size:40px;line-height:1}.badgepop span:last-child{white-space:nowrap}.badgepop b{color:#ffd23c}.badgepop.out{opacity:0}
+@keyframes bpop{from{transform:translateX(-50%) scale(.6);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.badgepop{animation:none}}
 .herobtns .btn{min-width:130px;min-height:52px;font-size:18px;font-weight:800;border-radius:14px}
 </style>
 </head>
@@ -2247,7 +2259,7 @@ if(B.setDiscardOracle&&C.bestThrow)B.setDiscardOracle(function(st,pi){if(!G||AUT
 var Q=new URLSearchParams(location.search);
 var AUTO=Q.get('autoplay')==='1', FAST=Q.get('fast')==='1'||AUTO;
 var KEY=/*KEYPREFIX*/'shanghai.v1.';
-var VERSION='1.10 (6 Dec 2026)';  // shown on the first screen and in Settings, so a report can say which build it was
+var VERSION='1.11 (6 Dec 2026)';  // shown on the first screen and in Settings, so a report can say which build it was
 function store(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch(e){}}
 function load(k){try{var s=localStorage.getItem(KEY+k);return s?JSON.parse(s):null;}catch(e){return null;}}
 function drop(k){try{localStorage.removeItem(KEY+k);}catch(e){}}
@@ -2376,13 +2388,47 @@ function tavernCast(levels,mine){
   return out;
 }
 function setSkin(on){try{if(on)document.body.setAttribute('data-skin','tavern');else document.body.removeAttribute('data-skin');}catch(e){}}
+// Tavern badges (stage 4, 6 Dec 2026): earned once, kept for good, never taken away; shown on the hero screen
+var BADGES=[['first','🎲','First game','Finish a game in the tavern'],['buy','🪙','Bargain hunter','Buy a card'],['down','🃏','Laid down','Go down for the first time'],
+  ['layoff','🤝','Helping hand','Put a card on someone\'s cards'],['round','⭐','Round winner','Win a round'],['three','🔥','On fire','Win 3 rounds in one game'],
+  ['champ','🏆','Tavern champion','Win a game'],['full','🗺️','The long road','Finish a full 7-round game']];
+var badgeQ=[],badgeBusy=false;
+function badgesHave(){return load('badges')||{};}
+function award(id){
+  if(AUTO||!G||G.mode!=='tavern')return;
+  var have=badgesHave();if(have[id])return;
+  have[id]=new Date().toISOString().slice(0,10);store('badges',have);
+  var b=BADGES.filter(function(x){return x[0]===id;})[0];if(b){badgeQ.push(b);if(!badgeBusy)setTimeout(nextBadge,1600);badgeBusy=true;}
+}
+function nextBadge(){
+  var b=badgeQ.shift();if(!b){badgeBusy=false;return;}
+  var el=document.createElement('div');el.className='badgepop';el.setAttribute('role','status');
+  el.innerHTML='<span class="bi">'+b[1]+'</span><span><b>New badge!</b><br>'+esc(b[2])+'</span>';
+  document.body.appendChild(el);SND.play('buy');
+  setTimeout(function(){el.classList.add('out');},REDUCED?3000:2600);setTimeout(function(){el.remove();nextBadge();},REDUCED?3100:3100);
+}
+// your own moves this round, once each: buys, going down, laying off
+function badgeScan(){
+  if(!G||G.mode!=='tavern'||AUTO)return;var st=G.st,log=st.roundLog||[],from=G.badgeLog&&G.badgeLog.r===st.round?G.badgeLog.n:0;
+  for(var k=from;k<log.length;k++){var e=log[k];if(e.p!==G.human)continue;if(e.t==='buy')award('buy');else if(e.t==='down')award('down');else if(e.t==='layoff')award('layoff');}
+  G.badgeLog={r:st.round,n:log.length};
+}
+function badgesHTML(){
+  var have=badgesHave(),n=BADGES.filter(function(b){return have[b[0]];}).length;
+  var h='<div class="badges"><h2>Your badges <span class="muted">'+n+' of '+BADGES.length+'</span></h2><div class="bgrid">';
+  BADGES.forEach(function(b){var on=!!have[b[0]];h+='<div class="badge1'+(on?' on':'')+'" title="'+esc(b[3])+'"><span class="bi" aria-hidden="true">'+b[1]+'</span><span class="bn">'+esc(b[2])+'</span><span class="bh">'+(on?'Won':esc(b[3]))+'</span></div>';});
+  return h+'</div></div>';
+}
 function renderHero(){
   $app.className='';setSkin(true);
   var su=Object.assign({},DEFAULT_SETUP,load('setup')||{}),cur=su.avatar||'knight';
   var h='<div class="hero"><h1>Who are you?</h1><p class="muted">Pick your hero for the tavern.</p><div class="herogrid">';
   HEROES.forEach(function(x){h+='<button type="button" class="heropick'+(x[0]===cur?' on':'')+'" data-hero="'+x[0]+'" aria-label="'+x[1]+'" aria-pressed="'+(x[0]===cur)+'"><img alt="" src="'+tavPic(x[0])+'"></button>';});
-  h+='</div><div class="row herobtns"><button class="btn ghost" id="heroback">Back</button><button class="btn primary" id="heroplay">Play</button></div></div>';
+  var len=su.tavLen==='full'?'full':'quick';
+  h+='</div><div class="lenpick" role="group" aria-label="How long a game"><button type="button" class="btn'+(len==='quick'?' primary':' ghost')+'" data-len="quick" aria-pressed="'+(len==='quick')+'">Quick game<br><small>3 rounds</small></button><button type="button" class="btn'+(len==='full'?' primary':' ghost')+'" data-len="full" aria-pressed="'+(len==='full')+'">Full game<br><small>7 rounds</small></button></div>';
+  h+='<div class="row herobtns"><button class="btn ghost" id="heroback">Back</button><button class="btn primary" id="heroplay">Play</button></div>'+badgesHTML()+'</div>';
   $app.innerHTML=h;
+  [].forEach.call(document.querySelectorAll('[data-len]'),function(b){b.addEventListener('click',function(){var su2=Object.assign({},DEFAULT_SETUP,load('setup')||{});su2.tavLen=b.getAttribute('data-len');store('setup',su2);renderHero();});});
   [].forEach.call(document.querySelectorAll('.heropick'),function(b){b.addEventListener('click',function(){var su2=Object.assign({},DEFAULT_SETUP,load('setup')||{});su2.avatar=b.getAttribute('data-hero');store('setup',su2);renderHero();});});
   document.getElementById('heroback').addEventListener('click',function(){renderEntry(false);});
   document.getElementById('heroplay').addEventListener('click',function(){TAV.load();startMode('tavern');TAV.unlock();});
@@ -2391,6 +2437,7 @@ function startMode(mode){
   var su=Object.assign({},DEFAULT_SETUP,load('setup')||{},MODES[mode]||{},{mode:mode,seed:''});
   var f=Object.assign(presetFields(su.preset),savedFields(su.preset)),r=fieldsToConfig(su,f);
   if(r.errs){renderSetup();return;}
+  if(mode==='tavern'&&su.tavLen!=='full')r.cfg.rounds=r.cfg.rounds.slice(0,3);   // a quick tavern game: the first 3 rounds (stage 4, 6 Dec 2026)
   store('setup',su);drop('game');
   newGame(r.cfg,Math.floor(Math.random()*1e9),su);
 }
@@ -2565,7 +2612,7 @@ async function loop(){
   while(true){
     if(st.phase==='gameOver'||st.over){drop('game');render();return;}
     if(st.phase==='roundOver'){
-      if(!AUTO&&st.outPlayer!=null&&G.celebrated!==st.round){G.celebrated=st.round;TAV.roundWon(st.outPlayer);var sd=standings();celebrate(st.outPlayer===G.human?'You won the round!':st.players[st.outPlayer].name+' won the round!',(sd?sd.who+'. ':'')+(sd&&sd.you?sd.you+'.':''),SEATCOL[st.outPlayer],'Round '+(st.round+1)+' of '+st.cfg.rounds.length);}
+      if(!AUTO&&st.outPlayer!=null&&G.celebrated!==st.round){G.celebrated=st.round;TAV.roundWon(st.outPlayer);if(st.outPlayer===G.human){G.wonRounds=(G.wonRounds||0)+1;award('round');if(G.wonRounds>=3)award('three');}var sd=standings();celebrate(st.outPlayer===G.human?'You won the round!':st.players[st.outPlayer].name+' won the round!',(sd?sd.who+'. ':'')+(sd&&sd.you?sd.you+'.':''),SEATCOL[st.outPlayer],'Round '+(st.round+1)+' of '+st.cfg.rounds.length);}
       save();render();
       if(AUTO){await sleep(0);}else await waitFor('next');
       if(gone())return;
@@ -3116,7 +3163,7 @@ function posKey(){
 function render(){
   if(!G)return;
   setSkin(G.mode==='tavern');
-  if(G.mode==='tavern'){TAV.musicSync();try{var adv0=coachState(),k0=waiter?posKey():null;if(k0&&G.spokenKey!==k0&&(adv0||(S.mustDrawTwo&&S.mustDrawTwo(G.st,G.human)))&&!AUTO){G.spokenKey=k0;TAV.owl(adv0);}}catch(e){console.error(e);}}
+  if(G.mode==='tavern'){badgeScan();TAV.musicSync();try{var adv0=coachState(),k0=waiter?posKey():null;if(k0&&G.spokenKey!==k0&&(adv0||(S.mustDrawTwo&&S.mustDrawTwo(G.st,G.human)))&&!AUTO){G.spokenKey=k0;TAV.owl(adv0);}}catch(e){console.error(e);}}
   if(G.dragging){G.renderPending=true;return;}
   var st=G.st,cfg=st.cfg,me=st.players[G.human],rd=S.roundInfo(st)||cfg.rounds[cfg.rounds.length-1];
   var h='';
@@ -3146,7 +3193,8 @@ function render(){
       var ms=st.melds.filter(function(m){return m.owner===i;});if(!ms.length)return;
       var w=where[i],you=i===G.human;
       var pos=you?'left:50%;top:calc(97% - 34px)':'left:clamp(58px,'+w.x.toFixed(1)+'%,calc(100% - 58px));top:calc('+w.y.toFixed(1)+'% + 34px)';
-      h+='<div class="zone'+(you?' mine':'')+(G.zoom===i?' open':'')+'" data-owner="'+i+'" style="'+pos+';--c:'+SEATCOL[i]+'" role="button" tabindex="0" aria-label="'+esc((i===G.human?'Your':p.name+"'s")+' melds: tap to see them large')+'">';
+      var edge=!you&&st.players.length>=5?(w.x<30?' edge-l':w.x>70?' edge-r':''):'';   // 6 players on a phone: side melds run along the edge in one row, clear of the next box (6 Dec 2026)
+      h+='<div class="zone'+(you?' mine':'')+edge+(G.zoom===i?' open':'')+'" data-owner="'+i+'" style="'+pos+';--c:'+SEATCOL[i]+'" role="button" tabindex="0" aria-label="'+esc((i===G.human?'Your':p.name+"'s")+' melds: tap to see them large')+'">';
       ms.forEach(function(m){h+=microMeld(m,cfg,fits(m));});
       h+='</div>';
     });
@@ -3432,7 +3480,7 @@ function roundOverHTML(){
 function renderGameOver(){
   var st=G.st,order=st.players.map(function(p,i){return {i:i,s:st.scores[i]};}).sort(function(a,b){return a.s-b.s;});
   var best=order[0].s,winners=order.filter(function(o){return o.s===best;});
-  if(!AUTO&&!G.celebratedGame){G.celebratedGame=true;var wy=winners.some(function(w){return w.i===G.human;});TAV.gameOver(wy);celebrate(wy?'You win!':st.players[winners[0].i].name+' wins!','Final score '+best+' (lowest wins)',SEATCOL[winners[0].i]);}
+  if(!AUTO&&!G.celebratedGame){G.celebratedGame=true;var wy=winners.some(function(w){return w.i===G.human;});award('first');if(wy)award('champ');if(st.cfg.rounds.length>=7)award('full');TAV.gameOver(wy);celebrate(wy?'You win!':st.players[winners[0].i].name+' wins!','Final score '+best+' (lowest wins)',SEATCOL[winners[0].i]);}
   var h='<div class="setup"><h1>'+(winners.some(function(w){return w.i===G.human;})?(winners.length>1?'You tied for the win!':'You won!'):esc(st.players[winners[0].i].name)+' won')+'</h1>';
   h+='<table class="sc"><tr><th>Place</th><th>Player</th><th class="n">Points</th></tr>';
   order.forEach(function(o,k){h+='<tr><td>'+(k+1)+'</td><td>'+esc(o.i===G.human?'You':st.players[o.i].name+(G.levels[o.i]?' ('+(LVNAME[G.levels[o.i]]||G.levels[o.i])+')':''))+'</td><td class="n">'+o.s+'</td></tr>';});
@@ -3806,7 +3854,7 @@ function showSplash(){
   function go(){d.style.opacity='0';setTimeout(function(){d.remove();},400);}
   d.addEventListener('click',go);
 }
-window.__shanghai={get G(){return G;},get TZ(){return TZ;},get HS(){return HS;},S:S,B:B,celebrate:celebrate,toast:toast,render:function(){render();},presetFields:presetFields,SND:SND,TAV:TAV};
+window.__shanghai={get G(){return G;},award:function(i){award(i);},get TZ(){return TZ;},get HS(){return HS;},S:S,B:B,celebrate:celebrate,toast:toast,render:function(){render();},presetFields:presetFields,SND:SND,TAV:TAV};
 home();
 showSplash();
 if(AUTO){document.getElementById('start').click();}
