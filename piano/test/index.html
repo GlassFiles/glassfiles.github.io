@@ -727,7 +727,7 @@ var UI; UI = {
     document.querySelectorAll(".lesson").forEach(b=>b.onclick=()=>{ Audio_.unlock(); this.open(LESSONS[+b.dataset.l]); });
   },
   setInstrument(inst){
-    prefs.instrument=inst; save.set("prefs",prefs); document.body.classList.toggle("guitar",inst==="guitar");
+    prefs.instrument=inst; save.set("prefs",prefs); document.body.classList.toggle("guitar",inst==="guitar"); document.documentElement.style.background = inst==="guitar" ? "#121212" : "";
     $("inst-piano").classList.toggle("sel",inst==="piano"); $("inst-guitar").classList.toggle("sel",inst==="guitar");
     $("app-title").textContent = inst==="guitar" ? "First Frets" : "First Keys";
     $("app-sub").textContent = inst==="guitar" ? "Short guitar lessons: notes, power chords and strums fall to the line; play each one when it gets there." : "Short piano lessons. Notes fall towards the keys; play each one when it reaches them.";
@@ -853,7 +853,7 @@ var UI; UI = {
     ctx.fillStyle="#e0442f88"; ctx.fillRect(x0-6,hitY-3,lw*6+12,3);
     const nx=G.next();
     for(const n of G.notes){
-      const yB=hitY-(n.time-G.t)*pxb, hg=Math.max(22,n.dur*pxb-6), y=yB-hg; if(yB<-10||y>r.height) continue;
+      const yB=hitY-(n.time-G.t)*pxb, hg=n.kind==="chord"?24:Math.max(22,n.dur*pxb-6), y=yB-hg; if(yB<-10||y>r.height) continue;   // a strum is a moment: a thin bar
       const waiting = n===nx&&G.mode==="wait"&&G.t>=n.time-0.001;
       ctx.fillStyle = n.state==="hit"?"#5fd36b":n.state==="miss"?"#5a5050":(waiting?"#ff9a7a":"#e0442f"); if(n.state==="hit") ctx.globalAlpha=0.35;
       if(n.kind==="chord"){ roundRect(ctx,x0,y,lw*6,hg,8); ctx.fill(); ctx.globalAlpha=1;
