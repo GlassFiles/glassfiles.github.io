@@ -146,7 +146,7 @@ body.modern .wrap>*:nth-child(3){animation-delay:.05s}body.modern .wrap>*:nth-ch
 
 <script>
 /* == PART: version == */
-var VERSION = "0.2.1";
+var VERSION = "0.2.2";
 var BASE = "../";
 var STORE = "ssdemo_";
 
@@ -178,7 +178,7 @@ var app=document.getElementById("app"),nav=document.getElementById("nav");
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function demo(t){return '<span class="demo"><b>DEMO</b> · '+t+'</span>';}
 function av(p,i){if(p.img)return '<img class="av" src="'+BASE+'img/'+p.img+'" alt="" width="56" height="56" loading="lazy">';return '<div class="av" style="background:'+COLOURS[i%COLOURS.length]+'" aria-hidden="true">'+p.name[0]+'</div>';}
-function pic(file,w,h,alt){var m=file.replace('.jpg','-modern.jpg');return '<img class="pic only-classic" src="'+BASE+'img/'+file+'" width="'+w+'" height="'+h+'" alt="'+alt+'" loading="lazy"><img class="pic only-modern" src="'+BASE+'img/'+m+'" width="'+w+'" height="'+h+'" alt="'+alt+'" loading="lazy">';}
+function pic(file,w,h,alt){var m=file.replace('.jpg','-modern.jpg');return '<img class="pic only-classic" src="'+BASE+'img/'+file+'" width="'+w+'" height="'+h+'" alt="'+alt+'"><img class="pic only-modern" src="'+BASE+'img/'+m+'" width="'+w+'" height="'+h+'" alt="'+alt+'">';}
 var current="home";
 function go(screen,arg,noHist){
   current=screen;
