@@ -16,6 +16,15 @@ input,select,textarea{font-size:16px;font-family:inherit}
 #app{max-width:960px;margin:0 auto;min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 30%,var(--page1),var(--felt) 70%);
   padding:calc(6px + var(--pad-t)) calc(8px + var(--pad-r)) calc(6px + var(--pad-b)) calc(8px + var(--pad-l))}
 #app.playing{height:100svh;height:100dvh}
+/* wide windows (laptops, iPads sideways): a wider page, the tip, chances and log in a column beside the table (6 Dec 2026) */
+@media (min-width:980px) and (min-aspect-ratio:5/4){
+  #app{max-width:1600px}
+  .tgrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,25vw,380px);grid-template-rows:auto 1fr;column-gap:14px;align-items:start}
+  .tgrid>.oval{grid-column:1;grid-row:1 / 3}
+  .tgrid>.tpre{grid-column:2;grid-row:1;padding-top:10px}
+  .tgrid>.tpost{grid-column:2;grid-row:2}
+  .tgrid>.melds.zoomed{grid-column:1 / -1}
+}
 .btn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:0;background:#f4f1e8;color:#14301f;font-weight:600}
 .btn.primary{background:var(--gold);color:#3a2a00}
 .btn.ghost{background:rgba(255,255,255,.12);color:var(--ink)}
@@ -182,7 +191,9 @@ table.sc td.n{text-align:right}
 .pile.tip .card,.pile.tip .back{box-shadow:0 0 0 3px #81d4fa}
 .coach{background:rgba(129,212,250,.14);border-left:4px solid #81d4fa;border-radius:8px;padding:6px 10px;margin-bottom:6px;font-size:14px}
 .coach ul{margin:4px 0 0;padding-left:18px}.coach li{margin:2px 0}
-.coach{position:relative;padding-right:46px}.coach .tipx{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;color:#81d4fa;font-size:24px;line-height:44px;padding:0;border-radius:8px}.coach .tipx:active{background:rgba(129,212,250,.25)}
+.coach{position:relative;padding-right:46px}
+.coach .whybtn{display:inline-block;margin-top:6px;min-height:44px;min-width:88px;padding:6px 14px;border-radius:10px;border:1px solid rgba(129,212,250,.5);background:rgba(129,212,250,.12);color:inherit;font:inherit;font-weight:600}
+.coach ul.warn{margin-top:6px}.coach .who ~ .whybtn{position:absolute;top:0;right:46px;margin:0}.coach ul.warn li{color:#ffd23c}.coach .tipx{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;color:#81d4fa;font-size:24px;line-height:44px;padding:0;border-radius:8px}.coach .tipx:active{background:rgba(129,212,250,.25)}
 .tipline{font-size:14px;color:#81d4fa;margin-top:4px}
 .hand .card.tip{outline:3px dashed #81d4fa;outline-offset:1px}
 .hand .card.barred{box-shadow:inset 0 -5px 0 #e53935}.hand .card.joker.barred{box-shadow:inset 0 -6px 0 #b71c1c}
@@ -1198,9 +1209,12 @@ body[data-skin=tavern] .coach .who b{color:#ffd23c}
   'use strict';
 
   var LEVELS = {
-    easy:   { takeChance: 0.6, buy: false, mistake: 0.35, safety: 0, dumpWeight: 0.2 },
-    medium: { takeChance: 1, buy: true, mistake: 0.05, safety: 0, dumpWeight: 0.6, buyMaxExtra: 4 },
-    hard:   { takeChance: 1, buy: true, mistake: 0, safety: 1, dumpWeight: 1, buyMaxExtra: 6, ev: true }
+    // Tuned 6 Dec 2026 against targets of 15 / 25 / 35 in 100 games won against three mediums (family rules, 4 players).
+    // Buying is what separates them: easy now buys (it never did, and won 0.3%); medium holds at most one buy at a time;
+    // hard plays the old medium's game without slips. The old hard's extra rules (watching pick-ups, play-outs) measured no gain.
+    easy:   { takeChance: 0.8, buy: true, mistake: 0.35, safety: 0, dumpWeight: 0.2, buyMaxExtra: 2 },
+    medium: { takeChance: 1, buy: true, mistake: 0.05, safety: 0, dumpWeight: 0.6, buyMaxExtra: 2 },
+    hard:   { takeChance: 1, buy: true, mistake: 0, safety: 0, dumpWeight: 0.6, buyMaxExtra: 4 }
   };
 
   // An outside judge for close throws (the coach's paired play-outs, set by the page). Top players ask it; it answers
@@ -1802,10 +1816,12 @@ body[data-skin=tavern] .coach .who b{color:#ffd23c}
     var cfg = st.cfg, me = st.players[pi], top = st.top, rd = S.roundInfo(st);
     var d0 = dist(me.hand, st), d1 = dist(me.hand.concat([top]), st), lines = [], head, pick;
     var cost = cfg.buyPenalty, risk = 0;
-    if (S.isWild(top, cfg)) { head = 'Buy it: a wild card is worth the extra card' + (cost === 1 ? '' : 's') + '.'; pick = true; }
-    else if (d1 < d0) { head = 'Buy it: the ' + name(top) + ' takes you from ' + d0 + ' short to ' + (d1 === 0 ? 'ready' : d1 + ' short') + '.'; pick = true; }
+    // buying decides most games (review of 6 Dec 2026: a player who never buys wins 1.6% of games against mediums), so say so
+    if (S.isWild(top, cfg)) { head = 'Buy it! A wild card is worth the extra card' + (cost === 1 ? '' : 's') + '.'; pick = true; }
+    else if (d1 < d0) { head = 'Buy it! The ' + name(top) + ' takes you from ' + d0 + ' short to ' + (d1 === 0 ? 'ready' : d1 + ' short') + '.'; pick = true; }
     else { head = 'Let it go: the ' + name(top) + ' does not bring you closer.'; pick = false; }
     if (rd.allAtOnce && pick) { head = 'Careful: this round every card must be laid down to win, and a buy adds ' + plural(1 + cost, 'card') + '.'; pick = false; }
+    if (pick) lines.push('Buying wins games: in 800 computer games against three medium players, one who never bought won 3 in 100; one who bought like this won 34 in 100.');
     lines.push('A buy gives you ' + plural(1 + cost, 'card') + ' (' + (cost ? 'the ' + name(top) + ' and ' + plural(cost, 'from the pile') : 'just the card') + ') and leaves ' + plural(me.buysLeft - 1, 'buy') + '.');
     var anyDown = st.players.some(function (p, i) { return i !== pi && p.down; });
     if (anyDown) lines.push('Someone is already down: extra cards in your hand are more likely to count against you.');
@@ -2216,13 +2232,13 @@ body[data-skin=tavern] .coach .who b{color:#ffd23c}
 (function(){
 'use strict';
 var S=window.Shanghai,B=window.ShanghaiBots,C=window.ShanghaiCoach,O=window.CardOdds;
-// Top computer players check their close throws by paired play-outs, from their own view of the cards (Guy, 17 Nov 2026 18:59).
+// Top computer players check their close throws by paired play-outs, from their own view of the cards (Guy, 17 Nov 2026 18:59). (1.10: no level uses it any more: measured, it did not help.)
 var TOP_CHECK={trials:24,mode:'mean',window:150};
 if(B.setDiscardOracle&&C.bestThrow)B.setDiscardOracle(function(st,pi){if(!G||AUTO||G.st!==st)return null;var r=C.bestThrow(st,pi,G.levels.map(function(L){return L||'medium';}),TOP_CHECK);return r&&r.card;});
 var Q=new URLSearchParams(location.search);
 var AUTO=Q.get('autoplay')==='1', FAST=Q.get('fast')==='1'||AUTO;
 var KEY='shanghai.test.';
-var VERSION='1.9.1 (26 Nov 2026)';  // shown on the first screen and in Settings, so a report can say which build it was
+var VERSION='1.10 (6 Dec 2026)';  // shown on the first screen and in Settings, so a report can say which build it was
 function store(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));}catch(e){}}
 function load(k){try{var s=localStorage.getItem(KEY+k);return s?JSON.parse(s):null;}catch(e){return null;}}
 function drop(k){try{localStorage.removeItem(KEY+k);}catch(e){}}
@@ -2624,7 +2640,18 @@ function pcText(v,rg){if(rg&&rg.zero)return '<'+Math.ceil(rg.under*100)+'%';retu
 function seatRange(i){var j=G.ch;return j&&j.res&&j.res.roundRange?j.res.roundRange[i]:null;}
 function seatTitle(i){var r=seatRange(i);return r?'Chance to win this round: '+(r.zero?'under '+Math.ceil(r.under*100)+'%':'likely between '+r.range):'Chance to win this round';}
 function margin(r){return Math.round((r.hi-r.lo)*50);}
-function seatPct(){var st=G.st,j=G.ch;if(G.chances!=='on'||!j||!j.res||!j.res.trials||j.round!==st.round||st.phase==='roundOver')return null;return pct100(j.res.round);}
+function seatPct(){var st=G.st,j=G.ch;if(G.mode==='tavern'||G.chances!=='on'||!j||!j.res||!j.res.trials||j.round!==st.round||st.phase==='roundOver')return null;return pct100(j.res.round);}
+// The tip's first line is the tip; the reasons and odds sit behind "Why?" (review of 6 Dec 2026: "they say far more than a child
+// will read", and on a phone they push the table under the hand). A warning that someone could win soon always shows.
+function tipLinesHTML(lines){
+  if(!lines||!lines.length)return '';
+  // always shown: the warning that someone could win soon, and the buying lesson (Tavern: in five words); the odds only after "Why?"
+  var tav=G&&G.mode==='tavern',keep=lines.filter(function(l){return /could win the round soon|^Buying wins games/.test(l);}),rest=lines.filter(function(l){return keep.indexOf(l)<0;});
+  var h=keep.length?'<ul class="warn">'+keep.map(function(l){return '<li>'+esc(tav&&/^Buying wins games/.test(l)?'Buying wins games.':l)+'</li>';}).join('')+'</ul>':'';
+  if(!rest.length||tav)return h;   // Tavern: no odds for a child
+  if(LOOK.why)h+='<ul>'+rest.map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+'</ul>';
+  return h+'<button type="button" class="whybtn" id="whybtn" aria-expanded="'+!!LOOK.why+'">'+(LOOK.why?'Hide why':'Why?')+'</button>';
+}
 function chancesHTML(){
   var st=G.st,j=G.ch;
   if(!j||!j.res||j.round!==st.round)return '<span class="muted">Win chances appear at the start of your turn.</span>';
@@ -2633,7 +2660,9 @@ function chancesHTML(){
   function line(arr){var pc=pct100(arr);return st.players.map(function(p,i){return esc(i===G.human?'You':p.name)+' '+pcText(pc[i],gr[i]);}).join(' · ');}
   var mine=gr[G.human],rr=j.res.roundRange&&j.res.roundRange[G.human],rd=j.res.read||{};
   var how=G.openHands==='on'?'all hands seen':rd.on?'hands read from '+rd.moves+' move'+(rd.moves===1?'':'s'):'hidden cards dealt at random';
-  return '<b>Win the game:</b> '+line(j.res.game)+' <span class="muted">· give or take '+(mine?margin(mine):'?')+' points with '+j.res.gameTrials+' games played out · seats: win this round, give or take '+(rr?margin(rr):'?')+' · '+how+(j.done?'':' · working…')+'</span>';
+  // just the figures (review of 6 Dec 2026: the rest was the hardest text in the game); how they were worked out stays in the hover text
+  var detail='Give or take '+(mine?margin(mine):'?')+' points, from '+j.res.gameTrials+' games played out; the seats show the chance to win this round, give or take '+(rr?margin(rr):'?')+'; '+how+'.';
+  return '<span title="'+esc(detail)+'"><b>Win the game:</b> '+line(j.res.game)+(j.done?'':' <span class="muted">· working…</span>')+'</span>';
 }
 function handsHTML(){
   var st=G.st,cfg=st.cfg,h='<div class="hands" aria-label="Every player\'s cards">';
@@ -3052,7 +3081,7 @@ function seatHTML(i,spot){
   // tavern: the portrait sits in the card-count row (and beside "You"), so the box is no taller than in the other games (26 Nov 2026 16:18)
   var av=G.mode==='tavern'&&G.avatars&&tavPic(G.avatars[i])?'<img class="av" alt="" src="'+tavPic(G.avatars[i])+'">':'';
   h+='<div class="nm">'+(you?av:'')+'<b>'+esc(you?'You':p.name)+'</b>'+(G.levels[i]?' <span class="lv">'+esc(LVNAME[G.levels[i]]||G.levels[i])+'</span>':'')+'</div>';
-  if(!you)h+=av?'<div class="fan tav" aria-label="'+n+' cards">'+av+'<span>'+n+' cards</span></div>':'<div class="fan" aria-label="'+n+' cards">'+fan+'<span>'+n+'</span></div>';
+  if(!you)h+=av?'<div class="fan tav" aria-label="'+n+' cards">'+av+'<span>'+n+'</span></div>':'<div class="fan" aria-label="'+n+' cards">'+fan+'<span>'+n+'</span></div>';
   h+='<div class="st">'+(p.down?'<span class="badge">DOWN</span>':'buys '+p.buysLeft)+' · '+st.scores[i]+'</div>';
   if(one)h+='<div class="onecard">1 card!</div>';
   var sp=seatPct();if(sp)h+='<div class="pc" data-i="'+i+'" title="'+esc(seatTitle(i))+'">'+pcText(sp[i],seatRange(i))+'</div>';
@@ -3092,8 +3121,10 @@ function render(){
   if(st.phase==='roundOver')h+=roundOverHTML();
   else{
     var adv=coachState(),myDraw=waiter&&waiter.kind==='draw';
-    if(G.chances==='on')h+='<div class="chances" id="chances">'+chancesHTML()+'</div>';
-    if(adv&&G.tipHide!==posKey())h+='<div class="coach" role="status"><button type="button" class="tipx" id="tipx" aria-label="Hide this tip">×</button>'+(G.mode==='tavern'&&TAVERN.owl?'<div class="who"><img alt="" src="'+TAVERN.owl+'"><b>The owl says</b></div>':G.mode==='guided'&&MODEPICS.tipface?'<div class="who"><img alt="" src="'+MODEPICS.tipface+'"><b>Tip</b></div>':'')+'<b>'+esc(adv.head)+'</b>'+(adv.lines.length?'<ul>'+adv.lines.map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+'</ul>':'')+'</div>';
+    h+='<div class="tgrid"><div class="tside tpre">';  // wide windows: the tip and chances in a column beside the table, the log under them (6 Dec 2026)
+    if(G.chances==='on'&&G.mode!=='tavern')h+='<div class="chances" id="chances">'+chancesHTML()+'</div>';
+    if(adv&&G.tipHide!==posKey())h+='<div class="coach" role="status"><button type="button" class="tipx" id="tipx" aria-label="Hide this tip">×</button>'+(G.mode==='tavern'&&TAVERN.owl?'<div class="who"><img alt="" src="'+TAVERN.owl+'"><b>The owl says</b></div>':G.mode==='guided'&&MODEPICS.tipface?'<div class="who"><img alt="" src="'+MODEPICS.tipface+'"><b>Tip</b></div>':'')+'<b>'+esc(adv.head)+'</b>'+tipLinesHTML(adv.lines)+'</div>';
+    h+='</div>';
     // the oval table: seats round it, each player's melds on the felt in front of them, the pile and face-up card in the middle
     var spots=seatSpots(st.players.length),k=0,where={};
     st.players.forEach(function(p,i){if(i!==G.human)where[i]=spots[k++];});
@@ -3122,10 +3153,11 @@ function render(){
       st.melds.filter(function(m){return m.owner===zp;}).forEach(function(m){h+=meldHTML(m,cfg,fits(m));});
       h+='</div>';
     }
-    h+='<div class="log">'+G.log.map(esc).join('<br>')+'</div>';
+    h+='<div class="tside tpost"><div class="log">'+G.log.map(esc).join('<br>')+'</div>';
     if(G.openHands==='on')h+=handsHTML();
     if(!(waiter&&waiter.kind==='buy'))h+='<div class="field buyset"><label for="askbuy">Offer me a buy</label>'+sel('askbuy',G.noBuyRound===st.round?'round':G.buyAsk,[['always','Ask every time'],['helps','Ask when it helps'],['round','Not this round'],['never','Never ask']])+'</div>';
     if(!st.melds.length)h+='<div class="muted">Nobody is down yet.</div>';
+    h+='</div></div>';
   }
   h+='</div>';
   // hand panel
@@ -3191,7 +3223,7 @@ function render(){
     h+='</div>';
   }
   h+='</div>';
-  $app.innerHTML=h;placeZones();
+  $app.innerHTML=h;scaleHand(document.getElementById('hand'));fitTable();placeZones();
   wire();
   wireReview();
   try{animateMoves();}catch(e){console.error(e);}
@@ -3225,6 +3257,7 @@ function wire(){
   on('undo',doUndo);on('placecancel',function(){G.place=null;G.msg='';render();});
   [].slice.call(document.querySelectorAll('.placeopt')).forEach(function(b){b.addEventListener('click',function(){var pl=G.place,o=pl&&pl.opts[+b.getAttribute('data-k')];G.place=null;if(o)humanAct({type:'layOff',cardId:pl.cardId,meld:o.meld,end:o.end},'');});});on('buildreset',function(){G.build=null;G.sel={};G.msg='Pick the cards for one set or run, or press Go down to let the game choose.';render();});on('layall',layOffAll);on('laysel',layOffSelected);on('discard',discard);
   on('tipx',function(){G.tipHide=posKey();render();});
+  on('whybtn',function(){LOOK.why=!LOOK.why;saveLook();render();});
   on('hint',function(){G.hintFor=posKey();G.tipHide=null;render();var t=document.querySelector('.coach');if(t)t.scrollIntoView({block:'nearest'});});
   on('sort',function(){G.menu=!G.menu;render();});
   ['suit','rank','lanes','mine'].forEach(function(m){on('ord-'+m,function(){chooseOrder(m);});});
@@ -3245,7 +3278,7 @@ function wire(){
   on('again',function(){var su=Object.assign({},DEFAULT_SETUP,load('setup')||{});var seed=G.st.seed;newGame(G.st.cfg,seed,Object.assign({},su,{bots:G.st.players.length-1}));});
   on('newgame',function(){G=null;home();});
   var hand=document.getElementById('hand');
-  if(hand){wireHand(hand);layoutHand(hand);}
+  if(hand){wireHand(hand);scaleHand(hand);}
   document.querySelectorAll('.meld.can').forEach(function(el){el.addEventListener('click',function(){tapMeld(+el.getAttribute('data-meld'));});});
   document.querySelectorAll('.zone').forEach(function(el){el.addEventListener('click',function(e){
     var mm=e.target.closest('.mm.can');
@@ -3261,6 +3294,15 @@ function wire(){
 // two rows of 8. One card is one row, the hand only as tall as its cards (Guy, 25 Nov 2026 23:41: "the card area is
 // taking up half the screen, but I only have one card ... even with 2 rows ... it should be a bit smaller").
 var HANDDIM={two:{w:46,h:66,row:72},shade:{w:56,h:78,row:50},real:{w:60,h:84,row:50}};
+// roomy windows (big iPads, laptops): your cards drawn bigger, by a transform on the hand (6 Dec 2026)
+var HS=1;
+function handScale(){var s=Math.min(innerWidth/700,innerHeight/760);return Math.round(Math.max(1,Math.min(1.4,s))*100)/100;}
+function scaleHand(hand){
+  if(!hand)return;var hs=handScale();HS=hs;
+  hand.style.transformOrigin='0 0';hand.style.transform=hs>1?'scale('+hs+')':'';hand.style.width=hs>1?'calc(100% / '+hs+')':'';hand.style.marginBottom='';
+  layoutHand(hand);
+  if(hs>1)hand.style.marginBottom=Math.round(hand.offsetHeight*(hs-1))+'px';
+}
 function layoutHand(hand){
   if(!hand||!hand.classList.contains('stack'))return;
   var d=HANDDIM[LOOK.hand];if(!d)return;
@@ -3272,7 +3314,7 @@ function layoutHand(hand){
   cards.forEach(function(el,i){var r=Math.floor(i/per),j=i%per;el.style.width=w+'px';el.style.height=h+'px';el.style.left=Math.round(x0+j*step)+'px';el.style.top=Math.round(12+r*d.row)+'px';});
   hand.style.height=Math.round(12+(rows-1)*d.row+h+6)+'px';hand.setAttribute('data-step',Math.round(step));  // the hand box includes its 12px top padding
 }
-window.addEventListener('resize',function(){layoutHand(document.getElementById('hand'));});
+window.addEventListener('resize',function(){scaleHand(document.getElementById('hand'));fitTable();placeZones();});
 function wireHand(hand){
   var drag=null,ghost=null,suppress=false,mark=null;
   function clearMark(){if(mark){mark.classList.remove('drop-before','drop-after','drop-on');mark=null;}}
@@ -3416,7 +3458,29 @@ function placeZones(){
     zs.forEach(function(z){var s=seatEl(z.getAttribute('data-owner'));if(!s)return;z.style.top=Math.round(s.offsetTop+s.offsetHeight/2+3)+'px';});
   }catch(e){}
 }
-window.addEventListener('resize',function(){placeZones();});
+// The table grows into the room it has (6 Dec 2026): on iPads and laptop windows the oval is scaled up to fill
+// the table's spare height, so seats and table cards get bigger; on wide windows the tip sits in a side column.
+// A CSS transform, not zoom: offsets inside stay in the table's own units in every browser.
+var TZ=1;
+function fitTable(){
+  try{
+    var t=document.getElementById('table'),o=t&&t.querySelector('.oval');TZ=1;if(!o)return;
+    o.style.transform='';o.style.width='';o.style.height='';o.style.marginBottom='';
+    var side=getComputedStyle(t.querySelector('.tgrid')).display==='grid';
+    var tr=t.getBoundingClientRect(),cs=getComputedStyle(t),inner=tr.bottom-parseFloat(cs.paddingBottom)-parseFloat(cs.borderBottomWidth||0);
+    var natH=o.offsetHeight,W=o.offsetWidth,low;
+    if(side)low=o.getBoundingClientRect().bottom+8;
+    else{low=tr.top;[].slice.call(t.querySelectorAll('.tgrid > *, .tgrid > .tside > *, #table > *')).forEach(function(c){if(c.classList.contains('tgrid')||c.classList.contains('tside'))return;var r=c.getBoundingClientRect();if(r.height)low=Math.max(low,r.bottom+(parseFloat(getComputedStyle(c).marginBottom)||0));});}
+    var spare=Math.floor(inner-low-2),avail=natH+spare;
+    if(innerWidth<600&&!side){if(spare>8)o.style.height=Math.min(avail,natH*1.5)+'px';return;}   // phones: taller only, never scaled
+    if(spare<=4&&!(side&&spare<0))return;
+    var n=G.st.players.length,z=Math.min(1.7,W/(n<=4?520:n===5?600:700),avail/natH);   // more players need more room round the tableif(spare<0)z=Math.max(.8,avail/natH);else z=Math.max(1,z);
+    var Hl=Math.floor(avail/z);TZ=z;
+    o.style.height=Hl+'px';
+    if(Math.abs(z-1)>.01){o.style.width='calc((100% - 4px) / '+z.toFixed(3)+')';o.style.transformOrigin='0 0';o.style.transform='scale('+z.toFixed(3)+')';o.style.marginBottom=(8+Hl*(z-1))+'px';}
+  }catch(e){console.error(e);}
+}
+window.addEventListener('resize',function(){fitTable();placeZones();});
 function seatEl(i){return document.querySelector('.seat[data-seat="'+i+'"]');}
 function flyFrom(fromR,toR,html,delay){
   if(!fromR||!toR||REDUCED)return;
@@ -3435,6 +3499,7 @@ function flyInto(id,fromR,delay){
 function flyInto0(el,fromR,delay){
   if(!el||!fromR)return;var r=el.getBoundingClientRect();
   var dx=(fromR.left+fromR.width/2)-(r.left+r.width/2),dy=(fromR.top+fromR.height/2)-(r.top+r.height/2);
+  if(HS>1&&el.closest('#hand')){dx/=HS;dy/=HS;}   // the hand is scaled up on roomy windows
   el.style.transition='none';el.style.transform='translate('+dx+'px,'+dy+'px) scale(.85)';el.style.zIndex='30';el.style.opacity='0';
   setTimeout(function(){el.style.transition='transform .45s cubic-bezier(.2,.8,.2,1),opacity .15s';el.style.transform='';el.style.opacity='';},delay+30);
   setTimeout(function(){el.style.transition='';el.style.zIndex='';},delay+560);
@@ -3732,7 +3797,7 @@ function showSplash(){
   function go(){d.style.opacity='0';setTimeout(function(){d.remove();},400);}
   d.addEventListener('click',go);
 }
-window.__shanghai={get G(){return G;},S:S,B:B,celebrate:celebrate,toast:toast,render:function(){render();},presetFields:presetFields,SND:SND,TAV:TAV};
+window.__shanghai={get G(){return G;},get TZ(){return TZ;},get HS(){return HS;},S:S,B:B,celebrate:celebrate,toast:toast,render:function(){render();},presetFields:presetFields,SND:SND,TAV:TAV};
 home();
 showSplash();
 if(AUTO){document.getElementById('start').click();}
