@@ -208,6 +208,7 @@ button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 .rh{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:16px;background:rgba(0,0,0,.25);max-width:100%}
 .rh .avatar{width:46px;height:46px;border-width:2px;flex:none;animation:none}
 .rh.win{background:rgba(255,210,60,.16);box-shadow:0 0 0 2px rgba(255,210,60,.6)}
+.rh.lose{background:rgba(255,90,90,.12);box-shadow:0 0 0 2px rgba(255,123,123,.55)}
 .rb{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
 .rcards{display:flex;gap:3px}
 .rcards .mc{--mcw:min(30px,calc((100vw - 150px)/5))}
@@ -2137,7 +2138,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.12';
+var VERSION='16.13';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -2772,7 +2773,7 @@ function bgInfoH(m,r){var bf=bfGet(),al=(m.log||[]).filter(function(e){return e.
  if(m.stack[1]<=0&&r.winner===0&&SKINS[ui.skin].images.cast&&opp().k)out.push(opp().k);
  return {hole:m.hole[0],board:m.board.slice(),folded:m.folded===0,won:r.winner===0,sd:!r.fold,allin:al.length>0,allStreet:st,opps:r.fold?[]:[m.hole[1]],streak:ui.stats.streak,outKeys:out,bluff:bf.bluff,hadNuts:bf.nuts,rng:ui.rng2}}
 function bgInfoV(v){var me=v.you,r=v.result,s=me>=0&&v.seats[me];if(!r||!s||s.kind!=='human'||!s.cards||s.cards.length<2)return null;var mine=0,bf=bfGet(),opps=[],out=[];
- r.winners.forEach(function(w){if(w.seat===me)mine+=w.amount});
+ mine=Math.max(0,myNetT(v));/* 16.13 FNF-177: a side pot handed back is not a win (it gave ALL IN WIN on a loss) */
  if(!r.fold&&r.shown)Object.keys(r.shown).forEach(function(j){if(+j!==me&&r.shown[j].hole)opps.push(r.shown[j].hole)});
  if(mine>0)(v.outs||[]).forEach(function(j){var x=v.seats[j];if(x&&x.kind==='bot'&&CK[x.name])out.push(CK[x.name])});
  return {hole:s.cards,board:(v.board||[]).slice(),folded:!!s.folded,won:mine>0,sd:!r.fold,allin:(v.alls||[]).length>0,allStreet:v.allStreet==null?-1:v.allStreet,opps:opps,streak:ui.stats.streak,outKeys:out,bluff:bf.bluff,hadNuts:bf.nuts,rng:ui.rng2}}
@@ -3494,15 +3495,23 @@ window.__v14c={ro:function(){return ui.ro?{no:ui.ro.no,n:ui.ro.n,who:ui.ro.who.l
 function seatOut(s){return !!s&&s.kind==='bot'&&s.out===true}
 function detectOut(v){if(ui.outCtl!==ui.ctl){ui.outCtl=ui.ctl;ui.outSeen={}}
  v.seats.forEach(function(s,i){var key=i+':'+s.name;if(seatOut(s)&&!ui.outSeen[key]){ui.outSeen[key]=1;defeat(s.name)}})}
+/* == PART: your own result (16.13, FNF-177; Guy, 9 Dec 2026: "when you lose chips, the voice says that you win chips ... rather than green plus-minus it should be minus, in red") ==
+   Your figure is what the hand did to YOUR stack: the engine's result.netBySeat (chips after the pay-out less chips at the start of the hand), never the pot you were handed.
+   Taking back part of a side pot nobody called is not a win. Gained: green +N, "You win N.". Lost after staying in to the end: red minus N, "You lose.". Folded: red minus N on the banner, the winner named as before. */
+function myNetT(v){var r=v.result,me=v.you,n=0;if(!r)return 0;if(r.netBySeat&&typeof r.netBySeat[me]==='number')return r.netBySeat[me];
+ (r.winners||[]).forEach(function(w){if(w.seat===me)n+=w.net!=null?w.net:w.amount});return n}
+function netOfT(v,seat){var r=v.result;if(r.netBySeat&&typeof r.netBySeat[seat]==='number')return r.netBySeat[seat];var w=r.winners.filter(function(x){return x.seat===seat})[0];return w?(w.net!=null?w.net:w.amount):0}
+/* == END PART == */
 function endT(v){var r=v.result,s=ui.stats,me=v.you,mine=0,top=null;
- var netMine=0;r.winners.forEach(function(w){var nw=w.net!=null?w.net:w.amount;if(w.seat===me){mine+=w.amount;netMine+=nw}if(!top||nw>(top.net!=null?top.net:top.amount))top=w});
+ var netMine=myNetT(v);r.winners.forEach(function(w){var nw=netOfT(v,w.seat);if(w.seat!==me&&(!top||nw>top.nw))top={seat:w.seat,nw:nw}});
+ if(netMine>0)mine=netMine;else if(top&&top.nw<=0)top=null;
  /* (a) every win figure is the chips GAINED: the pot won less your own chips put in */
  if(mine>0){s.won++;s.streak++;if(netMine>s.biggest)s.biggest=netMine;var sh=r.shown&&r.shown[me];if(!r.fold&&sh&&sh.cat>s.best)s.best=sh.cat}else s.streak=0;
  save();
- var wk='other',ws0=r.winners[0]&&v.seats[r.winners[0].seat];if(mine>0)wk='you';else if(ws0&&ws0.kind==='bot')wk=CK[ws0.name]||'other';
- winSting(wk,ui.ctl||0,v.handNo,{net:mine>0?netMine:r.winners[0]?(r.winners[0].net!=null?r.winners[0].net:r.winners[0].amount):0,amount:r.winners[0]?r.winners[0].amount:0,bb:v.bb,inPlay:v.seats.reduce(function(a,x){return a+x.stack},0),allin:!r.fold&&(v.alls||[]).length>0,bust:(v.outs||[]).length>0||v.seats.some(function(x){return x.kind==='human'&&x.stack===0&&!x.out}),table:true,seats:v.seats.length,left:v.seats.filter(function(x){return !x.out&&x.stack>0}).length,cheer:!!v.tableOver&&v.winner===me});
+ var wk='other',ws0=top&&v.seats[top.seat];if(mine>0)wk='you';else if(ws0&&ws0.kind==='bot')wk=CK[ws0.name]||'other';
+ winSting(wk,ui.ctl||0,v.handNo,{net:mine>0?netMine:top?top.nw:0,amount:r.winners[0]?r.winners[0].amount:0,bb:v.bb,inPlay:v.seats.reduce(function(a,x){return a+x.stack},0),allin:!r.fold&&(v.alls||[]).length>0,bust:(v.outs||[]).length>0||v.seats.some(function(x){return x.kind==='human'&&x.stack===0&&!x.out}),table:true,seats:v.seats.length,left:v.seats.filter(function(x){return !x.out&&x.stack>0}).length,cheer:!!v.tableOver&&v.winner===me});
  try{bgHand(bgInfoV(v))}catch(e){}
- speak(v.tableOver?(v.winner===me?'You win the table.':v.winner>=0?v.seats[v.winner].name+' wins the table.':'You are out.'):mine>0?'You win '+netMine+'.':top?v.seats[top.seat].name+' wins '+(top.net!=null?top.net:top.amount)+'.':'')}
+ speak(v.tableOver?(v.winner===me?'You win the table.':v.winner>=0?v.seats[v.winner].name+' wins the table.':'You are out.'):mine>0?'You win '+netMine+'.':netMine<0&&!v.seats[me].folded?'You lose.':top?v.seats[top.seat].name+' wins '+top.nw+'.':'')}
 
 function avT(i,v){var s=v.seats[i],sk=SKINS[ui.skin].images,im;
  if(s.kind==='human'){im=sk.me?AVP[i===v.you?ui.me.av:(okAv(s.av)?s.av:'helm')]:null;return '<div class="avatar'+(i!==v.you&&ui.ctl&&ui.ctl.kind!=='local'?' other':'')+'">'+(im?'<img alt="" src="'+im+'">':ME)+'</div>'}
@@ -3550,7 +3559,7 @@ function tableTHTML(){var pv=!ui.multi||!ui.mv,v=pv?previewView():ui.mv,n=v.seat
  if(mc&&played)ui.lastShown=v.handNo;
  return tableWrap(ui.phase==='menu'&&ui.onl?' onlm':'',ladderHTML(madeCat,bestCat),h)}
 function rowT(seat,v,amt,sm){var r=v.result,hd=r.shown&&r.shown[seat],w=r.winners.filter(function(x){return x.seat===seat})[0];if(w&&w.hand)hd=w.hand;
- return '<div class="rh'+(amt!=null?' win':' sm')+'" data-seat="'+seat+'">'+avT(seat,v)+'<div class="rb">'+(amt!=null?'<div class="gain win" style="font-size:calc(30px*var(--ts))">+'+amt+'</div>':'')+(hd&&!r.fold?'<div class="rcards">'+orderHand(hd.cards,hd.cat).map(mini).join('')+'</div><div class="rl">'+CATN[hd.cat]+'</div>':'')+'</div></div>'}
+ return '<div class="rh'+(amt!=null?(amt<0?' lose':' win'):' sm')+'" data-seat="'+seat+'"'+(amt!=null?' data-net="'+amt+'"':'')+'>'+avT(seat,v)+'<div class="rb">'+(amt!=null?'<div class="gain '+(amt<0?'lose':'win')+'" style="font-size:calc(30px*var(--ts))">'+(amt<0?'\u2212'+(-amt):'+'+amt)+'</div>':'')+(hd&&!r.fold?'<div class="rcards">'+orderHand(hd.cards,hd.cat).map(mini).join('')+'</div><div class="rl">'+CATN[hd.cat]+'</div>':'')+'</div></div>'}
 function tableEndHTML(v){var me=v.seats[v.you],w=v.winner,h='<div class="banner tend" data-tend="1">';
  if(w>=0)h+='<div class="crown">'+I('crown')+'</div><div class="wpic" data-wpic="1"><img alt="" src="'+PW+'"></div><div class="wnr" data-winner="'+w+'">'+avT(w,v)+'</div><div class="wnm">'+esc(v.seats[w].name)+'</div><div class="wst">'+pile(v.seats[w].stack,{})+'</div>'+(w===v.you?'<div class="crown" style="animation-duration:.8s">'+I('trophy')+'</div>':'');
  if(v.tour)h+=placesHTML(v);/* v15 */
@@ -3560,7 +3569,9 @@ function tableEndHTML(v){var me=v.seats[v.you],w=v.winner,h='<div class="banner 
 /* going out: a human with no chips and rebuys left is offered the rebuy (the setting from the table chooser) */
 function rebuyAskHTML(v){var me=v.seats[v.you],left=me.rebuysLeft;return '<div class="rebask" data-rebask="1"><button class="btn big" data-go="tnext" aria-label="rebuy">'+I('chips')+'1000'+(left>0?'<span class="rbleft">'+left+' LEFT</span>':'')+'</button><button class="btn gold rbno" data-t="home" aria-label="leave">'+I('home')+'</button></div>'}
 function endTHTML(){var v=ui.mv;if(v.tableOver||(v.humansOut&&!(ui.ctl&&ui.ctl.watching)))return tableEndHTML(v);var r=v.result,h='<div class="banner"><div class="crown">'+I('crown')+'</div><div class="rhs">',won={};
- r.winners.forEach(function(w){won[w.seat]=1;h+=rowT(w.seat,v,w.net!=null?w.net:w.amount)});
+ var meS=v.you,myN=myNetT(v);/* 16.13 FNF-177: a row with a figure only for a real gain; your own loss is the FIRST row, in red, so a phone shows it without scrolling */
+ if(myN<0){won[meS]=1;h+=rowT(meS,v,myN)}
+ r.winners.forEach(function(w){var n=netOfT(v,w.seat);if(n>0){won[w.seat]=1;h+=rowT(w.seat,v,n)}});
  if(!r.fold&&r.shown)Object.keys(r.shown).forEach(function(k){if(!won[k])h+=rowT(+k,v,null)});
  var me0=v.seats[v.you],bust=me0.stack<=0&&!me0.out,isG=ui.ctl&&ui.ctl.kind==='guest',nt='';
  if((bust&&me0.canReb===false)||me0.out)nt='<div class="rbnote" data-rbnote="closed">'+FLAGSVG+'<span>'+(v.rbOpen===false?'REBUYS CLOSED':'NO REBUYS LEFT')+'</span></div>';
