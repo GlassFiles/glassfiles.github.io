@@ -3001,7 +3001,7 @@ function sideHTML(){var m=ui.m;
   var est=!/^BOOK/i.test(String(ui.adv.source||''));
   vh='<div class="vrow"><div class="verdict '+vinfo.vk+'" data-rep="1" role="button" tabindex="0" aria-label="say it again">'+I(ui.adv.allIn?'flame':vinfo.vi)+'<span class="vw">'+vl+'</span>'+(ui.adv.facingAllIn?'<span class="fai">'+I('flame')+'ALL IN</span>':'')+(est?'<span class="est" data-est="1">ESTIMATE</span>':'')+'</div><button class="rep" data-rep="1" aria-label="again">'+I('say')+'</button><button class="qb" data-nq="1" aria-label="for the grown-up" aria-expanded="'+(!!ui.nq)+'">?</button></div>'
    +(ui.nq?'<div class="qpanel" data-qpanel="1" role="region" aria-label="for the grown-up">'+numsHTML()+startTagsHTML()+'</div>':'')}
- ui.dockH=(ui.nq&&vh?'':'')+vh+a+cfHTML();
+ ui.dockH=(mine&&ui.multi?turnBarHTML():'')+(ui.nq&&vh?'':'')+vh+a+cfHTML();
  return coach}
 
 /* ---------- any amount: big - / + steps and a slider ---------- */
@@ -3426,7 +3426,7 @@ function nextBtnHTML(){var c=ui.ctl;
 
 function startTable(){stopTable();ui.multi=true;ui.ctl=makeLocalCtl(ui.mode);ui.ckey=null;ui.reb=null;ui.flash={};ui.tHand=-1;ui.endNo=-1;ui.prevBoard=0;
  ui.ctl.onChange(onTbl);ui.mv=ui.ctl.view;ui.phase='play';ui.ctl.next()}
-function stopTable(){ui.autoAt=0;ui.autoK=null;ui.roK=null;/* v14 review M2 */ui.sigT='';defClear();roStop();clearTimeout(ui.sdT);ui.sd=null;if(ui.ctl&&ui.ctl.stop)ui.ctl.stop();ui.ctl=null;ui.multi=false;ui.mv=null}
+function stopTable(){tvisStop();ui.autoAt=0;ui.autoK=null;ui.roK=null;/* v14 review M2 */ui.sigT='';defClear();roStop();clearTimeout(ui.sdT);ui.sd=null;if(ui.ctl&&ui.ctl.stop)ui.ctl.stop();ui.ctl=null;ui.multi=false;ui.mv=null}
 function goHome(){stopTable();onlStop();clearTimeout(ui.timer);stopVoice();ui.screen='table';newMatch();if(!ui.fast)ui.intro='entry';ui.nmDraft=null;render()}
 /* v13.1 (3): a cheap signature of what the table shows; same signature = nothing to draw */
 function tblSig(v,c){var a=[v.seq,v.handNo,v.street,v.toAct,v.over?1:0,v.pot,(v.board||[]).join(','),v.tableOver?1:0,v.humansOut?1:0,c&&c.stale?1:0,c&&c.wait?1:0,v.L?v.L.call+'/'+v.L.minTo+'/'+v.L.maxTo:'',v.result?JSON.stringify(v.result):''];
@@ -3446,7 +3446,21 @@ function nudgeArm(key){nudgeStop();NUDGE.key=key;
 window.__v1612={nudge:function(){return {key:NUDGE.key,n1:NUDGE.n1,n2:NUDGE.n2,knocks:SFX.knockN()}}};
 /*TEST-HOOKS-END*/
 /* == END PART == */
-function onTbl(){var c=ui.ctl;if(!c)return;var v=c.view;ui.mv=v;if(!v){ui.phase='play';if(ui.screen==='table')render();return}
+/* == PART: turn reminder you can see (16.13, FNF-178; Guy, 9 Dec 2026: "there needs to be an associated visual reminder to say it's your turn") ==
+   After the same 5 s as the turn nudge, while the decision is still yours: a gold YOUR TURN bar laid across the top edge of the button dock (it covers that edge, it never moves a button or covers your seat)
+   and the gold ring round your seat pulses. Guide on or off, sound on or off. Under reduced motion nothing moves: the ring is drawn thicker and still.
+   It goes the moment the decision is no longer yours. Own device only, like the nudge. Body classes: turnwait (showing), turnstill (reduced motion). */
+try{document.head.insertAdjacentHTML('beforeend','<style>.tbanchor{position:relative;height:0;margin-bottom:-8px}.turnbar{display:none;position:absolute;left:6px;right:6px;top:-28px;z-index:40;pointer-events:none;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:2px 12px;border-radius:12px;background:#ffd23c;color:#1d1400;font-weight:900;font-size:calc(20px*var(--ts));letter-spacing:1.5px;box-shadow:0 0 0 3px rgba(0,0,0,.4),0 6px 22px rgba(255,210,60,.55)}.turnbar .ic{font-size:calc(24px*var(--ts))}body.turnwait .turnbar{display:flex;animation:pop .3s}body.turnwait .seat.me.turn .splate{animation:turnring 1.1s ease-in-out infinite alternate}@keyframes turnring{from{box-shadow:0 0 0 3px #ffd23c,0 0 14px rgba(255,210,60,.7)}to{box-shadow:0 0 0 7px #ffd23c,0 0 34px rgba(255,210,60,1)}}body.turnwait.turnstill .turnbar{animation:none}body.turnwait.turnstill .seat.me.turn .splate{animation:none;box-shadow:0 0 0 7px #ffd23c,0 0 28px rgba(255,210,60,.9)}@media (prefers-reduced-motion: reduce){body.turnwait .turnbar{animation:none}body.turnwait .seat.me.turn .splate{animation:none;box-shadow:0 0 0 7px #ffd23c,0 0 28px rgba(255,210,60,.9)}}</style>')}catch(e){}
+var TVIS={t:0,key:'',n:0,at:0};
+function tvisStop(){clearTimeout(TVIS.t);TVIS.t=0;TVIS.key='';try{document.body.classList.remove('turnwait','turnstill')}catch(e){}}
+function tvisMine(){var c=ui.ctl,v=c&&c.view;return !!(v&&!v.over&&v.toAct===v.you&&v.L)}
+function tvisArm(key){tvisStop();TVIS.key=key;TVIS.at=Date.now();TVIS.t=setTimeout(function(){TVIS.t=0;if(TVIS.key!==key||ui.ckey!==key||ui.screen!=='table'||!tvisMine())return;TVIS.n++;document.body.classList.add('turnwait');if(ui.reduce)document.body.classList.add('turnstill')},5000)}
+function turnBarHTML(){return '<div class="tbanchor"><div class="turnbar" role="status" data-turnbar="1">'+I('hourglass')+'<span>YOUR TURN</span></div></div>'}
+/*TEST-HOOKS-BEGIN*/
+window.__v1613={tvis:function(){return {key:TVIS.key,n:TVIS.n,age:TVIS.key?Date.now()-TVIS.at:null,on:document.body.classList.contains('turnwait'),still:document.body.classList.contains('turnstill')}},myNet:function(){return ui.mv&&ui.mv.result?myNetT(ui.mv):null}};
+/*TEST-HOOKS-END*/
+/* == END PART == */
+function onTbl(){var c=ui.ctl;if(!c)return;var v=c.view;ui.mv=v;if(TVIS.key&&!tvisMine())tvisStop();if(!v){ui.phase='play';if(ui.screen==='table')render();return}
  if(ui.reb)v.seats.forEach(function(s,i){if(s.rebuys>(ui.reb[i]||0)){ui.flash[i]={no:v.handNo,at:Date.now()}}});
  ui.reb=v.seats.map(function(s){return s.rebuys});
  if(v.handNo!==ui.tHand){if(v.tour&&v.blindsUp)tourUp(v.sb,v.bb);/* v15 */if(ui.ro){var ro0=ui.ro,pv=ui.roV;roStop();if(pv&&pv.handNo===ro0.no&&pv.over){endT(pv);detectOut(pv)}}/* v14 review M3: a new hand mid-staging still finishes the old one */ui.tHand=v.handNo;ui.stats.hands++;clearTimeout(ui.sdT);ui.sd=null}
@@ -3460,7 +3474,7 @@ function onTbl(){var c=ui.ctl;if(!c)return;var v=c.view;ui.mv=v;if(!v){ui.phase=
  if(ended){ui.endNo=v.handNo;if(v.runout&&v.result&&!v.result.fold&&roGo(v.handNo,v.runFrom,Object.keys(v.result.shown||{}).map(function(j){return {av:avT(+j,v),name:v.seats[j].name}}),function(){roFinT(v.handNo)})){ended=false;ui.phase='play'}else{endT(v);detectOut(v)}}
  var sg=tblSig(v,c);if(ui.screen==='table'&&(ended||fresh||sg!==ui.sigT||ui.dirtyR)){ui.sigT=sg;ui.dirtyR=0;render()}
  if(ended&&v.result&&!v.result.fold&&v.result.best!=null){ui.sd={no:v.handNo,done:false};if(ui.fast||ui.reduce)runSD(false);else ui.sdT=setTimeout(function(){runSD(true)},1000)}
- if(fresh){if(ui.coach)say(coachLine());else nudgeArm(ui.ckey)}}
+ if(fresh){tvisArm(ui.ckey);if(ui.coach)say(coachLine());else nudgeArm(ui.ckey)}}
 
 /* ---------- a computer player goes out: a picture of the figure defeated (sketch, or grey portrait + white flag until a sketch exists) ---------- */
 var FLAGSVG='<svg class="flag" viewBox="0 0 100 100" aria-hidden="true"><path d="M26 94V8" stroke="#e8e8e8" stroke-width="6" stroke-linecap="round"/><path d="M29 10c16-9 26 9 46 0v38c-20 9-30-9-46 0z" fill="#fff" stroke="#8a8a8a" stroke-width="2.5"/></svg>';
