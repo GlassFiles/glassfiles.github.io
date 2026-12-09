@@ -2974,7 +2974,7 @@ function sideHTML(){var m=ui.m;
  if(ui.multi&&!ui.mv)return '<div class="bigpic" data-pic="wait">'+I('hourglass')+'</div>';
  if(ui.phase==='end')return ui.multi&&ui.mv?endTHTML():endHTML();
  var mine=ui.multi&&ui.mv?(!ui.mv.over&&ui.mv.toAct===ui.mv.you&&!!ui.mv.L&&!!ui.adv):(!m.over&&m.toAct===0&&ui.phase==='play');
- /* 16.21 (report rule 4): the moment your turn begins, in one against one as at a table, the action buttons ignore presses for 0.5 s and fade in */if(mine&&!ui._wm){ui.actAt=Date.now();actSettle()}ui.wasMine=mine;
+ /* 16.21 (report rule 4): the moment your turn begins, and again whenever a new decision replaces the last one while it stays your turn, in one against one as at a table, the action buttons ignore presses for 0.5 s and fade in */var dk=mine?(ui.multi&&ui.mv?'t'+ui.ckey:'h'+m.handNo+':'+m.street+':'+(m.bet||[]).join(',')):null;if(mine&&(!ui._wm||dk!==ui._dk)){ui.actAt=Date.now();actSettle()}ui.wasMine=mine;ui._dk=dk;
  var coach='',vinfo=null;
  if(ui.coach){
   if(mine){var k=Math.round(ui.eq*10),need=ui.adv.need,n2=Math.ceil(need*10-1e-9),d1='',d2='';
