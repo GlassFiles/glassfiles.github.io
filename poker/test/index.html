@@ -488,6 +488,9 @@ button:not(:disabled):active,.vrow .verdict:active{transform:translateY(2px) sca
 .smb{display:flex;height:12px;border-radius:6px;overflow:hidden}.sml{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;font-weight:700;margin-top:3px}.sml span{white-space:nowrap}.sml span i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px}
 .sk1{background:#1f9d55}.sk2{background:#7fd69e}.sk3{background:#4a90e2}.sk4{background:#a77bdc}.sk5{background:#f0b429}.sk6{background:#9aa3ad}.sk0{background:#666}
 .nums details.more{margin-top:6px}.nums details.more summary{cursor:pointer;font-weight:900;text-transform:none;letter-spacing:0;color:#cfe3ff}
+.qb.why{font-size:15px;letter-spacing:.02em}.qb.nudge{animation:qbn 1.2s ease-in-out 4}
+@keyframes qbn{0%,100%{box-shadow:0 3px 8px rgba(0,0,0,.4)}50%{box-shadow:0 0 0 6px rgba(255,212,81,.6)}}
+@media (prefers-reduced-motion:reduce){.qb.nudge{animation:none;outline:3px solid #ffd451}}
 .nums .bsum .bkn{white-space:nowrap}
 .nums .bdec{display:block;margin-top:4px;text-transform:none;letter-spacing:0;color:#ffd451;font-weight:700}
 .nums ol.basis li.dec{color:#ffd451}
@@ -3546,7 +3549,7 @@ function sideHTML(){var m=ui.m;
    if(ui.adv.allIn||ui.adv.size==='allin')vl='ALL IN';
    else{amt=ui.adv.size==='book'&&bkax?bkax:(list&&list[pi]?list[pi][0]:0);vl=amt&&L&&amt>=L.maxTo?'ALL IN':(L&&L.call>0?'RAISE':'BET')+(amt?' '+amt:'')}}
   var est=!/^BOOK/i.test(String(ui.adv.source||''));
-  vh='<div class="vrow"><div class="verdict '+vinfo.vk+'" data-rep="1" role="button" tabindex="0" aria-label="say it again">'+I(ui.adv.allIn?'flame':vinfo.vi)+'<span class="vw">'+vl+'</span>'+(ui.adv.facingAllIn?'<span class="fai">'+I('flame')+'ALL IN</span>':'')+(est?'<span class="est" data-est="1">ESTIMATE</span>':'')+'</div><button class="rep" data-rep="1" aria-label="again">'+I('say')+'</button><button class="qb" data-nq="1" aria-label="for the grown-up" aria-expanded="'+(!!ui.nq)+'">?</button></div>'
+  vh='<div class="vrow"><div class="verdict '+vinfo.vk+'" data-rep="1" role="button" tabindex="0" aria-label="say it again">'+I(ui.adv.allIn?'flame':vinfo.vi)+'<span class="vw">'+vl+'</span>'+(ui.adv.facingAllIn?'<span class="fai">'+I('flame')+'ALL IN</span>':'')+(est?'<span class="est" data-est="1">ESTIMATE</span>':'')+'</div><button class="rep" data-rep="1" aria-label="again">'+I('say')+'</button><button class="qb why'+(ui.nqSeen?'':' nudge')+'" data-nq="1" aria-label="why: for the grown-up" aria-expanded="'+(!!ui.nq)+'">WHY</button></div>'
    +(ui.nq?'<div class="qpanel" data-qpanel="1" role="region" aria-label="for the grown-up">'+numsHTML()+startTagsHTML()+'</div>':'')}
  if(!vh&&ui.coach&&!(ui.multi&&ui.mv?ui.mv.over:m.over))vh='<div class="vrow ghost" aria-hidden="true"><div class="verdict check">'+I('tick')+'<span class="vw">CHECK</span></div><button class="rep" disabled tabindex="-1">'+I('say')+'</button><button class="qb" disabled tabindex="-1">?</button></div>';
  ui.dockH=(ui.multi?'<div class="tbanchor">'+(mine?turnBarHTML().replace('<div class="tbanchor">','').replace(/<\/div>$/,''):'')+'</div>':'')+(ui.nq&&vh?'':'')+vh+a;
@@ -4437,6 +4440,7 @@ function setClick(x){var m;
 /* 16.21 (FNF-185; report rules 7 and 8): a bet, raise or all in from the quick buttons needs a second tap, 0.4 to 4 s after the first; the button turns gold and says what the second tap does.
    The any-amount panel is already two steps, so only its all in asks again. Settings, 'Bets and all in', switches this off. A double tap never confirms. */
 /* 16.23 (Guy, 10 Dec 2026 00:31 London: 'i think just remove the 2 tapping for now'): one tap is the default; the second tap is only on if chosen in Settings */ui.cfm=lsGet(SK('cfm'))==='1';
+/* 16.26: the WHY button glows until it has been opened once on this device */ui.nqSeen=lsGet(SK('nqseen'))==='1';
 function armKey(){var L=ui.Lcur,h=ui.multi&&ui.mv?ui.mv.handNo:ui.m?ui.m.handNo:0;return L?[h,L.call,L.pot,L.minTo,L.maxTo].join(':'):''}
 function armPaint(){[].forEach.call(document.querySelectorAll('.armed'),function(b){b.classList.remove('armed');b.removeAttribute('data-arm')});var A=ui.arm,L=ui.Lcur;if(!A)return;
  [].forEach.call(document.querySelectorAll('[data-a=raise]'),function(b){if(+b.dataset.to!==A.to)return;b.classList.add('armed');b.setAttribute('data-arm',(L&&A.to>=L.maxTo?'ALL IN ':(L&&L.call>0?'RAISE TO ':'BET '))+A.to+'?')})}
@@ -4482,7 +4486,7 @@ document.addEventListener('click',function(e){SFX.unlock();var el0=e.target.clos
  if(d.av!==undefined){if(okAv(d.av)){ui.me.av=d.av;if(ui.meSaved)saveMe()}render();return}
  if(d.on!==undefined){onlClick(d.on);return}
  if(d.t){if(d.t==='settings'){ui.settings=true;render();return}if(d.t==='home'){ui.settings=false;goHome();return}if(d.t==='badges'){ui.settings=false;ui.badges=true;render();return}if(d.t==='me'){ui.settings=false;ui.intro='who';ui.whoBack=null;ui.nmDraft=null;render();return}if(d.t==='screen'){ui.settings=false;ui.screen=ui.screen==='table'?'make':'table';if(ui.screen==='make'&&!ui.mh)mkNew()}else if(d.t==='voice')ui.vpanel=!ui.vpanel;else if(d.t==='coach')ui.coach=!ui.coach;else if(d.t==='sound'){ui.sound=!ui.sound;if(!ui.sound)stopVoice();SFX.musicSync()}else if(d.t==='skin')ui.skin=SKIN_ORDER[(SKIN_ORDER.indexOf(ui.skin)+1)%SKIN_ORDER.length];save();render();return}
- if(d.nq!==undefined){ui.nq=!ui.nq;render();return}
+ if(d.nq!==undefined){ui.nq=!ui.nq;if(!ui.nqSeen){ui.nqSeen=true;lsSet(SK('nqseen'),'1')}render();return}
  if(d.rep!==undefined){if(ui.lastSay)speak(ui.lastSay);return}
  if(d.vs!==undefined||d.vp!==undefined){var vv=VOICES[+(d.vs!==undefined?d.vs:d.vp)];if(!vv)return;if(d.vs!==undefined){ui.voiceName=vv.name;try{localStorage.setItem(SK('voice'),vv.name)}catch(x){}render()}speakWith('Hello. I am your poker coach.',vv);return}
  if(d.mode){ui.mode=d.mode==='h'?'h':+d.mode;render();return}
