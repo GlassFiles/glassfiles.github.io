@@ -2610,7 +2610,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.24';
+var VERSION='16.25';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -4143,7 +4143,7 @@ function tourOpt(){return ui.tmode?ui.tspeed:null}
    the engine release the coach follows (HL_ENGINE). Kept in this browser's storage (about 2.5 MB of text, the oldest hands dropped first);
    Settings > Hand log saves it as a .jsonl file or copies it. Where Tate's hands go from here is Guy's open choice (21 Nov), not built.
    Logged: heads-up games, local tables, and online tables on the device that HOSTS them. Not logged: a device that JOINS an online table. */
-var HL_ENGINE='E0.2',HL_MAX=2500000,hlCur=null,HL_ST=['pre','flop','turn','river','river'];
+var HL_ENGINE='E0.3',HL_MAX=2500000,hlCur=null,HL_ST=['pre','flop','turn','river','river'];
 function hlCard(c){return '23456789TJQKA'.charAt(c>>2)+'cdhs'.charAt(c&3)}
 function hlId(){return new Date().toISOString().replace(/\.\d+Z$/,'Z')+'-'+Math.random().toString(36).slice(2,6)}
 function hlMade(){return {app:'poker',edition:PFX.charAt(2)==='t'?'test':'main',version:VERSION,engine:HL_ENGINE,coach:{on:!!ui.coach,insight:!!ui.read,settings:{level:ui.level||null,speed:ui.tspeed||null}}}}
