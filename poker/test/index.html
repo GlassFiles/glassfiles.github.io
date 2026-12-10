@@ -472,6 +472,8 @@ button:not(:disabled):active,.vrow .verdict:active{transform:translateY(2px) sca
 .nums .bsum{display:block;margin-top:6px;font-weight:800;letter-spacing:.04em}
 .nums ol.basis{margin:4px 0 0;padding-left:1.3em;text-transform:none;font-weight:600;letter-spacing:0}
 .nums ol.basis li{margin:3px 0}
+.nums .bsum .bk{white-space:nowrap}
+.nums .bdec{display:block;margin-top:4px;text-transform:none;letter-spacing:0;color:#ffd451;font-weight:700}
 .nums ol.basis li.dec{color:#ffd451}
 .nums ol.basis em{font-style:normal;font-weight:900;font-size:.85em;margin-left:4px;border:1px solid currentColor;border-radius:4px;padding:0 3px}
 .qpanel .stags{justify-content:flex-start}
@@ -3331,7 +3333,8 @@ function numsHTML(){var a=ui.adv,p=a&&a.pay,q=a&&a.pre;if(!a)return '';var r=fun
  /* 16.25 (E0.3 adv.basis; Guy 10 Dec 2026 08:36: why the coach says what it says, and how much of it is the book's): a count by kind of source, then each step in order, the deciding step marked. It replaces the label line when present. */
  var bs='';
  if(a.basis&&a.basis.length){var cnt={},ord=[];a.basis.forEach(function(b){var k=b.source||'?';if(!cnt[k]){cnt[k]=0;ord.push(k)}cnt[k]++});
-  bs='<span class="bsum" data-basis="'+(a.basisFull?'full':'labels')+'">'+ord.map(function(k){return esc(k)+' '+cnt[k]}).join(' · ')+'</span><ol class="basis">'+a.basis.map(function(b){return '<li'+(b.decided?' class="dec"':'')+'><b>'+esc(b.source||'')+'</b> '+esc(b.says||b.step||'')+(b.ref?' <i>('+esc(String(b.ref))+')</i>':'')+(b.decided?' <em>DECIDED THIS</em>':'')+'</li>'}).join('')+'</ol>'}
+  var dc=a.basis.filter(function(b){return b.decided})[0];
+  bs='<span class="bsum" data-basis="'+(a.basisFull?'full':'labels')+'">'+ord.map(function(k){return '<span class="bk">'+esc(k)+' '+cnt[k]+'</span>'}).join(' · ')+'</span>'+(dc?'<span class="bdec" data-bdec="1">Decided by: <b>'+esc(dc.source||'')+'</b> '+esc(dc.says||dc.step||'')+'</span>':'')+'<ol class="basis">'+a.basis.map(function(b){return '<li'+(b.decided?' class="dec"':'')+'><b>'+esc(b.source||'')+'</b> '+esc(b.says||b.step||'')+(b.ref?' <i>('+esc(String(b.ref))+')</i>':'')+(b.decided?' <em>DECIDED THIS</em>':'')+'</li>'}).join('')+'</ol>'}
  return '<div class="nums" data-nums="'+(q?'pre':p?p.mode:'none')+'">'+e2+t+(t?'<br>':'')+(bs||'<span class="src">'+src+'</span>')+'</div>'}
 function whyOf(mv,sz,n){if(ui.adv&&ui.adv.pre){if(mv==='raise')return ui.adv.pre.jam?['flame','SHORT STACK']:['flame','GOOD START'];if(mv==='fold')return ['hand','WEAK START'];if(mv==='call')return ['tag',advLimp()?'JUST THE BLIND':'GOOD PRICE'];return ['cards','FREE CARD']}if(mv==='bet'&&ui.adv&&ui.adv.why==='protect')return ['hand','PUSH THEM OUT'];if(mv==='call'&&ui.adv&&ui.adv.later>0)return ['coin','PAYS LATER'];if(mv==='raise'||(mv==='bet'&&sz==='big'))return ['flame','VERY STRONG'];if(mv==='bet')return ['coin','HE PAYS'];if(mv==='call')return ['tag',advLimp()?'JUST THE BLIND':'GOOD PRICE'];if(mv==='fold')return ['hand','BAD PRICE'];return n&&n.cardsToCome===0?['cards','SHOW CARDS']:['cards','FREE CARD']}
 var THN=['','a pair','two pair','three of a kind','a straight','a flush','a full house','four of a kind','a straight flush'];
