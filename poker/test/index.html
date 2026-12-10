@@ -472,6 +472,16 @@ button:not(:disabled):active,.vrow .verdict:active{transform:translateY(2px) sca
 .nums .bsum{display:block;margin-top:6px;font-weight:800;letter-spacing:.04em}
 .nums ol.basis{margin:4px 0 0;padding-left:1.3em;text-transform:none;font-weight:600;letter-spacing:0}
 .nums ol.basis li{margin:3px 0}
+.dbx{background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 10px;margin-top:8px;text-align:left}
+.dbh{font-weight:900;font-size:13px;letter-spacing:.06em}.dbh span{display:block;font-weight:600;font-size:11px;letter-spacing:0;opacity:.75}
+.dbsvg{width:100%;height:auto;display:block;margin:4px 0}
+.dbs{font-size:14px;font-weight:600;margin:5px 0;line-height:1.35}.dbs .mc,.dbr .mc,.dbwc .mc{transform:scale(.8);margin:0 -2px;vertical-align:middle}
+.dbg{color:#6ee49a}.dbn{color:#ffd451}.dbr{font-size:12px;opacity:.8}
+.dbcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.dbt{flex-basis:100%;font-size:12px;font-weight:800}
+.dbc{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;background:rgba(255,255,255,.12)}.dbc.ok{background:rgba(62,196,109,.3)}.dbc.no{background:rgba(224,83,61,.3)}
+.dbw{margin-top:0}.dbwr{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:13px;font-weight:800;flex-wrap:wrap}
+.dbwn{flex:0 0 64px;overflow:hidden;white-space:nowrap}.dbwb{flex:1;min-width:60px;height:12px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}.dbwb i{display:block;height:100%}
+.dbwp{flex:0 0 38px;text-align:right}.dbwh{flex-basis:100%;font-size:11px;font-weight:600;opacity:.75;padding-left:70px}
 .wgfx{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
 .wg .wgt{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
 .wg .wgb{position:relative;height:14px;border-radius:7px;background:rgba(255,255,255,.14);margin-top:3px;overflow:visible}
@@ -3507,7 +3517,7 @@ function sideHTML(){var m=ui.m;
  if(ui.phase==='menu'){var p='<div class="picks">'+[1,2,3].map(function(l,i){var o=oppFor(l),im=o.p;return '<button class="pick'+(ui.level===i+1?' sel':'')+'" data-lv="'+(i+1)+'" aria-label="'+o.n+'"><div class="avatar'+(i===0?' wob':'')+'">'+(im?'<img alt="" src="'+im+'">':AV[i])+'</div><div class="nm">'+o.n+'</div>'+starsHTML(o.s)+'</button>'}).join('')+'</div>';
   var sp=SKINS[ui.skin].images.splash;return xcountHTML()+(sp?'<img alt="" src="'+sp+'" style="width:100%;border-radius:12px">':'')+chooserHTML()+(ui.mode==='h'?p:'')+(ui.onl?'':onlBtns()+'<button class="btn big" data-go="deal">'+I('play')+'DEAL</button>')+creditHTML()}
  if(ui.multi&&!ui.mv)return '<div class="bigpic" data-pic="wait">'+I('hourglass')+'</div>';
- if(ui.phase==='end')return ui.multi&&ui.mv?endTHTML():endHTML();
+ if(ui.phase==='end')return (ui.multi&&ui.mv?endTHTML():endHTML())+dbHTML();
  var mine=ui.multi&&ui.mv?(!ui.mv.over&&ui.mv.toAct===ui.mv.you&&!!ui.mv.L&&!!ui.adv):(!m.over&&m.toAct===0&&ui.phase==='play');
  /* 16.21 (report rule 4): the moment your turn begins, and again whenever a new decision replaces the last one while it stays your turn, in one against one as at a table, the action buttons ignore presses for 0.5 s and fade in */var dk=mine?(ui.multi&&ui.mv?'t'+ui.ckey:'h'+m.handNo+':'+m.street+':'+(m.bet||[]).join(',')):null;if(mine&&(!ui._wm||dk!==ui._dk)){ui.actAt=Date.now();actSettle()}ui.wasMine=mine;ui._dk=dk;
  var coach='',vinfo=null;
@@ -3551,7 +3561,7 @@ function sideHTML(){var m=ui.m;
   var est=!/^BOOK/i.test(String(ui.adv.source||''));
   vh='<div class="vrow"><div class="verdict '+vinfo.vk+'" data-rep="1" role="button" tabindex="0" aria-label="say it again">'+I(ui.adv.allIn?'flame':vinfo.vi)+'<span class="vw">'+vl+'</span>'+(ui.adv.facingAllIn?'<span class="fai">'+I('flame')+'ALL IN</span>':'')+(est?'<span class="est" data-est="1">ESTIMATE</span>':'')+'</div><button class="rep" data-rep="1" aria-label="again">'+I('say')+'</button><button class="qb why'+(ui.nqSeen?'':' nudge')+'" data-nq="1" aria-label="why: for the grown-up" aria-expanded="'+(!!ui.nq)+'">WHY</button></div>'
    +(ui.nq?'<div class="qpanel" data-qpanel="1" role="region" aria-label="for the grown-up">'+numsHTML()+startTagsHTML()+'</div>':'')}
- if(!vh&&ui.coach&&!(ui.multi&&ui.mv?ui.mv.over:m.over))vh='<div class="vrow ghost" aria-hidden="true"><div class="verdict check">'+I('tick')+'<span class="vw">CHECK</span></div><button class="rep" disabled tabindex="-1">'+I('say')+'</button><button class="qb" disabled tabindex="-1">?</button></div>';
+ if(!vh)vh=dbWatchHTML();if(!vh&&ui.coach&&!(ui.multi&&ui.mv?ui.mv.over:m.over))vh='<div class="vrow ghost" aria-hidden="true"><div class="verdict check">'+I('tick')+'<span class="vw">CHECK</span></div><button class="rep" disabled tabindex="-1">'+I('say')+'</button><button class="qb why" disabled tabindex="-1">WHY</button></div>';
  ui.dockH=(ui.multi?'<div class="tbanchor">'+(mine?turnBarHTML().replace('<div class="tbanchor">','').replace(/<\/div>$/,''):'')+'</div>':'')+(ui.nq&&vh?'':'')+vh+a;
  return coach}
 
@@ -4217,7 +4227,66 @@ function hlPostT(t,seat,pre){if(!pre||!hlCur||!t.h||!t.h.last)return;var ty=hlTy
  if(t.over&&t.result)hlEndT(t)}
 function hlEndT(t){var r=hlCur.rec,res=t.result,w={},net={};r.cards.board=t.h.board.map(hlCard);(res.pots||[]).forEach(function(p){(p.winners||[]).forEach(function(j){w[j]=1})});
  Object.keys(hlCur.start).forEach(function(j){net[j]=t.seats[j].stack-hlCur.start[j]});if(!res.fold)Object.keys(res.shown||{}).forEach(function(j){if(t.h.hole[j])r.cards.hole[j]=t.h.hole[j].map(hlCard)});
- r.result={pot:res.pot,winners:Object.keys(w).map(Number),net:net,showdown:!res.fold};hlWrite(r);hlCur=null}
+ r.result={pot:res.pot,winners:Object.keys(w).map(Number),net:net,showdown:!res.fold};hlWrite(r);try{if(ui.ctl&&ui.ctl.kind==='local'){var hs={},ns={};t.h.hole.forEach(function(c,j){if(c&&t.h.inHand[j]){hs[j]=c;ns[j]=t.seats[j].name}});dbKeep('t',hs,ns,t.h.board,t.h.rest,r)}}catch(e){ui.dbf=null}hlCur=null}
+
+/* == 16.27: HAND REPLAY and WHILE YOU ARE OUT (FNF-194, FNF-183; Guy 9 Dec 2026 and 10 Dec 10:32 London, relayed: "a debrief after every hand, maybe even show a graph ... the chances of winning would change as you go through"; "once you fold, the game's very, very quiet"). Guided play only (coach on), games against the computer only: every hand's cards are known to the page, never sent anywhere. Reads the finished hand; changes nothing in play. == */
+var DBCOL=['#ffd451','#6ec1ff','#ff8a74','#7fd69e','#c79bff','#f5a3d0'],DBST=['Start','Flop','Turn','River'],DBCAT=['high card','a pair','two pair','three of a kind','a straight','a flush','a full house','four of a kind','a straight flush'],DBCN=['high card','pair','two pair','three of a kind','straight','flush','full house','four of a kind','straight flush'];
+function dbSim(holes,ids,board,dead,n,seed){var used={},rest=[],i,j,w={},bs=[],rng=PK.rng32(seed>>>0),need=5-board.length;ids.forEach(function(q){w[q]=0});
+ dead.concat(board).forEach(function(c){used[c]=1});for(i=0;i<52;i++)if(!used[i])rest.push(i);
+ if(need<=0)bs=[board.slice(0,5)];else if(need===1)rest.forEach(function(c){bs.push(board.concat([c]))});else if(need===2){for(i=0;i<rest.length;i++)for(j=i+1;j<rest.length;j++)bs.push(board.concat([rest[i],rest[j]]))}
+ else for(var t=0;t<n;t++){var r=rest.slice();for(i=0;i<need;i++){j=i+Math.floor(rng()*(r.length-i));var x=r[i];r[i]=r[j];r[j]=x}bs.push(board.concat(r.slice(0,need)))}
+ bs.forEach(function(b){var top=-1,win=[];ids.forEach(function(q){var sc=PK.best(holes[q].concat(b)).score;if(sc>top){top=sc;win=[q]}else if(sc===top)win.push(q)});win.forEach(function(q){w[q]+=1/win.length})});
+ ids.forEach(function(q){w[q]=bs.length?w[q]/bs.length:0});return w}
+function dbKeep(kind,holes,names,board,rest,rec){if(!rec)return;var out={},acts=[],i;Object.keys(holes).forEach(function(q){out[q]=9});
+ (rec.actions||[]).forEach(function(a){var k=Math.min(3,Math.max(0,HL_ST.indexOf(a.street)));if(a.type==='fold'&&out[a.seat]===9)out[a.seat]=k;if(a.seat===0)acts.push({k:k,type:a.type,to:a.to,adv:a.advice&&a.advice.move||null,ok:a.followed})});
+ var b5=board.concat(rest.slice(0,Math.max(0,5-board.length)));
+ ui.dbf={kind:kind,hand:rec.id,holes:holes,names:names,out:out,board:board.slice(),b5:b5,acts:acts,winners:rec.result&&rec.result.winners||[],net:rec.result&&rec.result.net||{},calc:null}}
+function dbCalc(d){if(d.calc)return d.calc;var seats=Object.keys(d.holes).map(Number),dead=[],lastK=d.board.length>=5?3:d.board.length===4?2:d.board.length===3?1:0,line={},dash=null,k,ids,ch,i;
+ seats.forEach(function(q){dead=dead.concat(d.holes[q]);line[q]=[]});
+ var seed=d.b5.reduce(function(a,c){return a*31+c+1},7);
+ for(k=0;k<=lastK;k++){ids=seats.filter(function(q){return d.out[q]>=k});ch=dbSim(d.holes,ids,d.b5.slice(0,[0,3,4,5][k]),dead,700,seed+k);ids.forEach(function(q){line[q][k]=ch[q]})}
+ var f=d.out[0];if(f<9){dash=[];dash[f]=line[0][f];for(k=f+1;k<=3;k++){ids=seats.filter(function(q){return q!==0&&(k<=lastK?d.out[q]>=k:d.out[q]===9)});ids.push(0);ch=dbSim(d.holes,ids,d.b5.slice(0,[0,3,4,5][k]),dead,700,seed+10+k);dash[k]=ch[0]}}
+ /* at the end, with the five cards that came or would have come: your hand against the best hand still in */
+ var still=seats.filter(function(q){return q!==0&&d.out[q]===9}),my=PK.best(d.holes[0].concat(d.b5)),bestO=null;
+ still.forEach(function(q){var h=PK.best(d.holes[q].concat(d.b5));if(!bestO||h.score>bestO.h.score)bestO={q:q,h:h}});
+ d.calc={line:line,dash:dash,lastK:lastK,my:my,bestO:bestO};return d.calc}
+function dbCards(cs){return cs.map(mini).join('')}
+function dbChart(d,c){var W=320,H=150,L=34,R=92,T=10,B=24,xs=function(k){return L+k*(W-L-R)/3},ys=function(v){return T+(1-v)*(H-T-B)},o='',seats=Object.keys(d.holes).map(Number);
+ o+='<svg class="dbsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="chance to win at each stage">';
+ [0,.5,1].forEach(function(v){o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+ys(v)+'" y2="'+ys(v)+'" stroke="rgba(255,255,255,.18)"/><text x="'+(L-4)+'" y="'+(ys(v)+4)+'" text-anchor="end" font-size="10" fill="rgba(255,255,255,.7)">'+Math.round(v*100)+'%</text>'});
+ for(var k=0;k<4;k++)o+='<text x="'+xs(k)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.8)"'+(k>c.lastK?' opacity=".55"':'')+'>'+DBST[k]+'</text>';
+ var lab=[];
+ seats.slice().sort(function(a,b){return (a===0)-(b===0)}).forEach(function(q){var col=DBCOL[q%6],pts=[],ln=c.line[q];for(var k=0;k<4;k++)if(ln[k]!=null)pts.push([xs(k),ys(ln[k]),ln[k],k]);if(!pts.length)return;
+  o+='<polyline fill="none" stroke="'+col+'" stroke-width="'+(q===0?3.5:2)+'" stroke-linejoin="round" points="'+pts.map(function(p){return p[0]+','+p[1]}).join(' ')+'"/>';
+  pts.forEach(function(p){o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(q===0?3.5:2.5)+'" fill="'+col+'"/>'});
+  var e=pts[pts.length-1];if(d.out[q]<9&&!(q===0&&c.dash))o+='<text x="'+(e[0]+4)+'" y="'+(e[1]+3)+'" font-size="10" fill="'+col+'">✕</text>';
+  if(!(q===0&&c.dash))lab.push({y:e[1],q:q,t:(d.names[q]||'?')+' '+Math.round(e[2]*100)+'%'+(d.out[q]<9?' out':''),col:col})});
+ if(c.dash){var dp=[];for(var k2=0;k2<4;k2++)if(c.dash[k2]!=null)dp.push([xs(k2),ys(c.dash[k2]),c.dash[k2]]);o+='<polyline fill="none" stroke="'+DBCOL[0]+'" stroke-width="2.5" stroke-dasharray="5 4" points="'+dp.map(function(p){return p[0]+','+p[1]}).join(' ')+'"/>';var de=dp[dp.length-1];lab.push({y:de[1],q:0,t:'You, if in '+Math.round(de[2]*100)+'%',col:DBCOL[0]})}
+ lab.sort(function(a,b){return a.y-b.y});var yy=[],gap=12,top=T+6,bot=H-B+2,ii;lab.forEach(function(l,j){yy[j]=Math.max(l.y+3,j?yy[j-1]+gap:top)});for(ii=lab.length-1;ii>=0;ii--){var lim=ii===lab.length-1?bot:yy[ii+1]-gap;if(yy[ii]>lim)yy[ii]=lim}lab.forEach(function(l,j){o+='<text x="'+(W-R+6)+'" y="'+Math.max(top,yy[j])+'" font-size="10" font-weight="700" fill="'+l.col+'">'+esc(l.t)+'</text>'});
+ return o+'</svg>'}
+function dbHTML(){try{var d=ui.dbf;if(!ui.coach||!d||ui.dbShown===false)return '';var c=dbCalc(d),nm=function(q){return esc(d.names[q]||'?')},say=[],f=d.out[0];
+ /* the verdict: a fold judged against what would have come, never by the result alone */
+ if(f<9&&c.bestO){var won=c.my.score>c.bestO.h.score,tie=c.my.score===c.bestO.h.score,adv=null;d.acts.forEach(function(a){if(a.type==='fold')adv=a.adv});
+  var coach=adv?(adv==='fold'?' The coach said fold too.':' The coach said '+adv+'.'):'';
+  say.push(won?'<b class="dbn">Your '+dbCards(d.holes[0])+' would have WON</b> with '+DBCAT[c.my.cat]+' (against '+nm(c.bestO.q)+'’s '+DBCN[c.bestO.h.cat]+'). You could not know that when you folded.'+coach
+   :tie?'<b>Your '+dbCards(d.holes[0])+' would have TIED</b> with '+nm(c.bestO.q)+'.'+coach
+   :'<b class="dbg">Good fold:</b> your '+dbCards(d.holes[0])+' would have lost to '+nm(c.bestO.q)+'’s '+DBCN[c.bestO.h.cat]+'.'+coach)}
+ else if(f===9){var w=d.winners.indexOf(0)>=0;say.push(w?'<b class="dbg">You won</b> with '+DBCAT[c.my.cat]+'.':c.bestO?'<b class="dbn">You lost</b> to '+nm(c.bestO.q)+'’s '+DBCN[c.bestO.h.cat]+'.':'')}
+ /* the biggest swing in your chance, and the card that made it */
+ var yl=c.dash?c.line[0].slice(0,f+1).concat([]).map(function(x,k){return x}):c.line[0].slice(),k,bs=null;if(c.dash)for(k=f+1;k<4;k++)yl[k]=c.dash[k];
+ for(k=1;k<4;k++)if(yl[k]!=null&&yl[k-1]!=null){var dd=yl[k]-yl[k-1];if(!bs||Math.abs(dd)>Math.abs(bs.d))bs={k:k,d:dd}}
+ if(bs&&Math.abs(bs.d)>=0.15){var cs=k===1?d.b5.slice(0,3):[d.b5[[0,3,4,5][bs.k]-1]];cs=bs.k===1?d.b5.slice(0,3):[d.b5[[0,3,4,5][bs.k]-1]];say.push('Biggest swing: the '+DBST[bs.k].toLowerCase()+' '+dbCards(cs)+' took '+(c.dash&&bs.k>f?'your folded hand':'you')+' from '+Math.round(yl[bs.k-1]*100)+'% to '+Math.round(yl[bs.k]*100)+'%.')}
+ /* your choices against the coach's */
+ var ac=d.acts.filter(function(a){return a.adv}),ok=ac.filter(function(a){return a.ok}).length;
+ var chips=d.acts.map(function(a){return '<span class="dbc '+(a.adv?(a.ok?'ok':'no'):'')+'">'+DBST[a.k].toUpperCase()+' '+esc(String(a.type).toUpperCase())+(a.adv?(a.ok?' ✓':' ✗ coach: '+esc(String(a.adv).toUpperCase())):'')+'</span>'}).join('');
+ var rest=d.board.length<5?'<div class="dbr">Cards that '+(d.board.length?'would have come':'would have come')+': '+dbCards(d.b5.slice(d.board.length))+'</div>':'';
+ return '<div class="dbx" data-db="1"><div class="dbh">HAND REPLAY <span>everyone’s chance to win at each stage, with all the cards known</span></div>'+dbChart(d,c)+(c.dash?'<div class="dbr">Dashed gold: your cards if you had not folded. The other lines are the real hand.</div>':'')+rest+say.filter(Boolean).map(function(x){return '<div class="dbs">'+x+'</div>'}).join('')+(d.acts.length?'<div class="dbcs">'+(ac.length?'<span class="dbt">You followed the coach '+ok+' of '+ac.length+'</span>':'')+chips+'</div>':'')+'</div>'}catch(e){return ''}}
+/* while you are out of a hand at the table: how it stands, live */
+function dbWatchHTML(){try{if(!ui.coach||!ui.multi||!ui.mv||!ui.ctl||ui.ctl.kind!=='local')return '';var v=ui.mv,t=ui.ctl._t();if(!t||!t.h||v.over||!v.seats[v.you].folded)return '';
+ var h=t.h,ids=[],dead=[],i;for(i=0;i<h.hole.length;i++)if(h.hole[i]){dead=dead.concat(h.hole[i]);if(h.inHand[i]&&!h.folded[i])ids.push(i)}
+ var key=v.handNo+':'+h.board.length+':'+ids.join(',');if(!ui.dbw||ui.dbw.key!==key)ui.dbw={key:key,ch:dbSim(h.hole,ids,h.board.slice(),dead,700,v.handNo*97+h.board.length)};
+ var ch=ui.dbw.ch;ids.sort(function(a,b){return ch[b]-ch[a]});
+ return '<div class="dbx dbw" data-dbw="1"><div class="dbh">YOU ARE OUT: HOW IT STANDS <span>their cards, shown to you because you are out</span></div>'+ids.map(function(q){var hb=h.board.length>=3?PK.best(h.hole[q].concat(h.board)):null;return '<div class="dbwr"><span class="dbwn" style="color:'+DBCOL[q%6]+'">'+esc(v.seats[q].name)+'</span><span class="dbwc">'+dbCards(h.hole[q])+'</span><span class="dbwb"><i style="width:'+Math.round(ch[q]*100)+'%;background:'+DBCOL[q%6]+'"></i></span><span class="dbwp">'+Math.round(ch[q]*100)+'%</span>'+(hb?'<span class="dbwh">'+DBCAT[hb.cat]+'</span>':'')+'</div>'}).join('')+'</div>'}catch(e){return ''}}
 /* heads-up: player 0 is this device's player */
 function hlBeginH(m){var o=opp();hlCur={k:'h',rec:{rec:'pk-hand/1',kind:'real',id:hlId(),made_by:hlMade(),table:{seats:2,sb:m.sb,bb:m.bb,button:m.button,mode:m.tour?'tournament':'cash',blind_level:m.level||null},
  players:[{seat:0,name:ui.me.name,kind:'human',level:null,stack:m.stack0[0],advised:!!ui.coach},{seat:1,name:o.n,kind:'bot',level:ui.level||null,stack:m.stack0[1],advised:false}],cards:{hole:{'0':m.hole[0].map(hlCard)},board:[]},actions:[],result:null}}}
@@ -4225,11 +4294,11 @@ function hlPreH(m){if(!hlCur||hlCur.k!=='h'||m.over)return null;return {street:m
 function hlPostH(m,pre){if(!pre||!hlCur)return;var l=m.log[m.log.length-1];if(!l)return;var ty=hlType(m,l,pre.zero,pre.street);
  hlCur.rec.actions.push({street:HL_ST[pre.street],seat:pre.seat,type:ty,to:l.to||0,pot_before:pre.pot,advice:pre.seat===0&&ui.coach?pre.adv:null,followed:pre.seat===0&&ui.coach?hlFollowed(ty,pre.adv):null});
  if(m.over&&m.result){var r=hlCur.rec,res=m.result;r.cards.board=m.board.map(hlCard);if(!res.fold)r.cards.hole['1']=m.hole[1].map(hlCard);
-  r.result={pot:res.pot,winners:res.winner>=0?[res.winner]:[0,1],net:res.net?{'0':res.net[0],'1':res.net[1]}:null,showdown:!res.fold};hlWrite(r);hlCur=null}}
+  r.result={pot:res.pot,winners:res.winner>=0?[res.winner]:[0,1],net:res.net?{'0':res.net[0],'1':res.net[1]}:null,showdown:!res.fold};hlWrite(r);try{dbKeep('h',{0:m.hole[0],1:m.hole[1]},{0:'You',1:opp().n},m.board,m.rest,r)}catch(e){ui.dbf=null}hlCur=null}}
 (function(){var ts=TB.startHand,ta=TB.act,ps=PK.startHand,pa=PK.act;
- TB.startHand=function(t){var r=ts.apply(this,arguments);try{hlBeginT(t)}catch(e){hlCur=null}return r};
+ TB.startHand=function(t){ui.dbf=null;ui.dbw=null;var r=ts.apply(this,arguments);try{hlBeginT(t)}catch(e){hlCur=null}return r};
  TB.act=function(t,seat,a){var pre=null;try{pre=hlPreT(t,seat)}catch(e){}var r=ta.apply(this,arguments);try{hlPostT(t,seat,pre)}catch(e){}return r};
- PK.startHand=function(m){var r=ps.apply(this,arguments);try{hlBeginH(m)}catch(e){hlCur=null}return r};
+ PK.startHand=function(m){ui.dbf=null;ui.dbw=null;var r=ps.apply(this,arguments);try{hlBeginH(m)}catch(e){hlCur=null}return r};
  PK.act=function(m,a){var pre=null;try{pre=hlPreH(m)}catch(e){}var r=pa.apply(this,arguments);try{hlPostH(m,pre)}catch(e){}return r}})();
 function hlSave(){var s=lsGet(SK('hands'))||'';try{var b=new Blob([s],{type:'application/x-ndjson'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='poker-hands-'+new Date().toISOString().slice(0,10)+'.jsonl';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500)}catch(e){}}
 function hlCopy(){var s=lsGet(SK('hands'))||'';try{navigator.clipboard.writeText(s).then(function(){ui.hlMsg='Copied '+hlCount()+' hands';render()},function(){ui.hlMsg='Copy did not work here: use Save';render()})}catch(e){ui.hlMsg='Copy did not work here: use Save';render()}}
