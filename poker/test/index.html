@@ -2671,7 +2671,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.37';
+var VERSION='16.38';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -4644,10 +4644,10 @@ function quizClick(v){var st=qzSt(),q=QZ[st.i];buzz();
    The page makes every question: it deals random hands that fit a pattern and counts with the game's own exact scorer (PK.score7), every unseen card one by one,
    and every turn-and-river pair (1,081 after the flop). A deal is kept only when that pair count equals the outs formula, so no hidden runner-runner hand ever
    makes the taught figure differ from the true one. Odds are said only as "1 in N". Grade 1 taps the outs; grade 2 a 0 to 10 slider; grade 3 picture choices. */
-var CQ_TOP={flush:{nm:'FLUSH DRAW',sl:'flush',T:[5,8],want:'a flush'},oesd:{nm:'OPEN STRAIGHT DRAW',sl:'open-straight',T:[4,8],want:'a straight'},gut:{nm:'INSIDE STRAIGHT DRAW',sl:'inside-straight',T:[4,8],want:'a straight'},
+var CQ_TOP={unseen:{nm:'CARDS YOU CAN\'T SEE',sl:'unseen',T:[],want:''},flush:{nm:'FLUSH DRAW',sl:'flush',T:[5,8],want:'a flush'},oesd:{nm:'OPEN STRAIGHT DRAW',sl:'open-straight',T:[4,8],want:'a straight'},gut:{nm:'INSIDE STRAIGHT DRAW',sl:'inside-straight',T:[4,8],want:'a straight'},
  combo:{nm:'BOTH DRAWS',sl:'both-draws',T:[4,5,8],want:'a flush or a straight'},pre:{nm:'TWO OF A SUIT',sl:'suited-start',T:[5,8],want:'a flush'}};
-var CQ_G={1:['flush','oesd','gut','combo'],2:['flush','oesd','gut','combo','pre'],3:['flush','oesd','gut','combo','pre']};
-var CQ_LV={easy:{n:6,opt:3,top:['flush','oesd','pre'],nm:'Easy'},std:{n:8,opt:4,nm:'Standard'},stretch:{n:10,opt:4,nm:'Stretch'}};
+var CQ_G={1:['unseen','flush','oesd','gut','combo'],2:['flush','oesd','gut','combo','pre'],3:['flush','oesd','gut','combo','pre']};
+var CQ_LV={easy:{n:6,opt:3,top:['unseen','flush','oesd','pre'],nm:'Easy'},std:{n:8,opt:4,nm:'Standard'},stretch:{n:10,opt:4,nm:'Stretch'}};
 var CQ_SUITW=['clubs','diamonds','hearts','spades'];
 var CQ_RNG=Math.random;
 function cqCat(cs){return Math.floor(PK.score7(cs)/759375)}/* score7 = category*15^5 + kickers (enc7) */
@@ -4691,7 +4691,12 @@ function cqExact(t,d,c){if(t==='pre'){var n=50,s=11,C=function(a,b){var r=1,i;if
   return {two:C(s,2)*C(n-s,1)/C(n,3),river:(C(s,3)*C(n-s,2)+C(s,4)*C(n-s,1)+C(s,5))/C(n,5),outs:[],unseen:50,suitLeft:s}}
  return {next:c.outs.length/c.unseen,river:c.pairs/c.allPairs,outs:c.outs,unseen:c.unseen}}
 function cqOneIn(p){return Math.max(1,Math.round(1/p))}
-function cqItem(t,g,lvk){var d,c,k;for(k=0;k<4000;k++){d=cqTry(t);c=cqOk(t,d);if(c)break}if(!c)return null;
+/* FNF-211 (16.38): how many cards can't you see? 52 take away the cards showing: 50 before the flop, 47 after it, 46 after the turn */
+var CQ_UNP=[46,47,50,52];
+function cqUnseenItem(g,lvk){var nb=cqPick([0,3,4]),cs=cqShuf(cqDeck([])).slice(0,2+nb),hole=cs.slice(0,2),board=cs.slice(2),u=52-cs.length,lv=CQ_LV[lvk||'std']||CQ_LV.std,
+ opts=[u].concat(cqShuf(CQ_UNP.filter(function(n){return n!==u})).slice(0,Math.max(2,lv.opt-1))).sort(function(a,b){return a-b});
+ return {t:'unseen',g:g,hole:hole,board:board,x:{unseen:u,outs:[],seen:cs.length},opts:opts,right:u,id:'unseen:'+cs.join('.')}}
+function cqItem(t,g,lvk){if(t==='unseen')return cqUnseenItem(g,lvk);var d,c,k;for(k=0;k<4000;k++){d=cqTry(t);c=cqOk(t,d);if(c)break}if(!c)return null;
  var x=cqExact(t,d,c),it={t:t,g:g,hole:d.hole,board:d.board,x:x,id:t+':'+d.hole.concat(d.board).join('.')};
  if(g===2)it.p=t==='pre'?x.two:x.next;if(g===3)it.p=x.river;
  if(g===3){var lv=CQ_LV[lvk||'std']||CQ_LV.std,right=cqOneIn(it.p),nx=t==='pre'?cqOneIn(x.two):cqOneIn(x.next),pool=[2,3,4,5,6,8,10,12,16,25],opts=[right];
@@ -4716,12 +4721,12 @@ function pkCount(p){try{if(window.PK_EDITION!=='main')return;var g=window.goatco
 function cqBand(ms){return ms<2000?'under-2s':ms<5000?'2-5s':ms<15000?'5-15s':'over-15s'}
 /* ---- speech: started inside the tap (iPhone Safari), the quiz's own voice; nothing when sound is off ---- */
 function cqSay(t){if(ui.sound===false)return;qzSay(t)}
-function cqSpeakQ(it){var nm=function(c){return cardName(c)},s='Your cards: '+it.hole.map(nm).join(' and ')+'. '+(it.board.length?'The flop: '+it.board.map(nm).join(', ')+'. ':'');cqSay(s+cqQText(it))}
-function cqQText(it){var w=CQ_TOP[it.t].want;
+function cqSpeakQ(it){var nm=function(c){return cardName(c)},s='Your cards: '+it.hole.map(nm).join(' and ')+'. '+(it.board.length?'The flop: '+it.board.slice(0,3).map(nm).join(', ')+'. ':'')+(it.board.length>3?'The turn: '+nm(it.board[3])+'. ':'');cqSay(s+cqQText(it))}
+function cqQText(it){var w=CQ_TOP[it.t].want;if(it.t==='unseen')return 'How many cards can\'t you see?';
  if(it.g===1)return 'Tap every card that would give you '+w+'.';
  if(it.g===2)return it.t==='pre'?'How many times in 10 will the flop bring two more '+CQ_SUITW[sd(it.hole[0])]+'?':'How many times in 10 will the next card give you '+w+'?';
  return it.t==='pre'?'Your chance of a flush by the river, all five cards to come?':'Your chance of '+w+' by the river, with two cards to come?'}
-function cqLine(it){var x=it.x,o=x.outs.length,u=x.unseen;
+function cqLine(it){var x=it.x,o=x.outs.length,u=x.unseen;if(it.t==='unseen')return 'You can see '+(52-u)+' cards, so '+u+' are hidden.';
  if(it.t==='pre'){if(it.g===2)return '11 '+CQ_SUITW[sd(it.hole[0])]+' are left in the 50 cards you cannot see. The flop brings two of them about 1 time in 10: about 1 in '+cqOneIn(x.two)+'.';
   return 'You need three more '+CQ_SUITW[sd(it.hole[0])]+' in the five cards. That is about 1 in '+cqOneIn(x.river)+'.'}
  if(it.g===1)return o+' of the '+u+' cards you cannot see would help you.';
@@ -4731,21 +4736,22 @@ function cqLine(it){var x=it.x,o=x.outs.length,u=x.unseen;
 function cqStart(){var s=ui.cqd,lv=CQ_LV[s.lv]||CQ_LV.std,g=ui.cq.g||s.open,tops=CQ_G[g].filter(function(t){return !lv.top||lv.top.indexOf(t)>=0}),L=[],i;
  /* patterns not yet learnt come up more often */
  var w=tops.map(function(t){var st=cqState(g,t);return st==='learnt'?1:st==='nearly'?2:3});
- for(i=0;i<lv.n;i++){var tot=w.reduce(function(a,b){return a+b},0),r=CQ_RNG()*tot,k=0;while(r>w[k]){r-=w[k];k++}var t=tops[Math.min(k,tops.length-1)];if(L.length&&L[L.length-1].t===t&&tops.length>1){i--;continue}var it=cqItem(t,g,s.lv);if(it)L.push(it)}
+ if(g===1&&tops.indexOf('unseen')>=0&&cqState(1,'unseen')!=='learnt'){var u0=cqItem('unseen',g,s.lv);if(u0)L.push(u0)}
+ for(i=L.length;i<lv.n;i++){var tot=w.reduce(function(a,b){return a+b},0),r=CQ_RNG()*tot,k=0;while(r>w[k]){r-=w[k];k++}var t=tops[Math.min(k,tops.length-1)];if(L.length&&L[L.length-1].t===t&&tops.length>1){i--;continue}var it=cqItem(t,g,s.lv);if(it)L.push(it)}
  if(!s.rounds)pkCount('quiz/grade-1');ui.cq={ph:g===3?'quick':'ask',g:g,lv:s.lv,items:L,i:0,res:[],miss:0,seen:{}};pkCount('quiz/round-start');s.rounds=(s.rounds||0)+1;cqSave()}
 function cqBegin(){var q=ui.cq,it=q.items[q.i];q.ph='ask';q.sel={};q.sl=null;q.tries=0;q.hint=false;q.gone={};q.fastLine=false;q.awake=false;q.dealt=false;q.anim=false;q.wake=0;
  clearTimeout(ui.cqT);var me=q;ui.cqT=setTimeout(function(){if(ui.cq!==me||me.ph!=='ask')return;me.awake=true;me.dealt=true;me.wake=Date.now();var a=document.querySelector('.cqans');if(a){a.classList.remove('sleep');a.removeAttribute('aria-disabled')}},ui.fast?50:1700);
  if(it)cqSpeakQ(it)}
-function cqAnswer(ok,extra){var q=ui.cq,it=q.items[q.i],ms=q.wake?Date.now()-q.wake:0,fast=ms>0&&ms<(it.g===1?1500:1000);
+function cqAnswer(ok,extra){var q=ui.cq,it=q.items[q.i],ms=q.wake?Date.now()-q.wake:0,fast=ms>0&&ms<(it.g===1&&it.t!=='unseen'?1500:1000);
  if(!ok&&it.g===3&&(it.opts||[]).length>=4&&!q.tries){q.tries=1;q.hint=true;q.gone[extra]=1;if(fast)q.fastLine=true;render();return}/* one hint, one second try, on a 4-option item */
  q.ph='fb';q.ok=ok;q.fast=fast;q.ms=ms;if(fast&&!ok)q.fastLine=true;
  q.res.push({t:it.t,g:it.g,ok:ok,hint:q.tries>0,fast:fast,ms:ms});
  cqMark(it.g,it.t,ok,q.tries>0,fast);var s=ui.cqd;s.log.push({d:cqDay(),at:Date.now(),g:it.g,t:it.t,ok:ok?1:0,h:q.tries?1:0,f:fast?1:0,ms:ms,id:it.id});
  pkCount('quiz/'+(ok?'right':'wrong')+'/'+CQ_TOP[it.t].sl);if(fast)pkCount('quiz/fast-tap');pkCount('quiz/time/'+cqBand(ms));
  q.miss=ok?0:q.miss+1;q.worked=!ok&&q.miss>=2&&!q.workedShown;if(ok)q.workedShown=false;
- cqSave();q.anim=!ok&&!ui.reduce;q.animAt=Date.now();render();
- if(!ok){var me=q,line=cqLine(it);if(ui.reduce)cqSay(line);else{clearTimeout(ui.cqS);ui.cqS=setTimeout(function(){if(ui.cq===me&&me.ph==='fb'){me.anim=false;cqSay(line)}},3300)}}
- else{try{SFX.play&&SFX.play('chips')}catch(e){}}}
+ cqSave();q.anim=(!ok||it.t==='unseen')&&!ui.reduce;q.animAt=Date.now();render();
+ if(!ok||it.t==='unseen'){var me=q,line=cqLine(it);if(ui.reduce)cqSay(line);else{clearTimeout(ui.cqS);ui.cqS=setTimeout(function(){if(ui.cq===me&&me.ph==='fb'){me.anim=false;cqSay(line)}},cqAnimMs(it))}}
+ if(ok){try{SFX.play&&SFX.play('chips')}catch(e){}}}
 function cqNext(){var q=ui.cq;clearTimeout(ui.cqS);try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
  if(q.worked){q.worked=false;q.workedShown=true;q.miss=0;var t=q.items[q.i].t;q.ex=cqItem(t,q.g,q.lv)||q.items[q.i];q.ph='worked';render();cqSay('A worked example. '+cqLine(cqExampleAs(q.ex)));return}
  if(q.i+1<q.items.length){q.i++;cqBegin();render();return}
@@ -4754,7 +4760,7 @@ function cqExampleAs(it){return {t:it.t,g:3,x:it.x,hole:it.hole,board:it.board}}
 /* ---- drawing ---- */
 function cqMini(c,cls,tag){return '<span class="cqm '+(isRed(c)?'red ':'')+(cls||'')+'"'+(tag||'')+'><b>'+rn(c)+'</b>'+su(sd(c))+'</span>'}
 function cqHandHTML(it){return '<div class="cqdeal'+(ui.cq.dealt||ui.cq.ph!=='ask'?' done':'')+'"><div class="cqgrp"><div class="cqlab">YOUR CARDS</div><div class="cqrow">'+it.hole.map(function(c,i){return '<span class="cqdc" style="--d:'+(i*0.18)+'s">'+cardHTML(c,'')+'</span>'}).join('')+'</div></div>'
- +(it.board.length?'<div class="cqgrp"><div class="cqlab">THE FLOP</div><div class="cqrow">'+it.board.map(function(c,i){return '<span class="cqdc" style="--d:'+(0.5+i*0.25)+'s">'+cardHTML(c,'')+'</span>'}).join('')+'</div></div>':'<div class="cqgrp"><div class="cqlab">THE FLOP</div><div class="cqrow cqnone">not dealt yet</div></div>')+'</div>'}
+ +(it.board.length?'<div class="cqgrp"><div class="cqlab">THE FLOP</div><div class="cqrow">'+it.board.slice(0,3).map(function(c,i){return '<span class="cqdc" style="--d:'+(0.5+i*0.25)+'s">'+cardHTML(c,'')+'</span>'}).join('')+'</div></div>'+(it.board.length>3?'<div class="cqgrp"><div class="cqlab">THE TURN</div><div class="cqrow"><span class="cqdc" style="--d:1.3s">'+cardHTML(it.board[3],'')+'</span></div></div>':''):'<div class="cqgrp"><div class="cqlab">THE FLOP</div><div class="cqrow cqnone">not dealt yet</div></div>')+'</div>'}
 function cqStripHTML(it,fb){var un=cqDeck(it.hole.concat(it.board)),q=ui.cq,O={};it.x.outs.forEach(function(c){O[c]=1});
  return '<div class="cqstrip">'+[0,3,1,2].map(function(s){var cs=un.filter(function(c){return sd(c)===s}).sort(function(a,b){return a-b});
   return '<div class="cqsuit">'+cs.map(function(c){var on=!!q.sel[c],cls=on?'sel':'';if(fb){cls=O[c]?(on?'hit':'miss'):(on?'bad':'dim')}
@@ -4775,6 +4781,20 @@ function cqWorkHTML(it,anim){var seen={},O={},o,k=0,p,lab;it.hole.concat(it.boar
    if(seen[c])row+='<span class="cqwc seen"></span>';else{var d=on?(0.3+step*(k++)):0;row+='<span class="cqwc'+(on?' out':'')+'" style="--d:'+d.toFixed(2)+'s">'+(on?cqMini(c,'f'):'<span class="cqback"></span>')+'</span>'}}return row}).join('')+'</div>'
   +'<div class="cqwbar"><i style="--w:'+(p*100).toFixed(1)+'%"></i></div><div class="cqwlab">'+esc(lab)+'</div></div>';
  return h}
+/* FNF-211: the count-down. A pile of 52 face-down cards; your 2 slide out (52 to 50), the flop (50 to 47), the turn (47 to 46); it stops at the street of the
+   question and the picture stays. Still when reduced motion is on. Times in seconds; cqAnimMs is when the motion has stopped and the voice may speak. */
+var CQ_CD={at:[0,1.0,2.15,2.9],card:[0.35,0.6,1.3,1.5,1.7,2.45]};
+function cqAnimMs(it){if(it.t!=='unseen')return 3300;var n=it.board.length;return n===0?1500:n===3?2650:3400}
+function cqCountHTML(it,anim){var n=it.board.length,cs=it.hole.concat(it.board),seen=cs.length,nums=[52,50].concat(n>=3?[47]:[]).concat(n>=4?[46]:[]),last=nums.length-1,k=0,
+ cc=function(c){var d=CQ_CD.card[k++];return '<span class="cqcc" style="--d:'+d+'s">'+cqMini(c,'')+'</span>'},
+ grp=function(lab,a){return '<div class="cqsg"><div class="cqlab cqgl" style="--d:'+CQ_CD.card[k]+'s">'+lab+'</div><div class="cqrow">'+a.map(cc).join('')+'</div></div>'};
+ var h='<div class="cqcount'+(anim?' go':'')+'"><div class="cqpile"><div class="cqstack"><span></span><span></span><span></span></div><div class="cqcnt" aria-label="'+nums[last]+' hidden">'
+  +nums.map(function(v,i){return '<span class="cqnum'+(i===last?' fin':' off')+'" style="--a:'+CQ_CD.at[i]+'s;--b:'+(i<last?CQ_CD.at[i+1]:0)+'s">'+v+'</span>'}).join('')
+  +'</div><div class="cqcl">hidden</div></div><div class="cqshow">'+grp('YOUR CARDS',it.hole)+(n?'<div class="cqsrow">'+grp('THE FLOP',it.board.slice(0,3))+(n>3?grp('THE TURN',[it.board[3]]):'')+'</div>':'')+'</div></div>'
+  +'<div class="cqsum" style="--a:'+(CQ_CD.at[last]+0.2)+'s">52 take away '+seen+' is <b>'+(52-seen)+'</b></div>';
+ return '<div class="cqcd">'+h+'</div>'}
+function cqNumHTML(it,fb){var q=ui.cq;return '<div class="cqnums">'+it.opts.map(function(n){var cls=fb?(n===it.right?'right':(q.pick===n?'bad':'dim')):'';
+  return '<button class="btn cqnb '+cls+'" data-cq="n'+n+'"'+(fb?' disabled':'')+' aria-label="'+n+' cards">'+n+'</button>'}).join('')+'</div>'}
 function cqStatusHTML(g){return '<div class="cqtopics">'+CQ_G[g].map(function(t){var st=cqState(g,t);return '<span class="cqtp '+st+'">'+(st==='learnt'?'✓ ':'')+esc(CQ_TOP[t].nm)+'</span>'}).join('')+'</div>'}
 function cqNew(){return Date.now()<Date.UTC(2026,11,18)?'<span class="newt" data-new="1">New!</span>':''}
 function learnMenuHTML(){return '<div class="intro quiz"><div class="qztop"><button class="btn qzback" data-in="back" aria-label="back">'+I('back')+'</button><div class="qzt">POKER TUITION<small>Pick one</small></div><span style="width:48px"></span></div>'
@@ -4789,8 +4809,9 @@ function chanceHTML(){if(!ui.cqd)ui.cqd=cqLoad();if(!ui.cq)ui.cq={ph:'menu',g:ui
    +'<button class="btn big qznext" data-cq="start">START</button>';return '<div class="intro quiz cq">'+h+'</div>'}
  if(q.ph==='quick'){h+=top+'<div class="qzbox cqquick"><div class="cqqt">THE QUICK WAY</div><div class="cqqr"><b>Count</b> the cards that help.</div><div class="cqqr"><b>Times 2</b> for the next card.</div><div class="cqqr"><b>Times 4</b> by the river.</div>'
    +'<div class="cqqe">A flush draw: 9 cards help. 9 times 4 is 36. The real chance is 35 in 100: about 1 in 3.</div></div><button class="btn big qznext" data-cq="go">START</button>';return '<div class="intro quiz cq">'+h+'</div>'}
- if(q.ph==='worked'){var ex=cqExampleAs(q.ex),x=ex.x;h+=top+'<div class="qzbox"><div class="cqqt">A WORKED EXAMPLE</div>'+cqHandHTML(ex)+cqWorkHTML(ex,false)
-   +(ex.t==='pre'?'<div class="cqstep"><b>1</b> 11 cards of your suit are left, in 50.</div><div class="cqstep"><b>2</b> The flop brings two of them: about 1 in '+cqOneIn(x.two)+'.</div><div class="cqstep"><b>3</b> A flush by the river: about 1 in '+cqOneIn(x.river)+'.</div>'
+ if(q.ph==='worked'){var ex=cqExampleAs(q.ex),x=ex.x;h+=top+'<div class="qzbox"><div class="cqqt">A WORKED EXAMPLE</div>'+cqHandHTML(ex)+(ex.t==='unseen'?cqCountHTML(ex,false):cqWorkHTML(ex,false))
+   +(ex.t==='unseen'?'<div class="cqstep"><b>1</b> The pack has 52 cards.</div><div class="cqstep"><b>2</b> You can see '+(52-x.unseen)+': '+(ex.board.length?'your 2 and the '+ex.board.length+' on the table':'your 2 cards')+'.</div><div class="cqstep"><b>3</b> 52 take away '+(52-x.unseen)+' is '+x.unseen+'. You can\'t see '+x.unseen+'.</div>'
+   :ex.t==='pre'?'<div class="cqstep"><b>1</b> 11 cards of your suit are left, in 50.</div><div class="cqstep"><b>2</b> The flop brings two of them: about 1 in '+cqOneIn(x.two)+'.</div><div class="cqstep"><b>3</b> A flush by the river: about 1 in '+cqOneIn(x.river)+'.</div>'
    :'<div class="cqstep"><b>1</b> Count: '+x.outs.length+' cards help, of '+x.unseen+'.</div><div class="cqstep"><b>2</b> Next card: '+x.outs.length+' times 2 is '+(2*x.outs.length)+'. Real: about 1 in '+cqOneIn(x.next)+'.</div><div class="cqstep"><b>3</b> By the river: '+x.outs.length+' times 4 is '+(4*x.outs.length)+'. Real: about 1 in '+cqOneIn(x.river)+'.</div>')
    +'</div><button class="btn big qznext" data-cq="next">GOT IT</button>';return '<div class="intro quiz cq">'+h+'</div>'}
  if(q.ph==='end'){var R=q.res,cnt=R.filter(function(r){return !r.fast}),ok=cnt.filter(function(r){return r.ok}).length,fz=R.length-cnt.length;
@@ -4802,16 +4823,18 @@ function chanceHTML(){if(!ui.cqd)ui.cqd=cqLoad();if(!ui.cq)ui.cq={ph:'menu',g:ui
  if(q.ph==='ask'){h+='<div class="cqans'+(q.awake?'':' sleep')+'"'+(q.awake?'':' aria-disabled="true"')+'>';
   if(q.fastLine)h+='<div class="cqfast">No rush. Have a good look at the cards first.</div>';
   if(q.hint)h+='<div class="cqhint">'+I('bulb')+' '+esc(it.t==='pre'?'Hint: you need three more of your suit in five cards. That is rare.':'Hint: count the cards that help: '+it.x.outs.length+'. Times 4 is '+(4*it.x.outs.length)+' in 100. Which bar is closest?')+'</div>';
-  if(it.g===1)h+=cqStripHTML(it,false)+'<button class="btn big qznext" data-cq="done">CHECK ('+Object.keys(q.sel).length+' tapped)</button>';
+  if(it.t==='unseen')h+=cqNumHTML(it,false);
+  else if(it.g===1)h+=cqStripHTML(it,false)+'<button class="btn big qznext" data-cq="done">CHECK ('+Object.keys(q.sel).length+' tapped)</button>';
   else if(it.g===2)h+=cqSliderHTML(it)+'<button class="btn big qznext" data-cq="slok"'+(q.sl==null?' disabled':'')+'>CHECK</button>';
   else h+=cqOptHTML(it,false);
   h+='</div>'}
  else{h+=q.fastLine?'<div class="cqfast">No rush. Have a good look at the cards first.</div>':'';
   h+='<div class="qzres '+(q.ok?'ok':'no')+'">'+(q.ok?I('tick')+(q.fast?' Right, but that was a quick tap: it does not count.':' Right!'):'Not this time.')+'</div>';
-  if(!q.ok)h+='<div class="cqpic">'+cqWorkHTML(it,q.anim)+'<button class="btn cqrep" data-cq="replay">'+I('say')+' REPLAY</button></div>';
+  if(it.t==='unseen')h+=cqNumHTML(it,true)+'<div class="cqpic">'+cqCountHTML(it,q.anim)+'<button class="btn cqrep" data-cq="replay">'+I('say')+' REPLAY</button></div>';
+  else if(!q.ok)h+='<div class="cqpic">'+cqWorkHTML(it,q.anim)+'<button class="btn cqrep" data-cq="replay">'+I('say')+' REPLAY</button></div>';
   h+='<div class="qzwhy">'+esc(cqLine(it))+'</div>';
   if(it.g===2&&!q.ok)h+='<div class="cqwhy">You said '+q.sl+' in 10.</div>';
-  if(it.g===1)h+=cqStripHTML(it,true);
+  if(it.g===1&&it.t!=='unseen')h+=cqStripHTML(it,true);
   if(it.g===3)h+=cqOptHTML(it,true);
   h+='<button class="btn big qznext" data-cq="next">'+(q.worked?'SEE A WORKED EXAMPLE':q.i+1<q.items.length?'NEXT':'FINISH')+'</button>'}
  return '<div class="intro quiz cq">'+h+'</div>'}
@@ -4824,13 +4847,14 @@ function cqClick(v){var q=ui.cq,it=q&&q.items?q.items[q.i]:null,m;buzz();
  if(v==='start'||v==='again'){ui.cq.g=ui.cq.g||ui.cqd.open;cqStart();if(ui.cq.ph==='ask')cqBegin();render();var el=document.querySelector('.intro.quiz');if(el)el.scrollTop=0;return}
  if(v==='go'){cqBegin();render();return}
  if(v==='say'&&it){cqSpeakQ(it);return}
- if(v==='replay'&&it){q.anim=!ui.reduce;clearTimeout(ui.cqS);var me=q;render();if(ui.reduce)cqSay(cqLine(it));else ui.cqS=setTimeout(function(){if(ui.cq===me&&me.ph==='fb'){me.anim=false;cqSay(cqLine(it))}},3300);return}
+ if(v==='replay'&&it){q.anim=!ui.reduce;clearTimeout(ui.cqS);var me=q;render();if(ui.reduce)cqSay(cqLine(it));else ui.cqS=setTimeout(function(){if(ui.cq===me&&me.ph==='fb'){me.anim=false;cqSay(cqLine(it))}},cqAnimMs(it));return}
  if(v==='next'){cqNext();var el2=document.querySelector('.intro.quiz');if(el2)el2.scrollTop=0;return}
  if(!it||q.ph!=='ask'||!q.awake)return;
  if((m=/^o(\d+)$/.exec(v))){var c=+m[1];if(q.sel[c])delete q.sel[c];else q.sel[c]=1;var b=document.querySelector('[data-cq="o'+c+'"]');if(b){b.classList.toggle('sel',!!q.sel[c]);b.setAttribute('aria-pressed',!!q.sel[c])}var d=document.querySelector('[data-cq=done]');if(d)d.textContent='CHECK ('+Object.keys(q.sel).length+' tapped)';return}
  if(v==='done'){var S=Object.keys(q.sel).map(Number),O=it.x.outs,ok=S.length===O.length&&O.every(function(c){return q.sel[c]});cqAnswer(ok);return}
  if(v==='s-'||v==='s+'||(m=/^sv(\d+)$/.exec(v))){q.sl=m?+m[1]:Math.max(0,Math.min(10,(q.sl==null?5:q.sl)+(v==='s+'?1:-1)));render();return}
  if(v==='slok'&&q.sl!=null){cqAnswer(Math.abs(q.sl-it.p*10)<=0.6);return}
+ if((m=/^n(\d+)$/.exec(v))&&it.t==='unseen'){q.pick=+m[1];cqAnswer(+m[1]===it.right,+m[1]);return}
  if((m=/^c(\d+)$/.exec(v))&&it.opts){var n=+m[1];if(q.gone[n])return;q.pick=n;cqAnswer(n===it.right,n);return}}
 document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='cqsl'||!ui.cq||ui.cq.ph!=='ask')return;ui.cq.sl=+t.value;t.classList.remove('unset');var v=document.getElementById('cqslv');if(v)v.innerHTML=t.value+'<small> in 10</small>';
  [].forEach.call(document.querySelectorAll('.cqtk'),function(b){b.classList.toggle('sel',b.textContent===t.value)});[].forEach.call(document.querySelectorAll('.cqdots i'),function(d,i){d.classList.toggle('on',i<+t.value)});var k=document.querySelector('[data-cq=slok]');if(k)k.disabled=false});
@@ -4865,6 +4889,16 @@ try{document.head.insertAdjacentHTML('beforeend','<style>'
 +'.cqwork{display:flex;flex-direction:column;gap:8px;background:rgba(0,0,0,.3);border-radius:12px;padding:10px}.cqwgrid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px}.cqwc.seen{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}.cqwc{display:flex;align-items:center;justify-content:center;height:30px;min-width:0;overflow:hidden;border-radius:5px;background:#f7f4ec}.cqwc .cqback{display:block;width:100%;height:100%;border-radius:5px;background:repeating-linear-gradient(45deg,#6b2f2f 0 4px,#8a3c3c 4px 8px)}.cqwc.out{background:#cfe3ff;box-shadow:0 0 0 2px #1f6fe0,0 0 10px #1f6fe0}.cqwc .cqm{font-size:11px;letter-spacing:-.5px}.cqwc .cqm .su{width:9px;height:9px}@media(min-width:700px){.cqwc{height:38px}.cqwc .cqm{font-size:15px}.cqwc .cqm .su{width:13px;height:13px}}'
 +'.cqwbar{height:22px;border-radius:11px;background:rgba(255,255,255,.15);overflow:hidden}.cqwbar i{display:block;height:100%;width:var(--w);background:#1f6fe0}.cqwlab{text-align:center;font-weight:900;font-size:calc(18px*var(--ts));color:#ffd23c}'
 +'.cqwork.go .cqwc.out{animation:cqflip .45s both;animation-delay:var(--d)}.cqwork.go .cqwbar i{animation:cqfill .8s 2.1s both}.cqwork.go .cqwlab{animation:cqfade .4s 2.7s both}@keyframes cqflip{0%{transform:rotateY(90deg);background:#6b2f2f;box-shadow:none}100%{transform:none}}@keyframes cqfill{from{width:0}to{width:var(--w)}}@keyframes cqfade{from{opacity:0}to{opacity:1}}'
++''
++'.cqnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}.cqnb{min-height:64px;font-size:calc(30px*var(--ts));font-weight:900;background:#3a2a20;color:#fff;border:3px solid rgba(255,255,255,.25)}.cqnb.right,.cqnb.right[disabled]{border-color:#1f6fe0;background:#1d3d66;opacity:1;filter:none;box-shadow:0 0 0 3px #1f6fe0}.cqnb.bad,.cqnb.bad[disabled]{border-color:#e08a00;opacity:1;filter:none}.cqnb.dim{opacity:.45}'
++'.cqcd{display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.3);border-radius:12px;padding:10px}.cqcount{display:flex;gap:14px;align-items:flex-start;justify-content:center}'
++'.cqpile{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:92px}.cqstack{position:relative;width:64px;height:88px;margin:4px 8px 0 0}.cqstack span{position:absolute;inset:0;border-radius:7px;border:2px solid #f7f4ec;background:repeating-linear-gradient(45deg,#6b2f2f 0 4px,#8a3c3c 4px 8px)}.cqstack span:nth-child(1){transform:translate(6px,6px)}.cqstack span:nth-child(2){transform:translate(3px,3px)}'
++'.cqcnt{position:relative;height:calc(40px*var(--ts));width:100%;text-align:center}.cqnum{position:absolute;left:0;right:0;top:0;font-size:calc(36px*var(--ts));line-height:1;font-weight:900;color:#ffd23c}.cqcount:not(.go) .cqnum.off{display:none}.cqcl{font-weight:900;font-size:calc(14px*var(--ts));letter-spacing:1px;opacity:.85}'
++'.cqshow{display:flex;flex-direction:column;gap:6px;min-width:0}.cqsrow{display:flex;gap:10px;flex-wrap:wrap}.cqsg{display:flex;flex-direction:column;gap:3px}.cqcc{display:flex;align-items:center;justify-content:center;width:38px;height:52px;border-radius:6px;background:#f7f4ec;box-shadow:0 1px 3px rgba(0,0,0,.5)}.cqcc .cqm{font-size:15px}'
++'.cqsum{text-align:center;font-weight:900;font-size:calc(18px*var(--ts))}.cqsum b{color:#ffd23c}'
++'.cqcount.go .cqnum{animation:cqnin .25s both;animation-delay:var(--a)}.cqcount.go .cqnum.off{animation:cqnin .25s var(--a) both,cqnout .2s var(--b) forwards}.cqcount.go .cqcc{animation:cqslide .45s both;animation-delay:var(--d)}.cqcount.go .cqgl{animation:cqfade .3s both;animation-delay:var(--d)}.cqcd .cqcount.go~.cqsum{animation:cqfade .4s both;animation-delay:var(--a)}'
++'@keyframes cqnin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}@keyframes cqnout{from{opacity:1}to{opacity:0}}@keyframes cqslide{from{opacity:0;transform:translateX(-70px) rotate(-8deg)}to{opacity:1;transform:none}}'
++'@media (prefers-reduced-motion: reduce){.cqcount.go .cqnum.off{display:none}.cqcount.go .cqnum,.cqcount.go .cqcc,.cqcount.go .cqgl,.cqcd .cqcount.go~.cqsum{animation:none}}'
 +'@media (prefers-reduced-motion: reduce){.cqwork.go .cqwc.out,.cqwork.go .cqwbar i,.cqwork.go .cqwlab,.cqdeal .cqdc{animation:none}}'
 +'.cqpic{display:flex;flex-direction:column;gap:6px}.cqrep{align-self:center;background:#2b4c6b;color:#fff;min-height:48px;padding:0 16px;font-weight:900}.cqfast{background:#26507f;border-radius:12px;padding:8px 12px;font-weight:800}.cqhint{background:#3d3510;border:2px solid #ffd23c;border-radius:12px;padding:8px 12px;font-weight:800;display:flex;gap:6px;align-items:center}'
 +'.cqwhy{font-weight:800}.cqquick{gap:10px}.cqqt{font-weight:900;color:#ffd23c;font-size:calc(22px*var(--ts));text-align:center;letter-spacing:1px}.cqqr{font-size:calc(19px*var(--ts));font-weight:700}.cqqr b{color:#ffd23c}.cqqe{background:rgba(0,0,0,.3);border-radius:12px;padding:8px 12px;font-weight:700}.cqstep{font-weight:800;font-size:calc(16px*var(--ts))}.cqstep b{display:inline-block;width:26px;height:26px;border-radius:50%;background:#ffd23c;color:#1d1400;text-align:center;margin-right:6px}'
@@ -5020,7 +5054,7 @@ load();loadMe();newMatch();mkNew();applySkin();applyText();
 /*TEST-HOOKS-BEGIN*/
 Object.defineProperty(window,'__game',{get:function(){return {m:ui.m,ui:ui,ctl:ui.ctl,lastSay:ui.lastSay,lastSting:ui.lastSting}}});
 window.__phr=PHR;window.__test={onTbl:onTbl,Net:Net,avName:avName,speak:speak,render:render,tbl:function(){return ui.ctl&&ui.ctl._t?ui.ctl._t():null},defeat:defeat,DEF:DEF,defCur:function(){return ui.defCur},amt:function(){return ui.amt},deal:function(a,b,c){ui.mode='h';clearTimeout(ui.timer);deal({h0:a,h1:b,b:c})},pic:function(k){return AVP[k]},sfx:SFX,CHAT:CHAT,chatOK:chatOK,winSting:winSting,CHEER:CHEER,WIN_CLIPS:WIN_CLIPS,bdg:{eval:bgEval,hand:bgHand,infoH:bgInfoH,infoV:bgInfoV,earn:bgEarn,has:bgHas,count:bgCount,cur:function(){return BG.cur},queue:function(){return BG.q.map(function(x){return x.id})},data:function(){return JSON.parse(JSON.stringify(bgLoad()))},close:bgClose,list:BDS}};
-window.__cq={mark:cqMark,stateOf:cqState,load:cqLoad,item:function(t,g,lv){return cqItem(t,g,lv)},count:cqCount,exact:cqExact,ok:cqOk,seed:function(f){CQ_RNG=f},state:function(){return {cq:ui.cq,cqd:ui.cqd}},payload:dadPayload,setUrl:function(u){DAD_URL=u},pkCount:pkCount};
+window.__cq={mark:cqMark,stateOf:cqState,load:cqLoad,item:function(t,g,lv){return cqItem(t,g,lv)},count:cqCount,exact:cqExact,ok:cqOk,seed:function(f){CQ_RNG=f},line:cqLine,countHTML:cqCountHTML,animMs:cqAnimMs,state:function(){return {cq:ui.cq,cqd:ui.cqd}},payload:dadPayload,setUrl:function(u){DAD_URL=u},pkCount:pkCount};
 window.__mh={bestIdx:function(){return ui.mh&&ui.mh.up?mkBest().idx:null}};
 /*TEST-HOOKS-END*/
 (function(){var r=lsGet(SK('room'));if(!r)return;try{r=JSON.parse(r)}catch(e){return}if(r&&/^\d{4}$/.test(r.room)&&Date.now()-r.at<6*3600000){ui.intro=null;joinRoom(r.room)}else lsSet(SK('room'),null)})();
