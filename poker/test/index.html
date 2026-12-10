@@ -900,7 +900,12 @@ safe-buffer/index.js:
       if (ins.behind <= 0.45 && ins.cat >= 1 && (ins.cardsToCome === 0 || eq >= 0.55)) return { move: 'bet', size: 'small', need: 0 };
       return { move: 'check', need: 0 };
     }
-    return eq >= 0.6 ? { move: 'bet', size: 'small', need: 0 } : { move: 'check', need: 0 };
+    /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == fix round 1, R3 (the E0.5a review): before the flop the chance against one random hand is exact (E05_VS1, P5's table), not
+       the dealt one passed in (500 deals of the page's running rng), so the same hand gets the same answer on every device; and the bet's label matches its size
+       reason (ESTIMATE, half the pot), not the book's pot-growth line. Was: return eq >= 0.6 ? { move: 'bet', size: 'small', need: 0 } : { move: 'check', need: 0 }; */
+    var x05 = E05_VS1[handCode(ctx && ctx.hole ? ctx.hole : m.hole[L.p])], eq05 = x05 != null ? x05 / 100 : eq;
+    return eq05 >= 0.6 ? { move: 'bet', size: 'small', need: 0, eqExact: eq05, bookSrc: E05_SMALL } : { move: 'check', need: 0, eqExact: eq05 };
+    /* == END PART == */
   }
   // the size word the page uses for a plan the payoff calculator chose: small = half pot, big = pot, allin, or 'book' for the book's pot-growth size
   // when that differs from both (the page then uses advice.amount / bookSize.amount)
@@ -1470,6 +1475,94 @@ safe-buffer/index.js:
   advise = function (m, eq, ins, ctx) { var a = advise02(m, eq, ins, ctx), L3 = legal(m), c3 = a.e02 ? a.e02.chance : a.e01 && a.e01.eq != null ? a.e01.eq : eq;
     e03Basis(a, { game: 'two-player', post: !!(ins && !ins.pre), call: L3.call, need: a.need, canRaise: L3.canRaise, e1: c3, behind: ins ? ins.behind : 1, chance: c3 }); return a; };
   /* == END PART == */
+  /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part B (heads-up, first in from the small blind, deeper than 20 big blinds; FNF-204), Part E (a plain reason for every
+     bet and raise size, adv.sizeReason), the labels of Parts D and F, and the two-player game's wrapper for Part E. Spec: FNF_Poker_E05_Spec.md version 2, section E0.5a.
+     B2: in a two-seat game only, deeper than 20 big blinds, raise to 3 big blinds with every hand whose exact chance against one random hand is over 5/12 (41.67%) and fold
+     the rest. CALCULATED (the E0.5 spec review, S8): at a raise to 60 the big blind's price is 40/120 = 33.3% and the table's own sum has him call every hand and check it
+     down, so raising beats folding when chance x 120 - 50 > 0, chance > 5/12, the same at every depth. The chances: P5 tables/vs_random.csv, column vs1 (EXACT, 29 Nov 2026),
+     in per cent to 4 places; 135 of 169 classes, 77.1% of the 1,326 hands, pass. T2o (41.6684) is the closest, 0.0017 points over. */
+  var E05_VS1 = {"AA":85.2037,"KK":82.3957,"QQ":79.9252,"JJ":77.4695,"TT":75.0118,"99":72.0573,"88":69.1630,"AKs":67.0446,"77":66.2360,"AQs":66.2089,"AJs":65.3927,"AKo":65.3201,"ATs":64.6024,"AQo":64.4318,"AJo":63.5633,"KQs":63.4004,"66":63.2847,"A9s":62.7812,"ATo":62.7217,"KJs":62.5673,"A8s":61.9438,"KTs":61.7886,"KQo":61.4558,"A7s":60.9840,"A9o":60.7728,"KJo":60.5687,"55":60.3249,"QJs":60.2592,"K9s":59.9885,"A5s":59.9229,"A6s":59.9058,"A8o":59.8726,"KTo":59.7389,"QTs":59.4676,"A4s":59.0336,"A7o":58.8412,"K8s":58.3123,"A3s":58.2203,"QJo":58.1347,"K9o":57.8119,"A5o":57.6965,"A6o":57.6825,"Q9s":57.6643,"K7s":57.5377,"JTs":57.5279,"A2s":57.3789,"QTo":57.2908,"44":57.0228,"A4o":56.7297,"K6s":56.6407,"K8o":56.0202,"Q8s":56.0177,"A3o":55.8446,"K5s":55.7929,"J9s":55.6625,"Q9o":55.3604,"JTo":55.2477,"K7o":55.1874,"A2o":54.9286,"K4s":54.8846,"Q7s":54.3023,"K6o":54.2233,"K3s":54.0550,"T9s":54.0275,"J8s":54.0156,"33":53.6931,"Q6s":53.6126,"Q8o":53.5998,"K5o":53.3140,"J9o":53.2512,"K2s":53.2117,"Q5s":52.7694,"T8s":52.3344,"K4o":52.3275,"J7s":52.3248,"Q4s":51.8553,"Q7o":51.7657,"T9o":51.5317,"J8o":51.4902,"K3o":51.4257,"Q6o":51.0241,"Q3s":51.0192,"98s":50.8008,"T7s":50.6390,"J6s":50.6059,"K2o":50.5087,"22":50.3340,"Q2s":50.1690,"Q5o":50.1201,"J5s":49.9868,"T8o":49.7213,"J7o":49.6819,"Q4o":49.1277,"97s":49.1177,"J4s":49.0705,"T6s":48.9407,"J3s":48.2316,"Q3o":48.2194,"98o":48.0970,"87s":47.9363,"T7o":47.9081,"J6o":47.8443,"96s":47.4283,"J2s":47.3782,"Q2o":47.2954,"T5s":47.2163,"J5o":47.1809,"T4s":46.5305,"97o":46.2978,"86s":46.2433,"J4o":46.1864,"T6o":46.0920,"95s":45.7219,"T3s":45.6925,"76s":45.3718,"J3o":45.2755,"87o":45.0508,"T2s":44.8395,"85s":44.5450,"96o":44.4913,"J2o":44.3485,"T5o":44.2509,"94s":43.8620,"75s":43.6755,"T4o":43.5041,"93s":43.2643,"86o":43.2409,"65s":43.1334,"84s":42.7016,"95o":42.6691,"T3o":42.5946,"92s":42.4152,"76o":42.3227,"74s":41.8493,"T2o":41.6684,"54s":41.4534,"85o":41.4275,"64s":41.3333,"83s":40.8735,"94o":40.6711,"75o":40.5120,"82s":40.2716,"73s":40.0359,"93o":40.0195,"65o":39.9443,"53s":39.6930,"63s":39.5336,"84o":39.4468,"92o":39.0979,"43s":38.6419,"74o":38.5498,"72s":38.1559,"54o":38.1553,"64o":38.0105,"52s":37.8493,"62s":37.6690,"83o":37.4838,"42s":36.8290,"82o":36.8277,"73o":36.6023,"53o":36.2648,"63o":36.0776,"32s":35.9844,"43o":35.1459,"72o":34.5836,"52o":34.2846,"62o":34.0751,"42o":33.1998,"32o":32.3032};
+  function e05HuRaise(code) { var e = E05_VS1[code]; return e != null && e > 100 * 5 / 12; }
+  var E05_HU_EST = 'ESTIMATE: HANDS WITH BETTER THAN ABOUT 42% AGAINST ONE RANDOM HAND (RAISE OR FOLD, NEVER LIMP)', E05_HU_BOOK = 'BOOK, APPLIED p.262: RAISE ABOUT 3 BIG BLINDS ON THE BUTTON';
+  // Part D's labels (D4; D3 its own ESTIMATE) and Part F's CLOSE line; the table coach reads them from PK.E05a
+  var E05_LIMP = 'RESEARCH: OVER LIMPERS RAISE 3 BIG BLINDS PLUS 1 FOR EACH LIMPER (POKERNEWS; POKERTRAINER.SE, ONLINE), PLUS 1 WHEN YOU ACT BEFORE THEM AFTER THE FLOP (POKERTRAINER.SE; POKERSTRATEGY)';
+  var E05_LIMP_SHORT = 'ESTIMATE: OVER LIMPERS, ALL IN WHEN THAT RAISE WOULD BE A THIRD OR MORE OF YOUR CHIPS BEHIND';
+  var E05_RES_REF = 'PokerNews, "10 Tips That Will Help You Destroy Limpers" (Upswing Poker, 2018, updated 2020); pokertrainer.se, "How to win money from limpers"; PokerStrategy, "Bet and Raise Sizes (1) - Preflop" (MiiWiin); read 10 Dec 2026';
+  var E05_SMALL = 'ESTIMATE: BEFORE THE FLOP, BET HALF THE POT WITH 60% OR MORE AGAINST ONE RANDOM HAND (THE GAME\'S OWN RULE; THE CHANCE FROM AN EXACT TABLE)';
+  function e05CloseLabel(lean, deals) { return 'CALCULATED: THE TWO BEST MOVES ARE WITHIN 3 STANDARD ERRORS AFTER ' + deals + ' DEALS SEEDED FROM THE SPOT: CLOSE, LEANING ' + String(lean).toUpperCase(); }
+  // Part E: the reason for each size: kind and reference as the sources ledger has them, three wordings each (Guy, 9 Dec 2026: "about three wordings"). A line never
+  // names a page and never claims more than its kind; a page sits only in ref, and only on a BOOK kind (Guy, 22 Nov 2026 12:14).
+  var E05_SR = {
+    'first-in': { kind: 'BOOK', ref: 'p.262', lines: ['Raise smaller from early seats and about three big blinds on the button: the book\'s sizes.',
+      'First in, the book raises or folds, never just calls, and raises the same amount with every hand it plays from that seat.',
+      'The raise grows with your seat: about two big blinds far from the button, about three on it; the steps in between are the game\'s own straight line.'] },
+    'over-limpers': { kind: 'RESEARCH', ref: E05_RES_REF, lines: ['Big enough that the players behind fold; the limper can still call.',
+      'Three big blinds, one more for each player who limped, and one more when you will act before a limper after the flop.',
+      'Each limper has already put in a big blind, so the raise grows with every limper: the size online coaching pages give, not the book\'s.'] },
+    'heads-up-sb': { kind: 'BOOK, APPLIED', ref: 'p.262 (the book\'s first-in size on the button at a full table, used here heads-up)', lines: ['Heads-up on the button, raise about three big blinds.',
+      'With two players you are on the button, so the coach uses the book\'s button size: about three big blinds.',
+      'Every hand you play here is raised the same amount, three big blinds; which hands to raise is the game\'s own choice.'] },
+    // fix round 1, R1 (the E0.5a review): folded to the small blind at 3 to 6 seats the button has folded, so heads-up-sb's "on the button" would be false there
+    'blind-vs-blind': { kind: 'ESTIMATE', ref: 'the game\'s own heads-up size and hands, used blind against blind (limit L74)', lines: ['Folded to you in the small blind: raise to about three big blinds, the size the game uses heads-up.',
+      'Only the big blind is left to act, so the coach plays it like heads-up and raises about three big blinds.', 'The size and which hands raise are the game\'s own choices here, an estimate, not the book\'s.'] },
+    'short-all-in': { kind: 'BOOK', ref: 'pp.263-265', lines: ['A small raise would leave too little behind, so go all in.',
+      'Your chips are only a few times the pot, so the book moves all in rather than make a small raise.',
+      'With a short stack, every hand worth opening goes all in: the book\'s short-stack advice.'] },
+    'short-over-limpers': { kind: 'ESTIMATE', ref: 'E0.5a spec, D3 (the same one-third test the game uses when you are first in)', lines: ['A raise this size would be a third of your chips, so go all in.',
+      'Three big blinds plus one for each limper would use a third or more of your chips, so the coach puts them all in.',
+      'This is the game\'s own rule, an estimate: the same one-third test it uses when you are first in.'] },
+    'jam-table': { kind: 'CALCULATED', ref: 'the game\'s own heads-up push-or-fold table (limit L13: matches a modern solver below 20 big blinds)', lines: ['At this stack it\'s all in or fold.',
+      'With ten big blinds or less, the game\'s push-or-fold table says this hand goes all in.',
+      'At this stack the table only knows all in or fold: a smaller raise is not one of its choices.'] },
+    'commit-all-in': { kind: 'BOOK', ref: 'p.362 (as the code\'s existing label; not re-checked)', lines: ['A raise this big commits you, so go all in.',
+      'A raise to three big blinds would be a third or more of your chips, so put them all in instead.',
+      'The raise and your stack are close in size, so the coach moves all in rather than raise part of it.'] },
+    'reraise-pre': { kind: 'ESTIMATE', ref: 'the game\'s own raise test (sources ledger row 2)', lines: ['A re-raise with a strong hand, to build the pot.',
+      'Your hand passed the game\'s own raise test: strong against one player and well clear of the price.',
+      'The re-raise is about the size of the pot, or all your chips if you have less: the game\'s own size, not the book\'s.'] },
+    'jam-over-raise': { kind: 'ESTIMATE', ref: 'the two-player game\'s own all-in test over a raise (v15)', lines: ['Moving all in is worth more here than calling: you win the pot when he folds, and keep a chance when he calls.',
+      'At 25 big blinds or less the coach compares calling his raise with moving all in, and all in comes out ahead.',
+      'His raising hands, and the hands he calls an all in with, are the game\'s own estimates.'] },
+    'book-size': { kind: 'BOOK', ref: 'pp.234-236, 268-269', lines: null },
+    'small-bet': { kind: 'ESTIMATE', ref: 'the game\'s own rule of thumb (half the pot when your chance against one player is 60% or more)', lines: ['Your hand wins often enough against one player to bet half the pot.',
+      'A half-pot bet with a hand that wins about 60% or more against one player: the game\'s own rule.',
+      'The half-pot size and the 60% bar are the game\'s own choices, not the book\'s.'] },
+    'raise-after-flop': { kind: 'ESTIMATE', ref: 'the game\'s own raise test (sources ledger row 2) and E0.1 rule 5', lines: ['A raise with a strong hand, to build the pot.',
+      'Your hand passed the game\'s own raise test and is at least top pair.',
+      'The raise is about the size of the pot, or all your chips if you have less: the game\'s own size, not the book\'s.'] },
+    // a thirteenth key, not in the spec's table: the draw raise of v15 change 4 (both games) bets or raises, so Part E needs a key for it
+    'draw-raise': { kind: 'BOOK, APPLIED', ref: 'pp.76-80, 84; p.53 (a two-player game with the draw\'s outs known, used here against his betting hands)', lines: ['A raise with a big draw: the book\'s sums say raising is worth more than calling.',
+      'The book raises a draw when the raise gets the money in, never to buy a cheaper card.',
+      'The size comes from the book\'s draw sums; his betting hands and your clean outs are the game\'s estimates.'] }
+  };
+  // book-size: bookBet's own why (it differs by board), in plain words
+  function e05BookLines(why) {
+    why = String(why || '');
+    if (/four-street/.test(why)) return ['The board gives few draws and the stacks are deep: the book sizes the bet as if four streets were left, which leaves room for a raise.',
+      'A quiet board with deep stacks: the pot grows a little more slowly, the book\'s four-street growth.', 'The same share of the pot on each street, worked over four streets because the stacks are deep.'];
+    if (/never more than the pot/.test(why)) return ['On a quiet board the book never bets more than the pot, even if that leaves chips behind at the river.',
+      'The board gives few draws: bet the pot, the most the book bets on a board like this.', 'The pot is the cap here, so not every chip goes in by the river.'];
+    if (/^static board/.test(why)) return ['The board gives few draws: bet the same share of the pot on each street left, so the chips go in by the river.',
+      'On a quiet board the book grows the pot evenly over the streets left.', 'Each bet is the same share of the pot, sized so your stack is in by the last bet.'];
+    if (/some draws/.test(why)) return ['The board has some draws, so the book bets about half as much again as the even pot growth.',
+      'Some draws are possible here: a bigger bet than on a quiet board, the book\'s guide.', 'Half as much again as the even growth, never more than the pot (that cap is the game\'s own).'];
+    if (/full of draws/.test(why)) return ['The board has many draws, so the book grows the pot over two streets: bigger bets now.',
+      'Many draws: the book plans to get the chips in over the next two bets, not three.', 'Bets sized for two streets of growth, never more than the pot (that cap is the game\'s own).'];
+    return null;
+  }
+  function e05Reason(key, o) { var d = key ? E05_SR[key] : null; if (!d) return null; return { key: key, kind: d.kind, ref: d.ref, lines: key === 'book-size' ? e05BookLines(o && o.why) : d.lines.slice() }; }
+  // which key an advice that bets or raises lands on (both games). null on a bet or raise = a path with no key: a test failure (Part E)
+  function e05Key(a, post) {
+    if (!a || (a.move !== 'bet' && a.move !== 'raise')) return null;
+    if (a.sizeKey) return a.sizeKey;                       // the two-player game's preAdvice
+    if (a.pre && a.pre.sizeKey) return a.pre.sizeKey;      // the table's preflop()
+    if (!post) return a.move === 'bet' && a.size === 'small' ? 'small-bet' : a.move === 'raise' && !a.pre ? 'reraise-pre' : null;
+    if (a.move === 'raise') return a.drawRaise && a.drawRaise.best === 'raise' ? 'draw-raise' : 'raise-after-flop';
+    return a.e0 || a.size === 'book' ? 'book-size' : null;
+  }
+  var advise03 = advise;
+  advise = function (m, eq, ins, ctx) { var a = advise03(m, eq, ins, ctx); a.sizeReason = e05Reason(e05Key(a, !!(ins && !ins.pre)), { why: a.bookSize && a.bookSize.why }); return a; };
+  /* == END PART == */
   var V15C = { score7: score7, equityExact: equityExact, equityExactVs: equityExactVs, jointVsProduct: jointVsProduct, equityK: equityK, jointRangeEquity: jointRangeEquity,
     normCdf: normCdf, equitySE: equitySE, noiseFlip: noiseFlip, dealsFor: dealsFor, equityClose: equityClose, yFace: yFace, drawDecision: drawDecision, madeBetPlan: madeBetPlan,
     drawShareOnBoard: drawShareOnBoard, cleanOuts: cleanOuts, cleanOutsRange: cleanOutsRange, drawCallLine: drawCallLine, fieldFold: fieldFold, bluffEV: bluffEV,
@@ -1536,13 +1629,22 @@ safe-buffer/index.js:
       eff = m.stack0 ? Math.min(m.stack0[0], m.stack0[1]) : Math.min(m.stack[0] + m.bet[0], m.stack[1] + m.bet[1]), S = eff / bb,
       rng = (ctx && ctx.rng) || rng32(15), St = ' · EFFECTIVE STACK ' + (Math.round(S * 10) / 10) + ' BB (p.340)';
     var first = p === m.button && L.call > 0 && !m.log.some(function (e) { return e.street === 0; });
-    var jamA = function (src) { return L.canRaise ? { move: 'raise', size: 'allin', need: need, pre: preTag(true, L.maxTo), bookSrc: src } : { move: 'call', need: need, pre: preTag(true, 0), bookSrc: src }; };
+    var jamA = function (src, key) { return L.canRaise ? { move: 'raise', size: 'allin', need: need, pre: preTag(true, L.maxTo), bookSrc: src, /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part E: the size's key */ sizeKey: key /* == END PART == */ } : { move: 'call', need: need, pre: preTag(true, 0), bookSrc: src }; };
     if (first) {
-      if (S <= 10) return jfIn(code, 'jam', S) ? jamA('BOOK p.134 (CH12 JAM OR FOLD: THIS HAND JAMS)' + St) : { move: 'fold', need: need, pre: preTag(false, 0), bookSrc: 'BOOK p.134 (CH12 JAM OR FOLD: THIS HAND FOLDS)' + St };
+      if (S <= 10) return jfIn(code, 'jam', S) ? jamA('BOOK p.134 (CH12 JAM OR FOLD: THIS HAND JAMS)' + St, /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == */ 'jam-table' /* == END PART == */) : { move: 'fold', need: need, pre: preTag(false, 0), bookSrc: 'BOOK p.134 (CH12 JAM OR FOLD: THIS HAND FOLDS)' + St };
+      /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part B (B2, B4): deeper than 20 big blinds, raise to 3 big blinds with every hand over 5/12 against one random hand (exact table), fold the rest.
+         Was: above 20 big blinds only the 20-big-blind all-in list was raised (about 40% of hands), labelled BOOK p.134 (sources ledger row 4a). */
+      if (S > 20) {
+        if (!e05HuRaise(code)) return { move: 'fold', need: need, pre: preTag(false, 0), bookSrc: E05_HU_EST + St };
+        var to05 = Math.max(L.minTo, Math.min(L.maxTo, Math.round(3 * bb / 5) * 5));
+        if (to05 >= L.maxTo || to05 - m.bet[p] >= (eff - m.bet[p]) / 3) return jamA('BOOK p.362 (A RAISE THIS BIG COMMITS YOU: ALL IN)' + St, 'commit-all-in');
+        return { move: 'raise', size: 'book', raiseTo: to05, need: need, pre: preTag(false, to05), bookSrc: E05_HU_EST + ' · ' + E05_HU_BOOK + St, sizeKey: 'heads-up-sb' };
+      }
+      /* == END PART == */
       if (!jfIn(code, 'jam', Math.min(S, 20))) return { move: 'fold', need: need, pre: preTag(false, 0), bookSrc: 'BOOK p.260 (FIRST IN: RAISE OR FOLD, NEVER LIMP) · ESTIMATE: WHICH HANDS (CH12 JAM SET AT 20 BB)' + St };
       var to = Math.max(L.minTo, Math.min(L.maxTo, Math.round(3 * bb / 5) * 5));
-      if (to >= L.maxTo || to - m.bet[p] >= (eff - m.bet[p]) / 3) return jamA('BOOK p.362 (A RAISE THIS BIG COMMITS YOU: ALL IN)' + St);
-      return { move: 'raise', size: 'book', raiseTo: to, need: need, pre: preTag(false, to), bookSrc: 'BOOK pp.260, 262 (FIRST IN: RAISE TO 3 BB, NEVER LIMP) · ESTIMATE: WHICH HANDS' + St };
+      if (to >= L.maxTo || to - m.bet[p] >= (eff - m.bet[p]) / 3) return jamA('BOOK p.362 (A RAISE THIS BIG COMMITS YOU: ALL IN)' + St, /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == */ 'commit-all-in' /* == END PART == */);
+      return { move: 'raise', size: 'book', raiseTo: to, need: need, pre: preTag(false, to), bookSrc: 'BOOK pp.260, 262 (FIRST IN: RAISE TO 3 BB, NEVER LIMP) · ESTIMATE: WHICH HANDS' + St, /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == */ sizeKey: 'heads-up-sb' /* == END PART == */ };
     }
     if (L.call > 0 && m.bet[o] > m.bb) {
       var allin = m.stack[o] === 0, Sx = Math.min(S, 50), mine = [hole[0], hole[1]];
@@ -1559,7 +1661,7 @@ safe-buffer/index.js:
         if (evJam > Math.max(0, evCall)) mv = 'jam';
       }
       var src = 'BOOK p.59, pp.86-88, 134-135 (EQUITY AGAINST HIS RANGE, CARD REMOVAL' + (evJam != null ? ', JAM OPTION' : '') + ') · ESTIMATE: HIS ' + (reRaise && !allin ? 'RE-RAISING' : 'RAISING') + ' HANDS' + St;
-      var r = mv === 'jam' ? jamA(src) : { move: mv, need: need, pre: preTag(false, 0), bookSrc: src };
+      var r = mv === 'jam' ? jamA(src, /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == */ 'jam-over-raise' /* == END PART == */) : { move: mv, need: need, pre: preTag(false, 0), bookSrc: src };
       r.eqRange = eqR; r.evCall = evCall; r.evJam = evJam; return r;
     }
     return null;
@@ -1975,6 +2077,12 @@ safe-buffer/index.js:
   function e03Strip(t) { return t.replace(E03_PG, '').replace(/\(\s*[, ]*\s*\)/g, '').replace(/\s+/g, ' ').replace(/[\s,;:]+$/, '').trim(); }
   function e03FromLabel(x) {
     var who = /E0\.1/.test(x) ? 'E0.1 stop-gap' : /E0\b|stop-gap E0/.test(x) ? 'E0 stop-gap' : /researched default/.test(x) ? 'E0.2 spec' : "the page's own coach (v15)", out = [];
+    /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == its own labels as steps: RESEARCH with the pages read, BOOK, APPLIED with its page, ESTIMATE with who set it (no page), CALCULATED */
+    if (x === E05_LIMP) return [e03S('label', x, 'RESEARCH', E05_RES_REF, null)];
+    if (x === E05_HU_BOOK) return [e03S('label', 'RAISE ABOUT 3 BIG BLINDS ON THE BUTTON', 'BOOK, APPLIED', 'p.262', null)];
+    if (x === E05_HU_EST || x === E05_LIMP_SHORT || x === E05_SMALL) return [e03S('label', x, 'ESTIMATE', 'E0.5a spec', null)];
+    if (/^CALCULATED: THE TWO BEST MOVES ARE WITHIN 3 STANDARD ERRORS/.test(x)) return [e03S('label', x, 'CALCULATED', 'E0.5a Part F: both moves on the same deals, seeded from the spot', null)];
+    /* == END PART == */
     if (!(x.match(E03_PG) || []).length) {
       out.push(e03S('label', x, /^CALCULATED/.test(x) || /^(RIVER )?PLAN:/.test(x) ? 'CALCULATED' : 'ESTIMATE', /^CALCULATED/.test(x) ? null : /PLAN:/.test(x) ? "the page's pay-off calculator" : who, null));
       return out;
@@ -2106,6 +2214,10 @@ safe-buffer/index.js:
   /* == END PART == */
   /* == PART: E0.3 (FNF-199, Guy 10 Dec 2026 "Start") == exports for the table coach and the tests */
   PK.E03 = { IMPLIED: E03_IMPLIED, phi: e03Phi, flop: e03Flop, apply: e03Apply, basis: e03Basis, fromLabel: e03FromLabel, RES: E03_RES, SCORES: E03_SCORES, BOOK: E03_BOOK, TURN: E03_TURN, NORIVER: E03_NORIVER, CAP: E03_CAP, CLOSE: E03_CLOSE };
+  /* == END PART == */
+  /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == exports for the table coach and the tests */
+  PK.E05a = { VS1: E05_VS1, huRaise: e05HuRaise, HU_EST: E05_HU_EST, HU_BOOK: E05_HU_BOOK, LIMP: E05_LIMP, LIMP_SHORT: E05_LIMP_SHORT, SMALL: E05_SMALL, RES_REF: E05_RES_REF, closeLabel: e05CloseLabel,
+    SR: E05_SR, reason: e05Reason, key: e05Key, bookLines: e05BookLines };
   /* == END PART == */
   if (typeof module !== 'undefined' && module.exports) module.exports = PK; else root.PK = PK;
 })(typeof window !== 'undefined' ? window : this);
@@ -2322,7 +2434,7 @@ safe-buffer/index.js:
   function seatDist(inHand, button, seat) { var n = inHand.length, d = 0, j = seat; while (j !== button && d < n) { j = (j + 1) % n; if (inHand[j]) d++; } return d; }
   function seatRaiseTo(bb, d, minTo, maxTo) { var m = 3 - Math.min(Math.max(d, 0), 4) / 4; return Math.max(minTo, Math.min(maxTo, Math.round(bb * m / 5) * 5)); }
   function bookRaiseTo(v, L) { return seatRaiseTo(v.bb, seatDist(v.seats.map(function (x) { return !!x.inHand; }), v.button, v.you), L.minTo, L.maxTo); }
-  function fieldEV(v, hole, R, rng, iters, imp) {
+  function fieldEV(v, hole, R, rng, iters, imp, /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part F2: each deal's value is pushed to out when given */ out /* == END PART == */) {
     var L = v.L, me = v.you, n = v.seats.length, opp = [], used = {}, rest = [], i, j, x, t, q, s, total = 0;
     for (i = 1; i < n; i++) { s = v.seats[(me + i) % n]; if (s.inHand && !s.folded) opp.push({ bet: s.bet, stack: s.stack, /* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == change 4: every seat as a person (was RANGES[s.lvl].pay and LEVELS[s.lvl] for a computer seat) */ pay: PK.RANGES.human.pay, P: LEVELS[2] /* == END PART == */ }); }
     hole.forEach(function (c) { used[c] = 1; }); for (i = 0; i < 52; i++) if (!used[i]) rest.push(i);
@@ -2336,11 +2448,15 @@ safe-buffer/index.js:
         var nO = alive - 1, e = PK.START.eq[Math.min(nO, 5) - 1][PK.startIdx([rest[2 * q], rest[2 * q + 1]])] / 1000;
         if (e + (add > 0.4 * (o.stack + o.bet) ? o.P.slack / 2 : o.P.slack) / nO >= add / (pot + add)) { stay.push(q); pot += add; } else alive--;
       }
-      if (!stay.length) { total += pot - cost; continue; }
-      if (imp) total += impliedBonus(imp, pot, v.seats[me].stack - cost, stay.map(function (q) { return opp[q]; }));
-      var b = rest.slice(2 * m, 2 * m + 5), a = PK.best(hole.concat(b)).score, top = -1, tie = 0, sc;
-      for (i = 0; i < stay.length; i++) { q = stay[i]; sc = PK.best([rest[2 * q], rest[2 * q + 1]].concat(b)).score; if (sc > top) { top = sc; tie = 1; } else if (sc === top) tie++; }
-      total += a > top ? pot - cost : a === top ? pot / (tie + 1) - cost : -cost;
+      /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part F2: each deal's value also goes to out; F4: hands scored by the page's score7, which gives the same score as best() (0 differences
+         in 300,000 random seven-card hands, CALCULATED by the E0.5a builder; P5 found the same order in 400,000 pairs). Totals are summed in the same order as before. */
+      var bon05 = 0, dv05;
+      if (!stay.length) { total += pot - cost; if (out) out.push(pot - cost); continue; }
+      if (imp) { bon05 = impliedBonus(imp, pot, v.seats[me].stack - cost, stay.map(function (q) { return opp[q]; })); total += bon05; }
+      var b = rest.slice(2 * m, 2 * m + 5), a = PK.score7(hole.concat(b)), top = -1, tie = 0, sc;
+      for (i = 0; i < stay.length; i++) { q = stay[i]; sc = PK.score7([rest[2 * q], rest[2 * q + 1]].concat(b)); if (sc > top) { top = sc; tie = 1; } else if (sc === top) tie++; }
+      dv05 = a > top ? pot - cost : a === top ? pot / (tie + 1) - cost : -cost; total += dv05; if (out) out.push(bon05 + dv05);
+      /* == END PART == */
     }
     return total / iters;
   }
@@ -2384,15 +2500,65 @@ safe-buffer/index.js:
     cap = Math.max(0, cap); var b1 = Math.min(cap, Math.round(0.5 * pot / 5) * 5), b2 = Math.min(Math.max(0, cap - b1), Math.round(0.5 * (pot + 2 * b1) / 5) * 5);
     return imp.hit * pay * (b1 + b2);
   }
+  /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == helpers for Parts D and F (the table coach before the flop)
+     Part D (D1): over limpers the raise is 3 big blinds, plus 1 for each limper, plus 1 when you will act before a limper after the flop (after the flop the first seat
+     after the button acts first; so the big blind against a lone small-blind limper at 3 or more seats gets no extra), rounded to 5 chips, clamped to the legal minimum and
+     maximum. A limper is a player still in whose chips equal the bet to call, the big blind excepted (as preflop() has always counted them). RESEARCH (D4).
+     Part F: the sums (fieldEV) for raise and for call or check on the SAME deals (two copies of one seeded stream), 400 deals; when the best two moves are within 3 standard
+     errors of their difference (per deal, fold = 0), 6,400 more on a second stream; then CLOSE with its lean if still within 3. A fixed count, never a clock. */
+  var E05_N0 = 400, E05_N1 = 6400;
+  function e05Players(v) { var c = 0; v.seats.forEach(function (x) { if (x.inHand && !x.folded) c++; }); return c; }
+  function e05Dealt(v) { var c = 0; v.seats.forEach(function (x) { if (x.inHand) c++; }); return c; }
+  function e05LimpRaise(v, L) {
+    var n = v.seats.length, me = v.you, lim = 0, oop = false, j, s, pos = function (q) { return (q - v.button - 1 + 2 * n) % n; };
+    for (j = 0; j < n; j++) { s = v.seats[j]; if (j === me || !s.inHand || s.folded) continue; if (s.bet >= L.cur && j !== v.bbSeat) { lim++; if (pos(j) > pos(me)) oop = true; } }
+    var bbs = 3 + lim + (oop ? 1 : 0);
+    return { limpers: lim, oop: oop, bbs: bbs, to: Math.max(L.minTo, Math.min(L.maxTo, Math.round(bbs * v.bb / 5) * 5)) };
+  }
+  // F3: the E0.2 spot seed (your cards; every seat's chips in and behind, a folded seat as -1; the pot; the call) plus the button, the blinds (seats and sizes) and your seat
+  function e05Seed(v, hole) { var L = v.L, nums = [v.pot, L.call, L.pot]; v.seats.forEach(function (x) { if (x.inHand && !x.folded) nums.push(x.bet, x.stack); else nums.push(-1); }); nums.push(v.button, v.sbSeat, v.bbSeat, v.sb, v.bb, v.you); return PK.E02.seed(hole, [], nums); }
+  // the base preflop()'s three move lines, unchanged, applied to the means
+  function e05Decide(first, blind, L, evR, evC) { var move;
+    if (first && !blind) move = evR !== null && evR > 0 ? 'raise' : 'fold';                       // the book: raise or fold (p. 262)
+    else if (L.call === 0) move = evR !== null && evR > evC ? 'raise' : 'check';
+    else move = evR !== null && evR > 0 && evR >= evC ? 'raise' : evC > 0 ? 'call' : 'fold';
+    return move; }
+  function e05Stat(a, b) { var n = a.length, s = 0, s2 = 0, i, d; for (i = 0; i < n; i++) { d = a[i] - (b ? b[i] : 0); s += d; s2 += d * d; } var mu = s / n, va = n > 1 ? (s2 - n * mu * mu) / (n - 1) : 0; return { diff: mu, se: Math.sqrt(Math.max(0, va) / n) }; }
+  // more: false where a table, not the sums, decides (heads-up from the small blind): 400 deals, no CLOSE
+  function e05Sums(v, hole, R, imp, first, blind, more) {
+    var L = v.L, seed = e05Seed(v, hole), oR = L.canRaise ? [] : null, oC = [], evR, evC, move, em, runner, st, n = E05_N0, cl = null;
+    function deal(sd, cnt) { if (oR) fieldEV(v, hole, R, PK.rng32(sd), cnt, imp, oR); fieldEV(v, hole, L.cur, PK.rng32(sd), cnt, imp, oC); }
+    function mean(x) { var s = 0, i; for (i = 0; i < x.length; i++) s += x[i]; return s / x.length; }
+    function judge() {
+      evR = oR ? mean(oR) : null; evC = mean(oC); move = e05Decide(first, blind, L, evR, evC);
+      // the moves on offer: first in, raise or fold (a small blind's call becomes raise or fold below, so the same pair); nothing to call, raise or check; else all three
+      var opts = !oR ? (first ? [] : L.call === 0 ? ['check'] : ['call', 'fold']) : first ? ['raise', 'fold'] : L.call === 0 ? ['raise', 'check'] : ['raise', 'call', 'fold'];
+      var ev = { raise: evR, call: evC, check: evC, fold: 0 }, per = { raise: oR, call: oC, check: oC, fold: null };
+      em = first ? (evR !== null && evR > 0 ? 'raise' : 'fold') : move; runner = null; st = null;
+      opts.forEach(function (o) { if (o !== em && (runner === null || ev[o] > ev[runner])) runner = o; });
+      if (runner !== null && opts.indexOf(em) >= 0) { st = e05Stat(per[em] || oC.map(function () { return 0; }), per[runner]); }
+    }
+    deal(seed, E05_N0); judge();
+    if (more && st && Math.abs(st.diff) <= 3 * st.se) { deal(Math.imul(seed ^ 0x2545f491, 0x01000193) | 0, E05_N1); n += E05_N1; judge(); }
+    if (more && st) cl = { deals: n, move: em, runner: runner, diff: st.diff, se: st.se, close: Math.abs(st.diff) <= 3 * st.se, lean: Math.abs(st.diff) <= 3 * st.se ? em : null, seed: seed };
+    return { evR: evR, evC: evC, move: move, seed: seed, close: cl };
+  }
+  /* == END PART == */
   function preflop(v, hole, rng, iters) {
     var L = v.L, me = v.you, n = v.seats.length, i, j, s, k = 0, limp = 0;
     for (i = 1; i < n; i++) { j = (me + i) % n; s = v.seats[j]; if (!s.inHand || s.folded) continue; if (s.bet >= L.cur && j !== v.bbSeat) limp++; else k++; }
     var first = limp === 0, blind = me === v.sbSeat || me === v.bbSeat, R = L.canRaise ? bookRaiseTo(v, L) : 0;
+    /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part D (D1, D2): over limpers the raise is 3 big blinds + 1 per limper + 1 when you act before a limper after the flop
+       (e05LimpRaise; RESEARCH, D4), and the sums below are worked at that size. Was: the first-in size by seat (p.262) whoever had limped. */
+    var lr05 = !first && L.canRaise ? e05LimpRaise(v, L) : null, short05 = false; if (lr05) R = lr05.to;
+    /* == END PART == */
     var cls = impliedClass(hole), imp = cls ? { hit: impliedHit(hole), cls: cls } : null;
-    var evR = L.canRaise ? fieldEV(v, hole, R, rng, iters, imp) : null, evC = fieldEV(v, hole, L.cur, rng, iters, imp), move;
-    if (first && !blind) move = evR !== null && evR > 0 ? 'raise' : 'fold';                       // the book: raise or fold (p. 262)
-    else if (L.call === 0) move = evR !== null && evR > evC ? 'raise' : 'check';
-    else move = evR !== null && evR > 0 && evR >= evC ? 'raise' : evC > 0 ? 'call' : 'fold';
+    /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part F: the sums on deals seeded from the spot, both moves on the same deals, 400 then 6,400 more when close, then CLOSE (e05Sums).
+       The move lines of the base are in e05Decide, unchanged. Was: evR and evC on `iters` deals each, from the page's running rng (the same hand could get another answer).
+       Heads-up from the small blind (the branch below) is decided by a table, so its sums stay at 400 deals and carry no CLOSE. */
+    var hu05 = first && me === v.sbSeat && L.canRaise && e05Players(v) === 2;
+    var f05 = e05Sums(v, hole, R, imp, first, blind, !hu05), evR = f05.evR, evC = f05.evC, move = f05.move;
+    /* == END PART == */
     // SHORT STACK, from the book (pp. 263-265): a small raise would leave too little behind, so every hand that would be opened goes
     // all in instead, when the stack is about 6 times the pot before the raise from an early seat and about 7 times near the button (p. 265).
     // ESTIMATE: 'early seat' is taken as four or more other players still in (k >= 4), the book gives no cut-off between 6 and 7.
@@ -2403,18 +2569,29 @@ safe-buffer/index.js:
     if (first && nPl === 2 && me === v.sbSeat && L.canRaise) {
       var hc = PK.handCode(hole); ch12 = { S: Sb };
       if (Sb <= 10) { move = PK.jfIn(hc, 'jam', Sb) ? 'raise' : 'fold'; if (move === 'raise') { jam = true; R = L.maxTo; } }
+      /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part B (B2): only two players dealt in, deeper than 20 big blinds: raise to 3 big blinds with every hand over 5/12 against one random
+         hand (PK.E05a, exact table), fold the rest; the same rule as the two-player game. B3: folded to the small blind at 3 to 6 seats stays as built. */
+      else if (Sb > 20 && e05Dealt(v) === 2) { ch12.b2 = true; if (PK.E05a.huRaise(hc)) { move = 'raise'; R = Math.max(L.minTo, Math.min(L.maxTo, Math.round(3 * v.bb / 5) * 5)); if (R >= L.maxTo || R - myB >= (effT - myB) / 3) { jam = true; R = L.maxTo; } } else move = 'fold'; }
+      /* == END PART == */
       else if (PK.jfIn(hc, 'jam', Math.min(Sb, 20))) { move = 'raise'; R = Math.max(L.minTo, Math.min(L.maxTo, Math.round(3 * v.bb / 5) * 5)); if (R >= L.maxTo || R - myB >= (effT - myB) / 3) { jam = true; R = L.maxTo; } }
       else move = 'fold';
     } else {
       if (first && blind && me === v.sbSeat && move === 'call') move = evR !== null && evR > 0 ? 'raise' : 'fold';
-      if (first && !blind && move === 'raise' && L.maxTo > R && (effT - myB <= 6 * L.pot || R - myB >= (effT - myB) / 3)) { jam = true; R = L.maxTo; evR = fieldEV(v, hole, R, rng, iters, imp); }
+      if (first && !blind && move === 'raise' && L.maxTo > R && (effT - myB <= 6 * L.pot || R - myB >= (effT - myB) / 3)) { jam = true; R = L.maxTo; evR = fieldEV(v, hole, R, /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == F3: seeded from the spot (was rng, iters) */ PK.rng32(f05.seed), E05_N0 /* == END PART == */, imp); }
+      /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part D (D3): over limpers, all in when the D1 raise is a third or more of the effective stack behind (ESTIMATE, the commit test above);
+         fix round 1, R2: no "L.maxTo > R" guard, so a stack smaller than the D1 raise also gets D3's label and key */
+      if (!first && move === 'raise' && R - myB >= (effT - myB) / 3) { jam = true; short05 = true; R = L.maxTo; evR = fieldEV(v, hole, R, PK.rng32(f05.seed), E05_N0, imp); }
+      /* == END PART == */
     }
     /* == END PART == */
     // (l) the book's size: the raise by seat (p. 262) when first in outside the blinds with three or more players; the jam when the short-stack rule applies (pp. 263-265)
     var nPlayers = 0; v.seats.forEach(function (x) { if (x.inHand && !x.folded) nPlayers++; });
     var bookSize = first && !blind && nPlayers >= 3 && L.canRaise ? (jam ? { amount: L.maxTo, page: 'pp.263-265', why: 'short stack: all in instead of a small raise' } : { amount: bookRaiseTo(v, L), page: 'p.262', why: 'first in: raise by seat, double the blind far from the button, about three times on it' }) : null;
+    /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part E: the size's key; Part D: the limp raise; Part F: the CLOSE record */
+    var key05 = move !== 'raise' ? null : ch12 ? (jam ? (ch12.S <= 10 ? 'jam-table' : 'commit-all-in') : (e05Dealt(v) === 2 ? 'heads-up-sb' : 'blind-vs-blind')) : first ? (jam ? 'short-all-in' : 'first-in') : (short05 ? 'short-over-limpers' : 'over-limpers');
+    /* == END PART == */
     return { ch12: ch12, first: first, blind: blind, k: k, limp: limp, raiseTo: R, evRaise: evR, evCall: evC, move: move, jam: jam, size: jam ? 'allin' : R && R === L.full && L.full !== L.half ? 'big' : R && R !== L.half ? 'book' : 'small', rule: (first && !blind) || !!ch12,
-      implied: imp, bookSize: bookSize, pos: v.pos };
+      implied: imp, bookSize: bookSize, pos: v.pos, /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == */ sizeKey: key05, limpRaise: lr05, short05: short05, close05: f05.close /* == END PART == */ };
   }
   // the coach for one seat, from that seat's own view: {eq (real chance against everyone still in), e1 (the same strength
   // as if against one player), ins (PK.insight, against one player), adv ({move, size, need}), nOpp}
@@ -2441,7 +2618,13 @@ safe-buffer/index.js:
       var pf = preflop(v, hole, rng, Math.max(300, iters || 400));
       var a0 = { move: pf.move, size: pf.size, need: need, pre: pf };
       tagAdvice(v, a0, pf.bookSize, pf.move === 'raise' ? pf.raiseTo : 0);
-      a0.source = (pf.rule ? 'BOOK p.262: FIRST IN, RAISE OR FOLD; SIZE BY SEAT · ' : '') + (pf.jam ? 'BOOK pp.263-265: SHORT STACK, ALL IN · ' : '') + (pf.implied ? 'LATER BETS (' + pf.implied.cls + '): BOOK p.261 names these hands, pp.53-54 implied odds; how often and how much: ESTIMATE · ' : '') + 'THE SUMS: ESTIMATE';
+      /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == the labels: Part D's (D4 RESEARCH when it raises over limpers, not when D3 puts it all in; D3's own ESTIMATE, in place of the first-in short-stack BOOK line),
+         Part F's CLOSE line, and Part B's (B4) in place of the heads-up table's above 20 big blinds with two dealt in. Was: the same line without these parts, and the
+         p.134 prefix on every heads-up answer. adv.preClose: Part F's record for the screen (null where the sums did not decide). */
+      a0.source = (pf.rule ? 'BOOK p.262: FIRST IN, RAISE OR FOLD; SIZE BY SEAT · ' : '') + (pf.jam && !pf.short05 ? 'BOOK pp.263-265: SHORT STACK, ALL IN · ' : '') + (pf.limpRaise && pf.move === 'raise' && !pf.short05 ? PK.E05a.LIMP + ' · ' : '') + (pf.short05 ? PK.E05a.LIMP_SHORT + ' · ' : '') + (pf.implied ? 'LATER BETS (' + pf.implied.cls + '): BOOK p.261 names these hands, pp.53-54 implied odds; how often and how much: ESTIMATE · ' : '') + 'THE SUMS: ESTIMATE' + (pf.close05 && pf.close05.close ? ' · ' + PK.E05a.closeLabel(pf.close05.lean, pf.close05.deals) : '');
+      a0.preClose = pf.close05 || null;
+      if (pf.ch12 && pf.ch12.b2) a0.source = PK.E05a.HU_EST + (pf.move === 'raise' && !pf.jam ? ' · ' + PK.E05a.HU_BOOK : '') + ' · EFFECTIVE STACK ' + (Math.round(pf.ch12.S * 10) / 10) + ' BB (p.340)';
+      else /* == END PART == */
       if (pf.ch12) a0.source = 'BOOK p.134 (CH12 JAM OR FOLD, EFFECTIVE STACK ' + (Math.round(pf.ch12.S * 10) / 10) + ' BB) · p.340 · ' + a0.source;   /* v15 */
       return { eq: eq, e1: e1, ins: ins, adv: a0, nOpp: nOpp, read: null, nuts: nutsOf(v, hole) };
     }
@@ -2613,6 +2796,10 @@ safe-buffer/index.js:
   coach = function (v, rng, iters) { var r = coach02(v, rng, iters); if (!r || !r.adv || !PK.E03) return r; var w = winnableView(v);
     PK.E03.basis(r.adv, { game: 'table', post: w.board.length >= 3, call: w.L.call, need: r.adv.need, canRaise: w.L.canRaise, e1: r.e1, behind: r.ins ? r.ins.behind : 1, chance: r.adv.e02 ? r.adv.e02.chance : r.eq }); return r; };
   /* == END PART == */
+  /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part E: adv.sizeReason on every bet and raise, by the same keys as the two-player game (PK.E05a.key); null on any other move */
+  var coach03 = coach;
+  coach = function (v, rng, iters) { var r = coach03(v, rng, iters); if (r && r.adv && PK.E05a) r.adv.sizeReason = PK.E05a.reason(PK.E05a.key(r.adv, v.board.length >= 3), { why: r.adv.bookSize && r.adv.bookSize.why }); return r; };
+  /* == END PART == */
   function v15cTable(v, r, rng) {
     var X = PK.v15c, L = v.L, me = v.seats[v.you], hole = me.cards, post = v.board.length >= 3, i, opp = [], allin = [], a = r.adv;
     for (i = 0; i < v.seats.length; i++) { var s = v.seats[i]; if (i !== v.you && s.inHand && !s.folded) { opp.push(i); if (s.stack === 0) allin.push(i); } }
@@ -2671,7 +2858,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.40';
+var VERSION='16.41';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -3390,7 +3577,10 @@ function rgNow(){var L=ui.multi&&ui.mv?ui.mv.L:ui.L,bb=ui.multi&&ui.mv?ui.mv.bb:
  var n=1;if(ui.multi&&ui.mv){n=0;ui.mv.seats.forEach(function(x,i){if(i!==ui.mv.you&&x.inHand&&!x.folded)n++})}
  var key=(ui.multi&&ui.mv?ui.mv.handNo:ui.m.handNo)+':'+cur+':'+n;if(!ui.rg||ui.rg.key!==key)ui.rg={key:key,ch:rgCh(cxHole(),Math.max(1,n),cur*17+L.pot,1500),n:n,price:L.call/(L.pot+L.call)};return ui.rg}
 function whyGfx(a){if(!a)return '';var p=a.pay,q=a.pre,e=a.e02,L=ui.multi&&ui.mv?ui.mv.L:ui.L,n=ui.ins,h='',pc=function(x){return Math.round(x*100)+'%'},rr=function(x){x=Math.round(x);return (x>0?'+':'')+x};
- var price=p&&p.need!=null?p.need:(e&&e.price!=null?e.price:null),ch=e&&e.chance!=null?e.chance:(a.e01&&a.e01.eq!=null?a.e01.eq:null),close=!!(e&&e.close);
+ var price=p&&p.need!=null?p.need:(e&&e.price!=null?e.price:null),ch=e&&e.chance!=null?e.chance:(a.e01&&a.e01.eq!=null?a.e01.eq:null),close=!!(e&&e.close)||!!(a.preClose&&a.preClose.close);
+ /* E0.5a: why this size, and where the size comes from (adv.sizeReason: kind and ref) */
+ if(a.sizeReason&&a.sizeReason.lines&&a.sizeReason.lines[0])h+='<div class="szw" data-szw="'+esc(a.sizeReason.key||'')+'"><div class="evh">Why this size</div><div>'+esc(a.sizeReason.lines[0])+'</div><div class="src">'+esc(a.sizeReason.kind||'')+(a.sizeReason.ref?' · '+esc(String(a.sizeReason.ref)):'')+'</div></div>';
+ if(a.preClose&&a.preClose.close)h+='<div class="szw pclw" data-pclw="1"><div class="evh">CLOSE</div><div>The two best moves are within the measuring error after '+a.preClose.deals+' deals. It leans '+esc(String(a.preClose.lean||''))+'.</div></div>';
  /* (1) the chance gauge: your chance to win against the chance the price asks for */
  var rg=null;try{rg=rgNow()}catch(e){}var chLab='Your chance';if(rg){ch=rg.ch;price=price!=null?price:rg.price;close=false;chLab='Your chance against a raiser\u2019s likely hands'}
  if(L&&L.call>0&&price!=null&&ch!=null){var cls=close?'cl':ch>=price?'up':'dn',w=Math.max(2,Math.min(100,ch*100)),m=Math.max(0,Math.min(100,price*100));
@@ -3513,7 +3703,7 @@ function coachLine(){var m=ui.m,nm=cxName(),hs=handSay(),p=hs&&ui.hsSaid!==hsKey
  return p.join(' ')}
 function step(){clearTimeout(ui.timer);var m=ui.m;if(m.over){endHand();return}
  if(m.toAct===1){ui.thinking=true;render();ui.timer=setTimeout(botMove,ui.delay)}
- else{ui.thinking=false;var L=PK.legal(m);if(cfFire(L))return;/*v14 check/fold*/var eq=PK.equity(m.hole[0],m.board,500,ui.rng2);ui.read=null;if(L.call>0&&m.board.length>=3&&PK.facedRaise(m)){var RG=/* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == change 4: the page's own chance takes the computer as a sound player, never its level (was PK.RANGES[ui.level]) */PK.RANGES.human/* == END PART == */;eq=PK.rangeEquity(m.hole[0],m.board,RG.top,RG.bluff,300,ui.rng2);ui.read={name:opp().n,bluff:RG.bluff}}else if(L.call>m.bb)eq*=0.85;ui.eq=eq;ui.L=L;ui.ins=PK.insight(m.hole[0],m.board);ui.nuts=ui.ins.pre?null:{isNuts:ui.ins.isNuts,beat:ui.ins.beatN,total:ui.ins.total};if(ui.nuts&&ui.nuts.isNuts)bfGet().nuts=true;ui.adv=PK.advise(m,eq,ui.ins,{hole:m.hole[0],board:m.board,/* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == change 4: no lvl passed to the coach; the computer's name for the coach's words */name:opp().n,/* == END PART == */rng:ui.rng2,read:!!ui.read});/*E0.1 (Guy 29 Nov, 89 yes): facing a bet after the flop the dots and the fold line take the computer as a sound player, as the advice does*/if(ui.adv.e01&&ui.adv.e01.eq!=null){ui.eq=ui.adv.e01.eq;if(ui.read)ui.read.bluff=PK.RANGES.human.bluff}render();if(ui.coach)say(coachLine())}}
+ else{ui.thinking=false;var L=PK.legal(m);if(cfFire(L))return;/*v14 check/fold*/var __t0=performance.now();var eq=PK.equity(m.hole[0],m.board,500,ui.rng2);ui.read=null;if(L.call>0&&m.board.length>=3&&PK.facedRaise(m)){var RG=/* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == change 4: the page's own chance takes the computer as a sound player, never its level (was PK.RANGES[ui.level]) */PK.RANGES.human/* == END PART == */;eq=PK.rangeEquity(m.hole[0],m.board,RG.top,RG.bluff,300,ui.rng2);ui.read={name:opp().n,bluff:RG.bluff}}else if(L.call>m.bb)eq*=0.85;ui.eq=eq;ui.L=L;ui.ins=PK.insight(m.hole[0],m.board);ui.nuts=ui.ins.pre?null:{isNuts:ui.ins.isNuts,beat:ui.ins.beatN,total:ui.ins.total};if(ui.nuts&&ui.nuts.isNuts)bfGet().nuts=true;ui.adv=PK.advise(m,eq,ui.ins,{hole:m.hole[0],board:m.board,/* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == change 4: no lvl passed to the coach; the computer's name for the coach's words */name:opp().n,/* == END PART == */rng:ui.rng2,read:!!ui.read});coachTime('two-player',__t0,m.board.length);/*E0.1 (Guy 29 Nov, 89 yes): facing a bet after the flop the dots and the fold line take the computer as a sound player, as the advice does*/if(ui.adv.e01&&ui.adv.e01.eq!=null){ui.eq=ui.adv.e01.eq;if(ui.read)ui.read.bluff=PK.RANGES.human.bluff}render();if(ui.coach)say(coachLine())}}
 function bubbleOf(e,callBefore){var t=e.type;if(t==='raise')return e.allin?{k:'allin',i:'flame',w:'ALL IN'}:{k:'raise',i:'up',w:callBefore>0?'RAISE':'BET'};
  return {k:t,i:t==='fold'?'hand':t==='check'?'tick':'thumb',w:t.toUpperCase()}}
 function botMove(){var m=ui.m;if(m.over||m.toAct!==1||ui.phase!=='play')return;var L=PK.legal(m),a=PK.botAct(m,ui.level,ui.rng2);PK.act(m,a);ui.bubble=bubbleOf(m.log[m.log.length-1],L.call);ui.thinking=false;step()}
@@ -3582,9 +3772,9 @@ function sideHTML(){var m=ui.m;
  if(ui.phase==='end')return (ui.multi&&ui.mv?endTHTML():endHTML())+dbHTML();
  var mine=ui.multi&&ui.mv?(!ui.mv.over&&ui.mv.toAct===ui.mv.you&&!!ui.mv.L&&!!ui.adv):(!m.over&&m.toAct===0&&ui.phase==='play');
  /* 16.21 (report rule 4): the moment your turn begins, and again whenever a new decision replaces the last one while it stays your turn, in one against one as at a table, the action buttons ignore presses for 0.5 s and fade in */var dk=mine?(ui.multi&&ui.mv?'t'+ui.ckey:'h'+m.handNo+':'+m.street+':'+(m.bet||[]).join(',')):null;if(mine&&(!ui._wm||dk!==ui._dk)){ui.actAt=Date.now();actSettle()}ui.wasMine=mine;ui._dk=dk;
- var coach='',vinfo=null;
+ var coach='',vinfo=null;ui.szrLine='';
  if(ui.coach){
-  if(mine){var k=Math.round(ui.eq*10),need=ui.adv.need,n2=Math.ceil(need*10-1e-9),d1='',d2='';
+  if(mine){var k=Math.round((ui.adv&&ui.adv.eqExact!=null?ui.adv.eqExact:ui.eq)*10),need=ui.adv.need,n2=Math.ceil(need*10-1e-9),d1='',d2='';
    for(var i=0;i<10;i++){d1+='<i class="'+(i<k?'g':'')+'"></i>';d2+='<i class="'+(i<n2?'o':'')+'"></i>'}
    var mv=ui.adv.move,vk=mv==='raise'?'bet':mv,vi={bet:'up',check:'tick',call:'thumb',fold:'hand'}[vk],vw=ui.adv.allIn?'ALL IN':advLimp()?'LIMP':mv==='raise'?'RAISE':mv.toUpperCase();if(ui.adv.allIn)vi='flame';
    var ins=ui.ins,dn=dangerInfo(),dr=drawInfo(),why=whyOf(mv,ui.adv.size,ins),rows='';
@@ -3595,7 +3785,8 @@ function sideHTML(){var m=ui.m;
     var fb='';for(var q=0;q<ins.cardsToCome;q++)fb+='<span class="mc bk"></span>';
     rows+='<div class="drawbox" style="color:#ffd23c">'+dr.items.map(function(x){return '<div class="drow"><div class="grps">'+x.groups.map(function(g){return g.suit!==undefined?'<span class="grp" data-suit="'+g.suit+'">'+su(g.suit).replace('class="su"','class="su'+(g.suit===1||g.suit===2?' red':'')+'"')+'×'+g.n+'</span>':'<span class="grp" data-rank="'+g.rank+'">'+mini(g.card)+'×'+g.n+'</span>'}).join('')+'</div><span class="ar">'+I('next')+'</span>'+ladPic(x.cat)+'</div>'}).join('')+'<div class="drow">'+I('cards')+'<div class="dots">'+gd+'</div><div class="frac">'+hh+' / 10</div><span class="pairpic">'+fb+'</span></div></div>'}
    if(ui.L.call>0&&!(ui.adv&&ui.adv.pre))rows+='<div class="drow" style="color:#ffae42">'+I('tag')+'<div class="dots">'+d2+'</div><div class="frac">'+n2+' / 10</div></div><div class="pay">'+pile(ui.L.call,{me:1})+I('next')+pile(ui.L.pot+ui.L.call,{})+'</div>';
-   coach='<div class="coach crow">'+rows+'<div class="why">'+I(why[0])+why[1]+'</div>'+nutsHTML()+'</div>';vinfo={vk:vk,vi:vi,mv:mv}}
+   var pcl=ui.adv.preClose&&ui.adv.preClose.close,szr=ui.adv.sizeReason&&ui.adv.sizeReason.lines&&ui.adv.sizeReason.lines[0]||'';
+   coach='<div class="coach crow">'+rows+'<div class="why">'+I(why[0])+why[1]+(pcl?'<span class="pcl" data-pcl="1">CLOSE</span>':'')+'</div>'+nutsHTML()+'</div>';ui.szrLine=(pcl?'<b>Close call: it leans '+esc(String(ui.adv.preClose.lean||mv))+'.</b> ':'')+esc(szr);vinfo={vk:vk,vi:vi,mv:mv}}
   else coach='<div class="coach wait">'+((ui.multi&&ui.mv?ui.mv.over:m.over)?'':'<span class="dots3"><span></span><span></span><span></span></span>')+'</div>'}
  var a='<div class="acts">';
  var L=mine?(ui.multi?ui.mv.L:PK.legal(m)):null,adv=mine&&ui.coach?ui.adv.move:'';
@@ -3622,8 +3813,8 @@ function sideHTML(){var m=ui.m;
    else{amt=ui.adv.size==='book'&&bkax?bkax:(list&&list[pi]?list[pi][0]:0);vl=amt&&L&&amt>=L.maxTo?'ALL IN':(L&&L.call>0?'RAISE':'BET')+(amt?' '+amt:'')}}
   var est=!/^BOOK/i.test(String(ui.adv.source||''));
   vh='<div class="vrow"><div class="verdict '+vinfo.vk+'" data-rep="1" role="button" tabindex="0" aria-label="say it again">'+I(ui.adv.allIn?'flame':vinfo.vi)+'<span class="vw">'+vl+'</span>'+(ui.adv.facingAllIn?'<span class="fai">'+I('flame')+'ALL IN</span>':'')+(est?'<span class="est" data-est="1">ESTIMATE</span>':'')+'</div><button class="rep" data-rep="1" aria-label="again">'+I('say')+'</button><button class="qb why'+(ui.nqSeen?'':' nudge')+'" data-nq="1" aria-label="why: for the grown-up" aria-expanded="'+(!!ui.nq)+'">WHY</button></div>'
-   +(ui.nq?'<div class="qpanel" data-qpanel="1" role="region" aria-label="for the grown-up">'+numsHTML()+startTagsHTML()+'</div>':'')}
- if(!vh)vh=dbWatchHTML();if(!vh&&hsIn()&&ui.hsShow&&ui.hsShow.key===hsKey())vh='<div class="vrow hsrow" data-hs="1"><div class="verdict check">'+I('cards')+'<span class="vw hsw">'+esc(ui.hsShow.text)+'</span></div></div>';if(!vh&&ui.coach&&!(ui.multi&&ui.mv?ui.mv.over:m.over))vh='<div class="vrow ghost" aria-hidden="true"><div class="verdict check">'+I('tick')+'<span class="vw">CHECK</span></div><button class="rep" disabled tabindex="-1">'+I('say')+'</button><button class="qb why" disabled tabindex="-1">WHY</button></div>';
+   +'<div class="szr" data-szr="'+(ui.szrLine?'1':'0')+'">'+(ui.szrLine||'')+'</div>'+(ui.nq?'<div class="qpanel" data-qpanel="1" role="region" aria-label="for the grown-up">'+numsHTML()+startTagsHTML()+'</div>':'')}
+ if(!vh)vh=dbWatchHTML();if(!vh&&hsIn()&&ui.hsShow&&ui.hsShow.key===hsKey())vh='<div class="vrow hsrow" data-hs="1"><div class="verdict check">'+I('cards')+'<span class="vw hsw">'+esc(ui.hsShow.text)+'</span></div></div>';if(!vh&&ui.coach&&!(ui.multi&&ui.mv?ui.mv.over:m.over))vh='<div class="vrow ghost" aria-hidden="true"><div class="verdict check">'+I('tick')+'<span class="vw">CHECK</span></div><button class="rep" disabled tabindex="-1">'+I('say')+'</button><button class="qb why" disabled tabindex="-1">WHY</button></div><div class="szr ghost" aria-hidden="true" data-szr="0"></div>';
  ui.dockH=(ui.multi?'<div class="tbanchor">'+(mine?turnBarHTML().replace('<div class="tbanchor">','').replace(/<\/div>$/,''):'')+'</div>':'')+(ui.nq&&vh?'':'')+vh+a;
  return coach}
 
@@ -4124,7 +4315,7 @@ function onTbl(){var c=ui.ctl;if(!c)return;var v=c.view;ui.mv=v;if(TVIS.key&&!tv
  if(!v.over&&v.toAct===v.you&&v.L&&cfFire(v.L))return;/*v14 check/fold*/
  var fresh=false;
  if(!v.over&&v.toAct===v.you&&v.L){var key=v.handNo+':'+v.street+':'+v.L.call+':'+v.pot+':'+v.board.length;
-  if(ui.ckey!==key){ui.ckey=key;fresh=true;var cc=TB.coach(v,ui.rng2,400);ui.eq=cc.eq;ui.ins=cc.ins;ui.adv=cc.adv;ui.nuts=cc.nuts||null;if(ui.nuts&&ui.nuts.isNuts)bfGet().nuts=true;ui.L=v.L;ui.nOpp=cc.nOpp;ui.read=cc.read?{name:v.seats[cc.read.seat].name,bluff:cc.read.bluff}:null;ui.dseat=-1;ui.cname='Someone';
+  if(ui.ckey!==key){ui.ckey=key;fresh=true;var __t1=performance.now();var cc=TB.coach(v,ui.rng2,400);coachTime('table',__t1,v.board.length);ui.eq=cc.eq;ui.ins=cc.ins;ui.adv=cc.adv;ui.nuts=cc.nuts||null;if(ui.nuts&&ui.nuts.isNuts)bfGet().nuts=true;ui.L=v.L;ui.nOpp=cc.nOpp;ui.read=cc.read?{name:v.seats[cc.read.seat].name,bluff:cc.read.bluff}:null;ui.dseat=-1;ui.cname='Someone';
    if(cc.nOpp===1)v.seats.forEach(function(s,i){if(i!==v.you&&s.inHand&&!s.folded){ui.dseat=i;ui.cname=s.name}})}}
  var ended=v.over&&ui.endNo!==v.handNo;
  if(ended){ui.endNo=v.handNo;if(v.runout&&v.result&&!v.result.fold&&roGo(v.handNo,v.runFrom,Object.keys(v.result.shown||{}).map(function(j){return {av:avT(+j,v),name:v.seats[j].name}}),function(){roFinT(v.handNo)})){ended=false;ui.phase='play'}else{endT(v);detectOut(v)}}
@@ -4874,8 +5065,9 @@ document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='cqsl
    Script web app that saves each send as a file in his Drive folder "Poker progress"; the key must match there). If the send fails, the phone's share menu opens
    with the same file; where there is no share menu, the file is saved. ---- */
 var PROGRESS_URL='https://script.google.com/macros/s/AKfycbxFyqrxgSJMQN6T-OdpqUuXnCks-0417qE5ixuWXcsMzdePVCHivc7pO62L_p24hmhz/exec';
+function coachTime(g,t0,nb){try{var ms=Math.round(performance.now()-t0);ui.coachT=(ui.coachT||[]).concat([{game:g,street:nb===0?'before the flop':nb===3?'flop':nb===4?'turn':'river',ms:ms,at:new Date().toISOString()}]).slice(-30)}catch(e){}}
 function dadPayload(){var s=lsGet(SK('hands'))||'';return {kind:'poker-progress',key:'622eb8fc384051a261a3248b',v:1,version:VERSION,edition:window.PK_EDITION||'',sent:new Date().toISOString(),player:ui.me.name,
- chance:ui.cqd||cqLoad(),tableQuiz:ui.qzs||qzLoad(),handCount:hlCount(),hands:s}}
+ chance:ui.cqd||cqLoad(),tableQuiz:ui.qzs||qzLoad(),handCount:hlCount(),hands:s,coachTiming:ui.coachT||[],browser:(navigator.userAgent||'').slice(0,200),screenWidth:window.innerWidth}}
 function dadSend(){var p=dadPayload(),txt=JSON.stringify(p),fn='poker-progress-'+cqDay()+'.json',done=function(m){ui.dadMsg=m;render()};
  var share=function(why){try{var f=typeof File==='function'?new File([txt],fn,{type:'application/json'}):null;
    if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){navigator.share({files:[f],title:'Poker progress',text:'Poker progress from '+p.player}).then(function(){done((why||'')+'Shared instead. Pick Dad if you have not.')},function(){done((why||'')+'Not submitted.')});return}
@@ -4917,6 +5109,7 @@ try{document.head.insertAdjacentHTML('beforeend','<style>'
 +'@media (prefers-reduced-motion: reduce){.cqwork.go .cqwc.out,.cqwork.go .cqwbar i,.cqwork.go .cqwlab,.cqdeal .cqdc{animation:none}}'
 +'.cqpic{display:flex;flex-direction:column;gap:6px}.cqrep{align-self:center;background:#2b4c6b;color:#fff;min-height:48px;padding:0 16px;font-weight:900}.cqfast{background:#26507f;border-radius:12px;padding:8px 12px;font-weight:800}.cqhint{background:#3d3510;border:2px solid #ffd23c;border-radius:12px;padding:8px 12px;font-weight:800;display:flex;gap:6px;align-items:center}'
 +'.cqwhy{font-weight:800}.cqquick{gap:10px}.cqqt{font-weight:900;color:#ffd23c;font-size:calc(22px*var(--ts));text-align:center;letter-spacing:1px}.cqqr{font-size:calc(19px*var(--ts));font-weight:700}.cqqr b{color:#ffd23c}.cqqe{background:rgba(0,0,0,.3);border-radius:12px;padding:8px 12px;font-weight:700}.cqstep{font-weight:800;font-size:calc(16px*var(--ts))}.cqstep b{display:inline-block;width:26px;height:26px;border-radius:50%;background:#ffd23c;color:#1d1400;text-align:center;margin-right:6px}'
++'.szr{height:2.6em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:calc(12px*var(--ts));font-weight:700;line-height:1.3;color:#e8eef5;text-align:center;padding:0 6px;margin:2px 0 4px}.szr b{color:#f0b429}.why .pcl{margin-left:6px;padding:1px 6px;border-radius:8px;background:#f0b429;color:#1d1400;font-size:.8em;font-weight:900}.szw{background:rgba(255,255,255,.06);border-radius:10px;padding:6px 10px;margin-bottom:6px;font-weight:700}.szw .src{font-size:.8em;opacity:.75;margin-top:2px}.pclw{border:2px solid #f0b429}'
 +'.cqcalm{font-size:calc(22px*var(--ts));font-weight:900}.cqsmall{opacity:.8;font-weight:700}.cqnew{color:#ffd23c;font-weight:900;font-size:calc(19px*var(--ts))}.cqend .cqtopics{justify-content:center}.btn.big.cqdad{background:#1f6fe0;color:#fff;margin-top:6px}.cqdadw{font-size:calc(14px*var(--ts));opacity:.9;text-align:center;font-weight:700}.btn.big.cqhome{background:#59606a;color:#fff}.setnote{font-size:calc(14px*var(--ts));opacity:.85;text-align:center;font-weight:700}'
 +'</style>')}catch(e){}
 /* == END PART == */
