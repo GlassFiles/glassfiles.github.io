@@ -487,6 +487,15 @@ button:not(:disabled):active,.vrow .verdict:active{transform:translateY(2px) sca
 .wtx{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:20px}
 .wtbar{display:flex;gap:4px;margin:6px 0 8px}.wtbar i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}.wtbar i.on{background:#ffd451}
 .wtc p{margin:6px 0;font-size:16px;line-height:1.4}
+.wtcm{margin:8px 0;display:flex;flex-direction:column;gap:6px}.wtcr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}.wtct{flex:0 0 38%}.wtcb{flex:1;position:relative;height:14px;border-radius:7px;background:rgba(255,255,255,.14)}
+.wtcb i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;animation:grow 1s ease-out both}.wtcb i.up{background:#3ec46d}.wtcb i.dn{background:#e0533d}.wtcb b{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#fff;border-radius:2px}
+.wtcv{flex:0 0 92px;text-align:right}.wtcv small{display:block;font-weight:600;opacity:.75}
+/* 16.30 (Guy 10 Dec 2026 13:04: "some animation ... linked up with the guided instructions"): lines draw in, pies fill, bars grow, each time a step opens */
+@keyframes grow{from{width:0}}@keyframes draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}@keyframes pief{from{stroke-dasharray:0 200}}@keyframes pop{from{opacity:0;transform:scale(.4)}}
+@keyframes fade{from{opacity:0}}
+.wtov .dbsvg polyline.dl{stroke-dasharray:600;animation:draw 1.4s ease-out both}.wtov .dbsvg circle{animation:fade .6s ease-out both}.wtov .wtpie circle+circle{animation:pief 1.1s ease-out both}
+.wtov .wtc p{animation:fade .5s ease-out both}
+@media (prefers-reduced-motion:reduce){.wtcb i,.wtov .dbsvg polyline.dl,.wtov .dbsvg circle,.wtov .wtpie circle+circle,.wtov .wtc p{animation:none}}
 .wtpies{display:flex;gap:18px;justify-content:center;margin:6px 0}.wtpie{display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:800}
 .wtsc{margin:8px 0}.wtsl{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#e0533d,#f0b429,#3ec46d)}
 .wtsl i{position:absolute;top:-5px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:#fff}.wtsl i.h{width:18px;height:18px;top:-2px;margin-left:-9px;border-radius:50%;background:#ffd451;border:3px solid #2a2119}.wtsl i.r{background:#ff8a74}
@@ -2662,7 +2671,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.29';
+var VERSION='16.30';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -4304,7 +4313,7 @@ function dbChart(d,c,cut){if(cut==null)cut=3;var W=320,H=150,L=34,R=92,T=10,B=24
  for(var k=0;k<4;k++)o+='<text x="'+xs(k)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.8)"'+(k>c.lastK?' opacity=".55"':'')+'>'+DBST[k]+'</text>';
  var lab=[];
  seats.slice().sort(function(a,b){return (a===0)-(b===0)}).forEach(function(q){var col=DBCOL[q%6],pts=[],ln=c.line[q];for(var k=0;k<=cut;k++)if(ln[k]!=null)pts.push([xs(k),ys(ln[k]),ln[k],k]);if(!pts.length)return;
-  o+='<polyline fill="none" stroke="'+col+'" stroke-width="'+(q===0?3.5:2)+'" stroke-linejoin="round" points="'+pts.map(function(p){return p[0]+','+p[1]}).join(' ')+'"/>';
+  o+='<polyline class="dl" fill="none" stroke="'+col+'" stroke-width="'+(q===0?3.5:2)+'" stroke-linejoin="round" points="'+pts.map(function(p){return p[0]+','+p[1]}).join(' ')+'"/>';
   pts.forEach(function(p){o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(q===0?3.5:2.5)+'" fill="'+col+'"/>'});
   var e=pts[pts.length-1];if(d.out[q]<=cut&&!(q===0&&c.dash&&cut>d.out[0]))o+='<text x="'+(e[0]+4)+'" y="'+(e[1]+3)+'" font-size="10" fill="'+col+'">✕</text>';
   if(!(q===0&&c.dash&&cut>d.out[0]))lab.push({y:e[1],q:q,t:(d.names[q]||'?')+' '+Math.round(e[2]*100)+'%'+(d.out[q]<=cut&&d.out[q]<9?' out':''),col:col})});if(cut<3)o+='<rect x="'+(xs(cut)-14)+'" y="'+(T-4)+'" width="28" height="'+(H-T-B+8)+'" rx="6" fill="rgba(255,212,81,.12)" stroke="rgba(255,212,81,.5)"/>';
@@ -4364,12 +4373,13 @@ var WTV={fold:'folded',check:'checked',call:'called',bet:'bet',raise:'raised',al
 function wtCards(cs){return cs.map(function(c){return RS[rk(c)]+' of '+SUITN[sd(c)]+'s'}).join(', ')}
 /* which starting hands would have had the chance the price asked for: a ladder of strong hands, each against as many unknown hands as there were others in (ESTIMATE: unknown hands taken as random; the coach's own figure uses the callers' likelier hands, so it is a little lower) */
 var WTLAD=[[12,12,0],[11,11,0],[10,10,0],[12,11,1],[9,9,0],[12,11,0],[12,10,1],[8,8,0],[12,9,1],[11,10,1],[12,10,0],[7,7,0],[12,8,1],[11,9,1],[10,9,1],[6,6,0],[11,10,0],[5,5,0]];
-function wtLadder(x){if(x.board.length||!(x.call>0)||x.need==null)return null;var n=Math.max(1,x.players-1),seed=x.call*131+x.pot,out=[],i;
+function wtLadder(x){if(x.board.length||!(x.call>0))return null;var n=Math.max(1,x.players-1),seed=x.call*131+x.pot,out=[],i;
  for(i=0;i<WTLAD.length;i++){var l=WTLAD[i],a=l[0]*4+3,b=l[1]*4+(l[2]?3:(l[0]===l[1]?2:1));var hole=[a,b],deck=[],j,w=0,N=600,rng=PK.rng32(seed);for(j=0;j<52;j++)if(j!==a&&j!==b)deck.push(j);
-  for(var t=0;t<N;t++){var r=deck.slice(),need=2*n+5,q;for(q=0;q<need;q++){var z=q+Math.floor(rng()*(r.length-q)),y=r[q];r[q]=r[z];r[z]=y}
+  for(var t=0;t<(x.rg?0:N);t++){var r=deck.slice(),need=2*n+5,q;for(q=0;q<need;q++){var z=q+Math.floor(rng()*(r.length-q)),y=r[q];r[q]=r[z];r[z]=y}
    var bd=r.slice(2*n,2*n+5),me=PK.best(hole.concat(bd)).score,top=-1,tie=0;for(q=0;q<n;q++){var o=PK.best([r[2*q],r[2*q+1]].concat(bd)).score;if(o>top){top=o;tie=1}else if(o===top)tie++}
    if(me>top)w+=1;else if(me===top)w+=1/(tie+1)}
-  out.push({hole:hole,ch:w/N,name:wtName(l)})}
+  if(x.rg)w=rgCh(hole,n,seed+i,N)*N;
+  out.push({hole:hole,ch:w/N,name:wtName(l),pair:l[0]===l[1],r:l[0]+2})}
  out.sort(function(p,q){return q.ch-p.ch});return out}
 function wtSim(hole,n,seed,N){var deck=[],j,w=0,rng=PK.rng32(seed);for(j=0;j<52;j++)if(hole.indexOf(j)<0)deck.push(j);
  for(var t=0;t<N;t++){var r=deck.slice(),need=2*n+5,q;for(q=0;q<need;q++){var z=q+Math.floor(rng()*(r.length-q)),y=r[q];r[q]=r[z];r[z]=y}
@@ -4377,29 +4387,38 @@ function wtSim(hole,n,seed,N){var deck=[],j,w=0,rng=PK.rng32(seed);for(j=0;j<52;
   if(me>top)w+=1;else if(me===top)w+=1/(tie+1)}return w/N}
 function wtPie(p,lab,col){var r=26,c=2*Math.PI*r,v=Math.max(0,Math.min(1,p));return '<div class="wtpie"><svg viewBox="0 0 64 64" width="84" height="84"><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/><circle cx="32" cy="32" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="12" stroke-dasharray="'+(v*c).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">'+Math.round(v*100)+'%</text></svg><span>'+lab+'</span></div>'}
 function wtScale(marks){/* one line from 0 to 100%: the hand as a gold dot, each price as a tick */return '<div class="wtsc"><div class="wtsl">'+marks.map(function(m){return '<i class="'+m.k+'" style="left:'+Math.round(Math.max(0,Math.min(1,m.v))*100)+'%"></i>'}).join('')+'</div><div class="wtsk">'+marks.map(function(m){return '<span class="'+m.k+'"><i></i>'+m.t+' '+Math.round(m.v*100)+'%</span>'}).join('')+'</div></div>'}
-function wtName(l){var R='23456789TJQKA';return l[0]===l[1]?'a pair of '+RS[l[0]+2]+'s':R.charAt(l[0])+R.charAt(l[1])+(l[2]?' suited':'')}
+function wtCmp(rows){return '<div class="wtcm">'+rows.map(function(r){var ok=r.v>=r.m;return '<div class="wtcr"><span class="wtct">'+r.t+'</span><span class="wtcb"><i class="'+(ok?'up':'dn')+'" style="width:'+Math.round(Math.min(1,r.v)*100)+'%"></i><b style="left:'+Math.round(Math.min(1,r.m)*100)+'%"></b></span><span class="wtcv">'+Math.round(r.v*100)+'% <small>'+r.mt+' '+Math.round(r.m*100)+'%</small></span></div>'}).join('')+'</div>'}
+function wtName(l){var R=['two','three','four','five','six','seven','eight','nine','ten','jack','queen','king','ace'];return l[0]===l[1]?'a pair of '+RS[l[0]+2]+'s':R[l[0]]+'-'+R[l[1]]+(l[2]?' suited':'')}
 function wtStep(d,i){var st=d.steps[i],x=st.snap,k=x.board.length>=5?3:x.board.length===4?2:x.board.length===3?1:0,did=st.type,mv=x.move,html=[],say=[],same=false,w=function(h,t){html.push(h);say.push(t==null?h.replace(/<[^>]+>/g,''):t)};
  var didA=did==='allin'?'allin':did,adv=mv==='bet'&&did==='allin'?'allin':mv;same=!mv||didA===mv||(did==='allin'&&(mv==='bet'||mv==='raise'||mv==='call'))||(did==='bet'&&mv==='raise')||(did==='raise'&&mv==='bet');
  var where=k===0?'Before the flop':'On the '+DBST[k].toLowerCase();
  w('<b>'+where+'</b>, you held '+dbCards(x.hole)+(x.board.length?' and the board showed '+dbCards(x.board):'')+'.',where+', you held '+wtCards(x.hole)+(x.board.length?', and the board showed '+wtCards(x.board):'')+'.');
  if(x.call>0)w('It cost <b>'+x.call+'</b> to call, into a pot of '+x.pot+'.'+(x.players>2?' '+(x.players-1)+' others were still in.':''));else w('Nobody had bet, so you could check for free.'+(x.players>2?' '+(x.players-1)+' others were still in.':''));
  w(same?'<b class="dbg">You '+(WTV[did]||did)+'</b>, which is what the coach said.':'<b class="dbn">You '+(WTV[did]||did)+'</b>. The coach said <b>'+(WTA[mv]||mv||'?')+'</b>.');
- /* what to weigh: only figures the coach had at that moment */
- if(x.call>0&&x.need!=null&&x.ch!=null)html.push('<div class="wtpies">'+wtPie(x.need,'needed to call','#cfd6de')+wtPie(x.ch,'your chance',x.close?'#f0b429':x.ch>=x.need?'#3ec46d':'#e0533d')+'</div>');
- if(x.rg){var pr=x.call/(x.pot+x.call);html.push('<div class="wtpies">'+wtPie(pr,'needed to call','#cfd6de')+wtPie(x.rg.ch,'against a raiser\u2019s likely hands',x.rg.ch>=pr?'#3ec46d':'#e0533d')+'</div>');w('He raised, so he likely holds an ace, a pair or two big cards. Against those your chance was about <b>'+Math.round(x.rg.ch*100)+'%</b>'+(x.rg.ch>=pr?', enough for the price.':', short of the '+Math.round(pr*100)+'% the price asked.'))}
- if(k===0&&x.call>0&&x.bb>0){var nO=Math.max(1,x.players-1),mine=wtSim(x.hole,nO,x.call*7+x.pot,600),cb=Math.max(0,x.bb-x.myBet),nb=cb>0?cb/(x.sb+x.bb+cb):0,nn=x.need!=null?x.need:x.call/(x.pot+x.call);
-  if(cb>0&&x.call>cb+0.5){html.push(wtScale([{k:'h',v:mine,t:'your hand against '+nO+' unknown hands'},{k:'b',v:nb,t:'to call just the blind'},{k:'r',v:nn,t:'to call this raise'}]));
-   var vv=mine>=nn?'Your hand was strong enough to call even this raise.':mine>=nb?'Your hand was strong enough to call just the big blind, but not a raise this big.':'Your hand was not strong enough even to call just the big blind, never mind a raise.';say.push(vv);html.push('<b>'+vv+'</b>')}
-  else if(cb>0){var v2=mine>=nn?'Your hand was strong enough to call the big blind.':'Your hand was not strong enough to call even the big blind.';say.push(v2);html.push('<b>'+v2+'</b>')}}
- if(x.call>0&&x.need!=null&&x.ch!=null)w('To make calling pay you needed to win <b>'+Math.round(x.need*100)+'%</b> of the time. Your chance was about <b>'+Math.round(x.ch*100)+'%</b>'+(x.close?', too close to call it either way.':x.ch>=x.need?', so calling paid.':', so calling lost chips over time.'));
+ /* what to weigh: only figures the coach had at that moment. 16.30 (Guy 10 Dec 2026 13:04): before the flop the picture is your hand against unknown hands (against a fair share) and, against a raise, against a raiser's likely hands (against the price); no repeated figures */
+ var pre0=k===0&&x.call>0,nO=Math.max(1,x.players-1),price0=x.need!=null?x.need:(x.call>0?x.call/(x.pot+x.call):null),mine=null;
+ if(pre0){mine=wtSim(x.hole,nO,x.call*7+x.pot,600);var fair=1/(nO+1);
+  if(x.rg){html.push('<div class="wtpies">'+wtPie(price0,'needed to call','#cfd6de')+wtPie(x.rg.ch,'your chance against a raiser’s likely hands',x.rg.ch>=price0?'#3ec46d':'#e0533d')+'</div>');
+   html.push(wtCmp([{t:'Against any '+nO+' hands',v:mine,m:fair,mt:'fair share'},{t:'Against a raiser’s likely hands',v:x.rg.ch,m:price0,mt:'needed'}]));
+   w((mv==='raise'||mv==='bet')&&x.rg.ch<price0?'<b>Just calling was not worth it against a raiser\u2019s likely hands, but raising back can win the pot at once</b> when he folds: that is why the coach said raise.':x.rg.ch>=price0?'<b>Even against a raiser’s likely hands (an ace, a pair or two big cards) your chance covered the price.</b>':mine>=fair?'<b>Your hand was about average against unknown hands, but a raise usually means an ace, a pair or two big cards, and against those it fell short of the price.</b>':'<b>Your hand was below average even against unknown hands, and a raise makes it worse.</b>')}
+  else{html.push('<div class="wtpies">'+wtPie(price0,'needed to call','#cfd6de')+wtPie(mine,'your chance against '+nO+' unknown hands',mine>=price0?'#3ec46d':'#e0533d')+'</div>');
+   w(mine>=price0?'<b>Your hand was strong enough to call.</b>':(mv==='raise'||mv==='bet')?'<b>Just calling was not worth it</b> (your chance was below the price), <b>but raising can win the pot at once</b> when the others fold: that is why the coach said raise.':'<b>Your hand was not strong enough to call.</b>')}
+  /* the kind of hand, and how many players it wants (Guy 13:04: big pairs want few players, drawing hands want many) */
+  var r1=(x.hole[0]>>2)+2,r2=(x.hole[1]>>2)+2,hi=Math.max(r1,r2),lo=Math.min(r1,r2),suit=(x.hole[0]&3)===(x.hole[1]&3),gap=hi-lo,ty=r1===r2&&hi>=12||(hi===14&&lo===13)?'big':r1===r2?'small':suit&&(gap<=2||hi===14)?'draw':null;
+  if(ty)w(ty==='big'?'<b>Hand type:</b> a big pair or ace-king wins most often against FEW players, so these hands raise to push others out rather than just call.':ty==='small'?'<b>Hand type:</b> a small pair mostly wins by making three of a kind (about 1 time in 8), so it wants a cheap price and MANY players in to pay you when it hits.':'<b>Hand type:</b> suited and close together, it mostly wins by making a flush or a straight, so it wants a cheap price and MANY players in to pay you when it hits.')}
+ else if(x.call>0&&x.need!=null&&x.ch!=null)html.push('<div class="wtpies">'+wtPie(x.need,'needed to call','#cfd6de')+wtPie(x.ch,'your chance',x.close?'#f0b429':x.ch>=x.need?'#3ec46d':'#e0533d')+'</div>');
+ if(!pre0&&x.call>0&&x.need!=null&&x.ch!=null)w('To make calling pay you needed to win <b>'+Math.round(x.need*100)+'%</b> of the time. Your chance was about <b>'+Math.round(x.ch*100)+'%</b>'+(x.close?', too close to call it either way.':x.ch>=x.need?', so calling paid.':', so calling lost chips over time.'));
  else if(x.ch!=null&&k>0)w('Your chance to win from here was about <b>'+Math.round(x.ch*100)+'%</b>.');
  if(x.pre){var pp=[];if(x.pre.first!==undefined&&x.pre.rule&&x.call>0)pp.push('the book says: first in, raise or fold, never just call');if(x.pre.evRaise!=null)pp.push((x.pre.jam?'going all in':'raising to '+x.pre.raiseTo)+' was worth about '+Math.round(x.pre.evRaise)+' chips');if(x.pre.first!==undefined||!x.pre.rule)pp.push((x.call>0?'calling':'checking')+' was worth about '+Math.round(x.pre.evCall)+' chips');if(x.call>0)pp.push('folding is 0');if(pp.length)w('On average: '+pp.join('; ')+'.')}
  else if(x.ev){var q=[];if(x.mode==='call'){q.push('calling was worth about '+Math.round(x.ev.call)+' chips');q.push('folding is 0')}else{if(x.ev.check!=null)q.push('checking about '+Math.round(x.ev.check));if(x.ev.half!=null&&x.size)q.push('a bet of '+x.size.half+' about '+Math.round(x.ev.half));if(x.ev.full!=null&&x.size)q.push('a bet of '+x.size.full+' about '+Math.round(x.ev.full))}if(q.length)w('On average: '+q.join('; ')+'.')}
  x.lines.forEach(function(l){w(esc(l),l)});
  if(x.dec)w('<i>What settled it:</i> '+esc(x.dec),'What settled it: '+x.dec);
- if((mv==='fold'||did==='fold')&&k===0&&x.call>0){var lad=wtLadder(x);if(lad){var ok=lad.filter(function(o){return o.ch>=x.need});
-  if(ok.length)w('<b>Hands that could have called here</b> (about '+Math.round(x.need*100)+'% or better against '+Math.max(1,x.players-1)+' unknown hands): '+ok.slice(0,6).map(function(o){return dbCards(o.hole)+' '+Math.round(o.ch*100)+'%'}).join(', ')+'.'+(ok[0].ch>=x.need+0.15?' The very best of them would rather raise, or go all in.':''),'Hands that could have called here: '+ok.slice(0,6).map(function(o){return o.name+' at about '+Math.round(o.ch*100)+' percent'}).join(', ')+'.'+(ok[0].ch>=x.need+0.15?' The very best of them would rather raise, or go all in.':''));
-  else w('<b>No hand</b> from a pair of aces down wins '+Math.round(x.need*100)+'% against '+Math.max(1,x.players-1)+' others (a pair of aces about '+Math.round(lad[0].ch*100)+'%), so this was a raise-or-fold spot: the strongest hands raise or go all in, the rest fold.')}}
+ if((mv==='fold'||did==='fold')&&k===0&&x.call>0){var lad=wtLadder(x);if(lad){var ok=lad.filter(function(o){return o.ch>=price0}),pr=ok.filter(function(o){return o.pair}).sort(function(a,b){return b.r-a.r}),np=ok.filter(function(o){return !o.pair}).slice(0,2),low=null,q2;
+  /* pairs: the lowest pair in an unbroken run down from aces */
+  for(q2=14;q2>=2;q2--){if(pr.some(function(o){return o.r===q2}))low=q2;else if(lad.some(function(o){return o.pair&&o.r===q2}))break}
+  var parts=[];if(low)parts.push(low===14?'a pair of aces':'a pair of '+RS[low]+'s or better');np.forEach(function(o){parts.push(o.name)});
+  if(parts.length){var tx=parts.length>1?parts.slice(0,-1).join(', ')+' or '+parts[parts.length-1]:parts[0];w('<b>Hands that could have called here:</b> '+tx+'.'+(ok[0]&&ok[0].ch>=price0+0.15?' The best of them would rather raise, or go all in.':''))}
+  else w('<b>No hand</b> from a pair of aces down had the chance this price asked for ('+Math.round(price0*100)+'%): a raise-or-fold spot, where the strongest hands raise or go all in and the rest fold.')}}
  if(!same)w(mv==='fold'?'<b>Think about:</b> when the price is higher than your chance, folding saves chips, even with a hand that looks good.':mv==='call'?'<b>Think about:</b> the pot was paying enough for your chance, so giving up threw that value away.':mv==='raise'||mv==='bet'?'<b>Think about:</b> with a strong hand, betting makes the others pay to see more cards.':mv==='check'?'<b>Think about:</b> checking was free and kept the pot small with a hand that was not strong enough to bet.':'');
  var gr='';try{gr=dbChart(d,dbCalc(d),Math.min(k,dbCalc(d).lastK))}catch(e){}
  return {title:where+' · '+(i+1)+' of '+d.steps.length,graph:gr,html:html.filter(Boolean),say:say.filter(Boolean).join(' ')}}
