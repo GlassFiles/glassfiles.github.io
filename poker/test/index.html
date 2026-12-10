@@ -472,7 +472,23 @@ button:not(:disabled):active,.vrow .verdict:active{transform:translateY(2px) sca
 .nums .bsum{display:block;margin-top:6px;font-weight:800;letter-spacing:.04em}
 .nums ol.basis{margin:4px 0 0;padding-left:1.3em;text-transform:none;font-weight:600;letter-spacing:0}
 .nums ol.basis li{margin:3px 0}
-.nums .bsum .bk{white-space:nowrap}
+.wgfx{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.wg .wgt{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.wg .wgb{position:relative;height:14px;border-radius:7px;background:rgba(255,255,255,.14);margin-top:3px;overflow:visible}
+.wg .wgf{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.up.wgf,.evf.up{background:#3ec46d}.dn.wgf,.evf.dn{background:#e0533d}.cl.wgf{background:#f0b429}
+.wg .wgm{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#fff;border-radius:2px}
+.wg .wgv{font-size:13px;font-weight:900;margin-top:3px;letter-spacing:.03em}.wgv.up{color:#6ee49a}.wgv.dn{color:#ff8a74}.wgv.cl{color:#ffd451}
+.evh{font-size:12px;font-weight:700;opacity:.85;margin-bottom:2px}
+.evr{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:1px 0}
+.evr.wpk{color:#ffd451}.evk{flex:0 0 74px;white-space:nowrap;overflow:hidden}.evv{flex:0 0 48px;text-align:right}
+.evt{position:relative;flex:1;height:12px}.evn{font-weight:600;font-size:12px}.evz{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:rgba(255,255,255,.5)}.evf{position:absolute;top:0;bottom:0;border-radius:3px}.evf.zz{width:0}
+.pc{display:flex;gap:6px}.pcc{flex:1;border-radius:10px;padding:5px 7px;display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:700}
+.pcc b{font-size:11px;letter-spacing:.08em}.pcc.up{background:rgba(62,196,109,.18);border:1px solid rgba(62,196,109,.6)}.pcc.dn{background:rgba(224,83,61,.18);border:1px solid rgba(224,83,61,.6)}.pcc .nil{opacity:.6}
+.smb{display:flex;height:12px;border-radius:6px;overflow:hidden}.sml{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;font-weight:700;margin-top:3px}.sml span{white-space:nowrap}.sml span i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px}
+.sk1{background:#1f9d55}.sk2{background:#7fd69e}.sk3{background:#4a90e2}.sk4{background:#a77bdc}.sk5{background:#f0b429}.sk6{background:#9aa3ad}.sk0{background:#666}
+.nums details.more{margin-top:6px}.nums details.more summary{cursor:pointer;font-weight:900;text-transform:none;letter-spacing:0;color:#cfe3ff}
+.nums .bsum .bkn{white-space:nowrap}
 .nums .bdec{display:block;margin-top:4px;text-transform:none;letter-spacing:0;color:#ffd451;font-weight:700}
 .nums ol.basis li.dec{color:#ffd451}
 .nums ol.basis em{font-style:normal;font-weight:900;font-size:.85em;margin-left:4px;border:1px solid currentColor;border-radius:4px;padding:0 3px}
@@ -3316,6 +3332,37 @@ function deal(f){clearTimeout(ui.timer);clearTimeout(ui.sdT);ui.sd=null;var m=ui
 var NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
 var DCAT=['','','','','a straight','a flush','a full house','four of a kind','a straight flush'],SUITN=['club','diamond','heart','spade'];
 /* the payoff numbers under the verdict, for the grown-up: average chips each choice earns, and the prices */
+/* 16.26 (Guy 10 Dec 2026 11:12: the ? panel is "too much text"; he wants an infographic of the positives and negatives, upsides and downsides, with percentages and more data): a picture first, the steps folded away below it. Reads ui.adv and the legal moves; changes no advice. */
+function whyGfx(a){if(!a)return '';var p=a.pay,q=a.pre,e=a.e02,L=ui.multi&&ui.mv?ui.mv.L:ui.L,n=ui.ins,h='',pc=function(x){return Math.round(x*100)+'%'},rr=function(x){x=Math.round(x);return (x>0?'+':'')+x};
+ var price=p&&p.need!=null?p.need:(e&&e.price!=null?e.price:null),ch=e&&e.chance!=null?e.chance:(a.e01&&a.e01.eq!=null?a.e01.eq:null),close=!!(e&&e.close);
+ /* (1) the chance gauge: your chance to win against the chance the price asks for */
+ if(L&&L.call>0&&price!=null&&ch!=null){var cls=close?'cl':ch>=price?'up':'dn',w=Math.max(2,Math.min(100,ch*100)),m=Math.max(0,Math.min(100,price*100));
+  h+='<div class="wg" data-wg="'+cls+'"><div class="wgt"><span>Your chance <b>'+pc(ch)+'</b></span><span>You need <b>'+pc(price)+'</b></span></div><div class="wgb"><i class="wgf '+cls+'" style="width:'+w+'%"></i><i class="wgm" style="left:'+m+'%"></i></div><div class="wgv '+cls+'">'+(close?'CLOSE: too near to call it':ch>=price?'ABOVE the price by '+Math.round((ch-price)*100)+' points':'BELOW the price by '+Math.round((price-ch)*100)+' points')+'</div></div>'}
+ /* (2) what each choice is worth, in chips, as bars from zero */
+ var ev=[];
+ if(q){if(L&&L.call>0)ev.push(['FOLD',0]);if(!q.rule)ev.push([L&&L.call>0?'CALL':'CHECK',q.evCall]);if(q.evRaise!==null&&q.evRaise!==undefined)ev.push([q.jam?'ALL IN':'RAISE',q.evRaise])}
+ else if(p&&p.ev){if(p.mode==='call'){ev.push(['FOLD',0]);ev.push(['CALL',p.ev.call])}else{if(p.ev.check!=null)ev.push(['CHECK',p.ev.check]);if(p.ev.half!=null)ev.push(['BET '+p.size.half,p.ev.half]);if(p.ev.full!=null)ev.push(['BET '+p.size.full,p.ev.full]);if(p.ev.allin!=null)ev.push(['ALL IN',p.ev.allin])}}
+ ev=ev.filter(function(x){return typeof x[1]==='number'&&isFinite(x[1])});
+ if(ev.length>1){var mx=Math.max.apply(null,ev.map(function(x){return Math.abs(x[1])}))||1,mv=String(a.move||'').toUpperCase();
+  h+='<div class="evb" data-evb="'+ev.length+'"><div class="evh">What each choice is worth (chips, on average)'+(ev.every(function(x){return Math.round(x[1])===0})?': all break even':'')+'</div>'+ev.map(function(x){var v=Math.round(x[1]),wd=Math.round(Math.abs(x[1])/mx*48);
+   return '<div class="evr'+(x[0].split(' ')[0]===mv?' wpk':'')+'"><span class="evk">'+esc(x[0])+'</span><span class="evt"><i class="evz"></i><i class="evf '+(v>0?'up':v<0?'dn':'zz')+'" style="'+(v<0?'right:50%':'left:50%')+';width:'+wd+'%"></i></span><span class="evv">'+(v===0?'0':rr(v))+'</span></div>'}).join('')+(ev.some(function(x){return x[0].split(' ')[0]===mv})||!mv?'':'<div class="evr wpk"><span class="evk">'+esc(mv)+'</span><span class="evn">the pick, from a rule with no chip figure: see Decided by below</span></div>')+'</div>'}
+ /* (3) for and against, only from figures the coach already has */
+ var pro=[],con=[];
+ if(L&&L.call>0&&L.pot>0){var po='Pot pays '+(L.pot/L.call).toFixed(1)+' to 1';if(close)pro.push(po);else (ch!=null&&price!=null?(ch>=price?pro:con):(L.call/(L.pot+L.call)<0.3?pro:con)).push(po+(ch!=null&&price!=null?(ch>=price?', and you win often enough':', but you do not win often enough'):''))}
+ if(p&&p.later>0)pro.push('Later bets can pay you');
+ if(n&&!n.pre&&n.cardsToCome>0&&n.big&&n.big.length)pro.push(n.big.length+' cards could help you');
+ if(e&&e.players>=3)con.push((e.players-1)+' others still in');
+ if(e&&e.raise)con.push('You face a raise');
+ if(n&&!n.pre&&n.threatCat>=2)con.push('Someone may have '+THN[n.threatCat]);
+ if(a.facingAllIn)con.push('All in: no later chance to fold');
+ if(close)pro.push('Close: either choice is fine');
+ if(pro.length||con.length)h+='<div class="pc"><div class="pcc up"><b>FOR</b>'+(pro.length?pro.map(function(x){return '<span>'+esc(x)+'</span>'}).join(''):'<span class="nil">nothing</span>')+'</div><div class="pcc dn"><b>AGAINST</b>'+(con.length?con.map(function(x){return '<span>'+esc(x)+'</span>'}).join(''):'<span class="nil">nothing</span>')+'</div></div>';
+ /* (4) where the advice comes from, as shares of its steps */
+ if(a.basis&&a.basis.length){var K={'BOOK':['Book','sk1'],'BOOK, APPLIED':['Book, applied','sk2'],'CALCULATED':['Calculated','sk3'],'RESEARCH':['Research','sk4'],'ESTIMATE':['Estimate','sk5'],'RULING':['Your ruling','sk6']},cnt={},ord=[],N=a.basis.length;
+  a.basis.forEach(function(b){var k=b.source||'?';if(!cnt[k]){cnt[k]=0;ord.push(k)}cnt[k]++});
+  var bk=Math.round(((cnt['BOOK']||0)+(cnt['BOOK, APPLIED']||0))/N*100);
+  h+='<div class="sm" data-sm="'+bk+'"><div class="evh">Where this advice comes from: <b>'+bk+'% book</b></div><div class="smb">'+ord.map(function(k){var c=(K[k]||[k,'sk0'])[1];return '<i class="'+c+'" style="width:'+(cnt[k]/N*100)+'%"></i>'}).join('')+'</div><div class="sml">'+ord.map(function(k){var c=K[k]||[k,'sk0'];return '<span><i class="'+c[1]+'"></i>'+esc(c[0])+' '+Math.round(cnt[k]/N*100)+'%</span>'}).join('')+'</div></div>'}
+ return h?'<div class="wgfx" data-wgfx="1">'+h+'</div>':''}
 function numsHTML(){var a=ui.adv,p=a&&a.pay,q=a&&a.pre;if(!a)return '';var r=function(x){return (x>=0?'+':'')+Math.round(x)},pc=function(x){return Math.round(x*100)+'%'},t='',src,many=ui.multi&&ui.nOpp>1,est=many?'3+ PLAYERS: ESTIMATE':'HIS HABITS: ESTIMATE';
  if(q){t=(q.evRaise!==null?(q.jam?'ALL IN ':'RAISE TO ')+q.raiseTo+': '+r(q.evRaise)+' · ':'')+(q.rule?'':(ui.L&&ui.L.call>0?'CALL ':'CHECK ')+r(q.evCall)+' · ')+(ui.L&&ui.L.call>0?'FOLD 0 · ':'')+q.k+' LEFT TO ACT';src=(q.rule?'BOOK p.262: FIRST IN, RAISE OR FOLD; SIZE BY SEAT · ':'')+(q.jam?'BOOK pp.262-265: SHORT STACK, ALL IN · ':'')+'THE SUMS: ESTIMATE'}
  else if(!p)src='ESTIMATE, NOT FROM THE BOOK';
@@ -3334,8 +3381,9 @@ function numsHTML(){var a=ui.adv,p=a&&a.pay,q=a&&a.pre;if(!a)return '';var r=fun
  var bs='';
  if(a.basis&&a.basis.length){var cnt={},ord=[];a.basis.forEach(function(b){var k=b.source||'?';if(!cnt[k]){cnt[k]=0;ord.push(k)}cnt[k]++});
   var dc=a.basis.filter(function(b){return b.decided})[0];
-  bs='<span class="bsum" data-basis="'+(a.basisFull?'full':'labels')+'">'+ord.map(function(k){return '<span class="bk">'+esc(k)+' '+cnt[k]+'</span>'}).join(' · ')+'</span>'+(dc?'<span class="bdec" data-bdec="1">Decided by: <b>'+esc(dc.source||'')+'</b> '+esc(dc.says||dc.step||'')+'</span>':'')+'<ol class="basis">'+a.basis.map(function(b){return '<li'+(b.decided?' class="dec"':'')+'><b>'+esc(b.source||'')+'</b> '+esc(b.says||b.step||'')+(b.ref?' <i>('+esc(String(b.ref))+')</i>':'')+(b.decided?' <em>DECIDED THIS</em>':'')+'</li>'}).join('')+'</ol>'}
- return '<div class="nums" data-nums="'+(q?'pre':p?p.mode:'none')+'">'+e2+t+(t?'<br>':'')+(bs||'<span class="src">'+src+'</span>')+'</div>'}
+  bs='<span class="bsum" data-basis="'+(a.basisFull?'full':'labels')+'">'+ord.map(function(k){return '<span class="bkn">'+esc(k)+' '+cnt[k]+'</span>'}).join(' · ')+'</span>'+(dc?'<span class="bdec" data-bdec="1">Decided by: <b>'+esc(dc.source||'')+'</b> '+esc(dc.says||dc.step||'')+'</span>':'')+'<ol class="basis">'+a.basis.map(function(b){return '<li'+(b.decided?' class="dec"':'')+'><b>'+esc(b.source||'')+'</b> '+esc(b.says||b.step||'')+(b.ref?' <i>('+esc(String(b.ref))+')</i>':'')+(b.decided?' <em>DECIDED THIS</em>':'')+'</li>'}).join('')+'</ol>'}
+ var dch=bs.indexOf('<span class="bdec"')>=0?bs.slice(bs.indexOf('<span class="bdec"'),bs.indexOf('<ol class="basis">')):'',stp=bs.indexOf('<ol class="basis">')>=0?bs.slice(bs.indexOf('<ol class="basis">')):'';
+ return whyGfx(a)+'<div class="nums" data-nums="'+(q?'pre':p?p.mode:'none')+'">'+e2+dch+'<details class="more" data-more="1"><summary>Every step and figure</summary>'+t+(t?'<br>':'')+(stp||'<span class="src">'+src+'</span>')+'</details></div>'}
 function whyOf(mv,sz,n){if(ui.adv&&ui.adv.pre){if(mv==='raise')return ui.adv.pre.jam?['flame','SHORT STACK']:['flame','GOOD START'];if(mv==='fold')return ['hand','WEAK START'];if(mv==='call')return ['tag',advLimp()?'JUST THE BLIND':'GOOD PRICE'];return ['cards','FREE CARD']}if(mv==='bet'&&ui.adv&&ui.adv.why==='protect')return ['hand','PUSH THEM OUT'];if(mv==='call'&&ui.adv&&ui.adv.later>0)return ['coin','PAYS LATER'];if(mv==='raise'||(mv==='bet'&&sz==='big'))return ['flame','VERY STRONG'];if(mv==='bet')return ['coin','HE PAYS'];if(mv==='call')return ['tag',advLimp()?'JUST THE BLIND':'GOOD PRICE'];if(mv==='fold')return ['hand','BAD PRICE'];return n&&n.cardsToCome===0?['cards','SHOW CARDS']:['cards','FREE CARD']}
 var THN=['','a pair','two pair','three of a kind','a straight','a flush','a full house','four of a kind','a straight flush'];
 function szPic(sz){var c=CC[25],n=sz==='big'?7:3,t='';for(var i=0;i<n;i++)t+='<i class="chip" style="--c:'+c[0]+';--e:'+c[1]+';--t:'+c[2]+'"></i>';return '<span class="sz szpile" data-size="'+sz+'"><div class="col">'+t+'</div></span>'}
