@@ -504,7 +504,7 @@ button:not(:disabled):active,.vrow .verdict:active{transform:translateY(2px) sca
 .dbh{font-weight:900;font-size:13px;letter-spacing:.06em}.dbh span{display:block;font-weight:600;font-size:11px;letter-spacing:0;opacity:.75}
 .dbsvg{width:100%;height:auto;display:block;margin:4px 0}
 .dbs{font-size:14px;font-weight:600;margin:5px 0;line-height:1.35}.dbs .mc,.dbr .mc,.dbwc .mc{transform:scale(.8);margin:0 -2px;vertical-align:middle}
-.dbu{font-size:14px;background:rgba(255,212,81,.12);border-radius:8px;padding:4px 8px}.dbwt{color:#9fd3ff;font-weight:900}.dbg{color:#6ee49a}.dbhs{display:flex;flex-direction:column;gap:2px;margin:4px 0 6px}.dbhr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}.dbhn{flex:0 0 60px;overflow:hidden;white-space:nowrap}.dbhc .mc{transform:scale(.85);margin:0 -2px}.dbhx{font-weight:600;opacity:.85}
+.dbu{font-size:14px;background:rgba(255,212,81,.12);border-radius:8px;padding:4px 8px}.dbwt{color:#9fd3ff;font-weight:900}.hsrow .verdict{background:#2f3a46}.hsw{font-size:clamp(15px,2.2vw,22px)!important;white-space:normal;line-height:1.1}.dbg{color:#6ee49a}.dbhs{display:flex;flex-direction:column;gap:2px;margin:4px 0 6px}.dbhr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}.dbhn{flex:0 0 60px;overflow:hidden;white-space:nowrap}.dbhc .mc{transform:scale(.85);margin:0 -2px}.dbhx{font-weight:600;opacity:.85}
 .dbbox .dbhr{font-size:16px}.dbn{color:#ffd451}.dbr{font-size:12px;opacity:.8}
 .dbcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.dbt{flex-basis:100%;font-size:12px;font-weight:800}
 .dbc{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;background:rgba(255,255,255,.12)}.dbc.ok{background:rgba(62,196,109,.3)}.dbc.no{background:rgba(224,83,61,.3)}
@@ -2670,7 +2670,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.30';
+var VERSION='16.33';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -3416,7 +3416,8 @@ function whyGfx(a){if(!a)return '';var p=a.pay,q=a.pre,e=a.e02,L=ui.multi&&ui.mv
  if(e&&e.players>=3)con.push((e.players-1)+' others still in');
  if(e&&e.raise)con.push('You face a raise');
  if(rg)con.push('He raised: likely an ace, a pair or two big cards');
- if(n&&!n.pre&&n.threatCat>=2)con.push('Someone may have '+THN[n.threatCat]);
+ var bcW=beatCount();if(bcW&&bcW.n<=10)pro.unshift(bcW.n===0?'Nothing can beat you: the nuts':'Only '+bcW.n+' of '+fmtN(bcW.t)+' hands beat you');
+ if(n&&!n.pre&&n.threatCat>=2&&!(bcW&&bcW.n<=10))con.push('Someone may have '+THN[n.threatCat]);
  if(a.facingAllIn)con.push('All in: no later chance to fold');
  if(close)pro.push('Close: either choice is fine');
  if(pro.length||con.length)h+='<div class="pc"><div class="pcc up"><b>FOR</b>'+(pro.length?pro.map(function(x){return '<span>'+esc(x)+'</span>'}).join(''):'<span class="nil">nothing</span>')+'</div><div class="pcc dn"><b>AGAINST</b>'+(con.length?con.map(function(x){return '<span>'+esc(x)+'</span>'}).join(''):'<span class="nil">nothing</span>')+'</div></div>';
@@ -3478,13 +3479,21 @@ function ownPart(hole,b){try{return PK.E0&&PK.E0.own?PK.E0.own(hole,b):true}catc
 function madeSay(hole,b){var h=PK.made(hole,b);if(b.length===5&&PK.best&&PK.best(b).score>=h.score)return "You're playing the board.";
  var bp=boardPairOf(hole,b,h);if(bp)return pairKind(bp.own,hole,b)+' ('+RW[bp.own]+'). Pair on the board ('+RW[bp.board]+').';
  if(h.cat>=2&&!ownPart(hole,b))return CATN[h.cat]+' on the board.';return handLine(h,hole,b)+'.'}
-function handSay(){var b=cxBoard();return b.length?handSayOf(cxHole(),b):startLine()}
+/* 16.32 (Guy 10 Dec 2026 13:52, A-Q of clubs on a 5-6-3 clubs flop: "it might even be worth saying only 2 hands beat you"): with the board out, count the two-card hands that beat yours now; when only a few do, the coach says so, the FOR box shows it, and the warning about a hand almost nobody can hold is left out */
+function beatCount(){try{var h=cxHole(),b=cxBoard();if(!h||b.length<3)return null;var k=h.join(',')+'|'+b.join(',');if(ui.bcK===k)return ui.bc;var used={},rest=[],i,j,n=0,t=0,me=PK.best(h.concat(b)).score;h.concat(b).forEach(function(c){used[c]=1});for(i=0;i<52;i++)if(!used[i])rest.push(i);
+ for(i=0;i<rest.length;i++)for(j=i+1;j<rest.length;j++){t++;if(PK.best([rest[i],rest[j]].concat(b)).score>me)n++}ui.bcK=k;ui.bc={n:n,t:t};return ui.bc}catch(e){return null}}
+function beatSay(){var c=beatCount();if(!c||c.n>10)return '';return c.n===0?' Nothing can beat you.':c.n===1?' Only one hand can beat you.':' Only '+NUMW[c.n]+' hands can beat you.'}
+function handSay(){var b=cxBoard();if(!b.length)return startLine();var t=handSayOf(cxHole(),b),bs=beatSay();return t?t+bs:bs.trim()}
 function handSayOf(hole,b){var h=PK.made(hole,b),pb=b.length===3?[]:b.slice(0,b.length-1),ph=PK.made(hole,pb),now=madeSay(hole,b);
  if(h.cat>=2&&h.cat>ph.cat&&ownPart(hole,b)&&now.indexOf('board')<0&&!boardPairOf(hole,b,h))return 'Great '+STREETW[b.length]+'! You hit '+HITW[h.cat]+'.';
  if(pb.length>=3&&madeSay(hole,pb)===now)return '';return now}
 function flushWarn(hole,b){if(!b||b.length<3)return false;var n={};b.forEach(function(c){var s=sd(c);n[s]=(n[s]||0)+1});var three=Object.keys(n).some(function(s){return n[s]>=3});return three&&PK.made(hole,b).cat<5}
 function warnNew(w){var hk=ui.multi&&ui.mv?'t'+ui.mv.handNo:'h'+(ui.m?ui.m.handNo:0);if(ui.wk!==hk){ui.wk=hk;ui.wset={}}if(ui.wset[w])return false;ui.wset[w]=1;return true}
-function coachLine(){var m=ui.m,nm=cxName(),hs=handSay(),p=hs?[hs]:[],dr=drawInfo(),dn=dangerInfo(),mv=ui.adv.move;
+/* 16.31 (Guy 10 Dec 2026 13:48: "the guided play can tell you your hand when it is drawn, don't need to wait until it is your turn"): in guided play your hand is said and shown as soon as your cards or new board cards come, and not said again at your turn */
+function hsKey(){try{return (ui.multi&&ui.mv?ui.mv.handNo:ui.m.handNo)+':'+cxBoard().length}catch(e){return ''}}
+function hsIn(){if(ui.screen!=='table'||ui.phase!=='play'||!ui.coach)return false;if(ui.multi){var v=ui.mv;return !!(v&&!v.over&&v.started!==false&&v.seats[v.you]&&v.seats[v.you].inHand&&!v.seats[v.you].folded&&v.seats[v.you].cards)}return !!(ui.m&&!ui.m.over&&ui.m.hole&&ui.m.hole[0])}
+function hsPoll(){try{if(!hsIn())return;var k=hsKey();if(!k||ui.hsSaid===k||ui.hsBy===k)return;var mine=ui.multi?(ui.mv.toAct===ui.mv.you&&!!ui.mv.L):ui.m.toAct===0;var t=handSay();if(!t)return;ui.hsShow={key:k,text:t};if(mine){ui.hsBy=k;return}ui.hsSaid=k;say(t)}catch(e){}}
+function coachLine(){var m=ui.m,nm=cxName(),hs=handSay(),p=hs&&ui.hsSaid!==hsKey()?[hs]:[],_hk=p.length?(ui.hsSaid=hsKey()):0,dr=drawInfo(),dn=dangerInfo(),mv=ui.adv.move;
  if(dr){dr.items.forEach(function(x){var it=x.groups.map(function(g){return g.suit!==undefined?nA(SUITN[g.suit]):nA(RS[g.rank])}).join(' or ');
    p.push('Chance of '+DCAT[x.cat]+'.')});p.push(dr.n===1?'One card helps.':cap(NUMW[Math.min(dr.n,20)])+' cards help.')}
  /* v15.5 (Guy, 27 Nov 2026 09:10: "u dont say they may have a flush when there is 3 cards suited on flop"): three or more of a suit on the board
@@ -3492,10 +3501,10 @@ function coachLine(){var m=ui.m,nm=cxName(),hs=handSay(),p=hs?[hs]:[],dr=drawInf
  /* 16.22 (FNF-180; Guy 9 Dec 11:27: 'that phrase, they may have ... always said the same way ... tiring to hear it every time'; 55% of coach lines in a 32-hand test): a warning is said only
     when it is new in this hand; the same danger is not said again on a later street (the danger dots on the screen still show it every time) */
  var wn=flushWarn(cxHole(),cxBoard())?' may have a flush.':(dn&&dn.k>=2)?(dn.threat?' may have '+THN[dn.threat]+'.':dn.pair?' may have a pair of '+RW[dn.pair]+'.':''):'';
- if(wn&&warnNew(wn))p.push(nm+wn);
+ var bc0=beatCount();if(bc0&&bc0.n<=10)wn='';if(wn&&warnNew(wn))p.push(nm+wn);
  var sz=ui.adv.size,AI=!!ui.adv.allIn,FA=!!ui.adv.facingAllIn;
  if(!cxBoard().length&&ui.adv.seat)p.splice(1,0,cap(ui.adv.seat.toLowerCase())+'.');/* p[0] is the start line before the flop (handSay never empty there) */
- if(ui.nuts&&ui.nuts.isNuts)p.push('The nuts. Nothing beats you.');
+ if(ui.nuts&&ui.nuts.isNuts&&!(bc0&&bc0.n===0&&p.join(' ').indexOf('Nothing can beat you')>=0))p.push('The nuts. Nothing beats you.');
  if(FA)p.push(nm+' is all in.');
  p.push(mv==='check'?(ui.ins.cardsToCome===0?'Check. Show the cards.':'Check. See the next card for free.'):mv==='bet'?(ui.adv&&ui.adv.why==='protect'?(AI?'All in. Make them fold or pay.':'Bet. Make them pay to chase.'):AI?'All in. '+nm+' calls with worse.':sz==='book'?'Bet '+ui.adv.amount+'. '+nm+' pays with worse.':sz==='big'?'Very strong. Bet big.':'Bet small. '+nm+' pays with worse.'):mv==='raise'?(ui.adv.pre?'Good start. '+(ui.adv.pre.k>0?(ui.adv.pre.k===1?'One player':cap(NUMW[Math.min(ui.adv.pre.k,20)])+' players')+' left to act. ':'')+(ui.adv.pre.jam||AI?'Short stack. All in.':'Raise.'):AI?'Very strong. All in.':'Very strong. Raise.'):mv==='call'?(AI?'All in. Call.':advLimp()?'Limp. Just call the blind.':ui.adv&&ui.adv.later>0?'Call. If you hit, '+nm+' pays more.':'Good price. Call.'):(ui.adv.pre?'Weak start. Fold.':ui.read?(ui.read.bluff===0?ui.read.name+' only bets good hands. Fold.':ui.read.name+' bet. Your hand is too weak. Fold.'):'Bad price. Fold.'));
  return p.join(' ')}
@@ -3611,7 +3620,7 @@ function sideHTML(){var m=ui.m;
   var est=!/^BOOK/i.test(String(ui.adv.source||''));
   vh='<div class="vrow"><div class="verdict '+vinfo.vk+'" data-rep="1" role="button" tabindex="0" aria-label="say it again">'+I(ui.adv.allIn?'flame':vinfo.vi)+'<span class="vw">'+vl+'</span>'+(ui.adv.facingAllIn?'<span class="fai">'+I('flame')+'ALL IN</span>':'')+(est?'<span class="est" data-est="1">ESTIMATE</span>':'')+'</div><button class="rep" data-rep="1" aria-label="again">'+I('say')+'</button><button class="qb why'+(ui.nqSeen?'':' nudge')+'" data-nq="1" aria-label="why: for the grown-up" aria-expanded="'+(!!ui.nq)+'">WHY</button></div>'
    +(ui.nq?'<div class="qpanel" data-qpanel="1" role="region" aria-label="for the grown-up">'+numsHTML()+startTagsHTML()+'</div>':'')}
- if(!vh)vh=dbWatchHTML();if(!vh&&ui.coach&&!(ui.multi&&ui.mv?ui.mv.over:m.over))vh='<div class="vrow ghost" aria-hidden="true"><div class="verdict check">'+I('tick')+'<span class="vw">CHECK</span></div><button class="rep" disabled tabindex="-1">'+I('say')+'</button><button class="qb why" disabled tabindex="-1">WHY</button></div>';
+ if(!vh)vh=dbWatchHTML();if(!vh&&hsIn()&&ui.hsShow&&ui.hsShow.key===hsKey())vh='<div class="vrow hsrow" data-hs="1"><div class="verdict check">'+I('cards')+'<span class="vw hsw">'+esc(ui.hsShow.text)+'</span></div></div>';if(!vh&&ui.coach&&!(ui.multi&&ui.mv?ui.mv.over:m.over))vh='<div class="vrow ghost" aria-hidden="true"><div class="verdict check">'+I('tick')+'<span class="vw">CHECK</span></div><button class="rep" disabled tabindex="-1">'+I('say')+'</button><button class="qb why" disabled tabindex="-1">WHY</button></div>';
  ui.dockH=(ui.multi?'<div class="tbanchor">'+(mine?turnBarHTML().replace('<div class="tbanchor">','').replace(/<\/div>$/,''):'')+'</div>':'')+(ui.nq&&vh?'':'')+vh+a;
  return coach}
 
@@ -4288,15 +4297,16 @@ function dbCalc(d){if(d.calc)return d.calc;var seats=Object.keys(d.holes).map(Nu
  seats.forEach(function(q){dead=dead.concat(d.holes[q]);line[q]=[]});
  var seed=d.b5.reduce(function(a,c){return a*31+c+1},7);
  for(k=0;k<=lastK;k++){ids=seats.filter(function(q){return d.out[q]>=k});ch=dbSim(d.holes,ids,d.b5.slice(0,[0,3,4,5][k]),dead,700,seed+k);ids.forEach(function(q){line[q][k]=ch[q]})}
- var f=d.out[0];if(f<9){dash=[];dash[f]=line[0][f];for(k=f+1;k<=3;k++){ids=seats.filter(function(q){return q!==0&&(k<=lastK?d.out[q]>=k:d.out[q]===9)});ids.push(0);ch=dbSim(d.holes,ids,d.b5.slice(0,[0,3,4,5][k]),dead,700,seed+10+k);dash[k]=ch[0]}}
+ /* 16.32 (Guy 10 Dec 2026 13:54: when the hand ended before the flop "it doesn't make sense to draw the cards"): your folded hand is followed only as far as the cards actually came */
+ var f=d.out[0];if(f<lastK){dash=[];dash[f]=line[0][f];for(k=f+1;k<=lastK;k++){ids=seats.filter(function(q){return q!==0&&(k<=lastK?d.out[q]>=k:d.out[q]===9)});ids.push(0);ch=dbSim(d.holes,ids,d.b5.slice(0,[0,3,4,5][k]),dead,700,seed+10+k);dash[k]=ch[0]}}
  /* at the end, with the five cards that came or would have come: your hand against the best hand still in */
  var still=seats.filter(function(q){return q!==0&&d.out[q]===9}),my=PK.best(d.holes[0].concat(d.b5)),bestO=null;
  still.forEach(function(q){var h=PK.best(d.holes[q].concat(d.b5));if(!bestO||h.score>bestO.h.score)bestO={q:q,h:h}});
- d.calc={line:line,dash:dash,lastK:lastK,my:my,bestO:bestO};return d.calc}
+ d.calc={line:line,dash:dash,lastK:lastK,my:my,bestO:bestO,early:lastK<3};return d.calc}
 function dbCards(cs){return cs.map(mini).join('')}
 /* 16.29 (Guy 10 Dec 2026 12:17: "I can't see what hands the other players have here"): every player's cards in the replay, in the colour of his line, with his best hand on the five cards or the street he folded */
 function dbHands(d,c){var q=Object.keys(d.holes).map(Number).sort(function(a,b){return (a===0?-1:0)-(b===0?-1:0)||a-b});
- return '<div class="dbhs">'+q.map(function(s){var h=PK.best(d.holes[s].concat(d.b5)),f=d.out[s];return '<div class="dbhr"><span class="dbhn" style="color:'+DBCOL[s%6]+'">'+esc(s===0?'You':(d.names[s]||'?'))+'</span><span class="dbhc">'+dbCards(d.holes[s])+'</span><span class="dbhx">'+(f<9?'folded '+(f===0?'before the flop':'on the '+DBST[f].toLowerCase())+(s===0||c.dash?'':'')+'; would have had '+DBCN[h.cat]:DBCN[h.cat])+'</span></div>'}).join('')+'</div>'}
+ return '<div class="dbhs">'+q.map(function(s){var bdE=c.early?d.board:d.b5,h=bdE.length>=3?PK.best(d.holes[s].concat(bdE)):null,f=d.out[s];return '<div class="dbhr"><span class="dbhn" style="color:'+DBCOL[s%6]+'">'+esc(s===0?'You':(d.names[s]||'?'))+'</span><span class="dbhc">'+dbCards(d.holes[s])+'</span><span class="dbhx">'+(f<9?'folded '+(f===0?'before the flop':'on the '+DBST[f].toLowerCase())+(h&&!c.early?'; would have had '+DBCN[h.cat]:''):(h?DBCN[h.cat]:''))+'</span></div>'}).join('')+'</div>'}
 function seats0(d){return Object.keys(d.holes).map(Number)}
 function dbChart(d,c,cut){if(cut==null)cut=3;var W=320,H=150,L=34,R=92,T=10,B=24,xs=function(k){return L+k*(W-L-R)/3},ys=function(v){return T+(1-v)*(H-T-B)},o='',seats=Object.keys(d.holes).map(Number);
  o+='<svg class="dbsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="chance to win at each stage">';
@@ -4313,7 +4323,10 @@ function dbChart(d,c,cut){if(cut==null)cut=3;var W=320,H=150,L=34,R=92,T=10,B=24
  return o+'</svg>'}
 function dbHTML(){try{var d=ui.dbf;if(!ui.coach||!d||ui.dbShown===false)return '';var c=dbCalc(d),nm=function(q){return esc(d.names[q]||'?')},say=[],f=d.out[0];
  /* the verdict: a fold judged against what would have come, never by the result alone */
- if(f<9&&c.bestO){var won=c.my.score>c.bestO.h.score,tie=c.my.score===c.bestO.h.score,adv=null;d.acts.forEach(function(a){if(a.type==='fold')adv=a.adv});
+ if(f<9&&c.early){var mineE=c.dash&&c.dash[c.lastK]!=null?c.dash[c.lastK]:c.line[0][f],ldr=null;Object.keys(d.holes).map(Number).forEach(function(q){if(q===0)return;var v=c.line[q]&&c.line[q][c.lastK];if(v!=null&&(!ldr||v>ldr.v))ldr={q:q,v:v}});
+  var stE=c.lastK===0?'before the flop':'on the '+DBST[c.lastK].toLowerCase(),advE=null;d.acts.forEach(function(a){if(a.type==='fold')advE=a.adv});var coE=advE?(advE==='fold'?' The coach said fold too.':' The coach said '+advE+'.'):'';
+  if(ldr)say.push((mineE<0.5?'<b class="dbg">Good fold:</b> with all the cards known, your '+dbCards(d.holes[0])+' had only '+Math.round(mineE*100)+'% '+stE+' against '+nm(ldr.q)+'\u2019s '+dbCards(d.holes[ldr.q]):'<b class="dbn">Your '+dbCards(d.holes[0])+' was ahead</b> '+stE+' with all the cards known ('+Math.round(mineE*100)+'%) against '+nm(ldr.q)+'\u2019s '+dbCards(d.holes[ldr.q])+'. You could not know that.')+(mineE<0.5?'.':'')+coE+' The hand ended there, so no more cards came.')}
+ else if(f<9&&c.bestO){var won=c.my.score>c.bestO.h.score,tie=c.my.score===c.bestO.h.score,adv=null;d.acts.forEach(function(a){if(a.type==='fold')adv=a.adv});
   var coach=adv?(adv==='fold'?' The coach said fold too.':' The coach said '+adv+'.'):'';
   var beat=seats0(d).filter(function(q){return q!==0&&d.out[q]===9}).map(function(q){return {q:q,h:PK.best(d.holes[q].concat(d.b5))}}).filter(function(o){return o.h.score>c.my.score}).sort(function(a,b){return b.h.score-a.h.score});
   var beatTxt=beat.length>1?' In fact '+beat.length+' players would have beaten you: '+beat.map(function(o){return nm(o.q)+' ('+dbCards(d.holes[o.q])+', '+DBCN[o.h.cat]+')'}).join(', ')+'.':'';
@@ -4336,7 +4349,7 @@ function dbHTML(){try{var d=ui.dbf;if(!ui.coach||!d||ui.dbShown===false)return '
  /* your choices against the coach's */
  var ac=d.acts.filter(function(a){return a.adv}),ok=ac.filter(function(a){return a.ok}).length;
  var chips=d.acts.map(function(a){return '<span class="dbc '+(a.adv?(a.ok?'ok':'no'):'')+'">'+DBST[a.k].toUpperCase()+' '+esc(String(a.type).toUpperCase())+(a.adv?(a.ok?' ✓':' ✗ coach: '+esc(String(a.adv).toUpperCase())):'')+'</span>'}).join('');
- var rest=d.board.length<5?'<div class="dbr">Cards that '+(d.board.length?'would have come':'would have come')+': '+dbCards(d.b5.slice(d.board.length))+'</div>':'';
+ var rest='';
  return '<div class="dbx" data-db="1">'+(d.steps&&d.steps.length?'<button class="btn gold wtgo" data-wt="go">'+I('say')+'EXPLAIN STEP BY STEP</button>':'')+'<div class="dbh">HAND REPLAY <span>everyone’s chance to win at each stage, with all the cards known</span></div>'+dbChart(d,c)+dbHands(d,c)+(c.dash?'<div class="dbr">Dashed gold: your cards if you had not folded. The other lines are the real hand.</div>':'')+rest+say.filter(Boolean).map(function(x){return '<div class="dbs">'+x+'</div>'}).join('')+(d.acts.length?'<div class="dbcs">'+(ac.length?'<span class="dbt">You followed the coach '+ok+' of '+ac.length+'</span>':'')+chips+'</div>':'')+'</div>'}catch(e){return ''}}
 /* while you are out of a hand at the table: how it stands, live */
 function dbWatchHTML(){try{if(!ui.coach||!ui.multi||!ui.mv||!ui.ctl||ui.ctl.kind!=='local')return '';var v=ui.mv,t=ui.ctl._t();if(!t||!t.h||v.over||!v.seats[v.you].folded)return '';
@@ -4605,7 +4618,7 @@ function placeEnd(){var e=document.getElementById('endctl');if(!e)return;var f=e
  var t=document.getElementById('tray'),tb=t&&t.classList.contains('on')?t.getBoundingClientRect().bottom:null,y=tb!=null&&tb+4+h<=top-4?(tb+top-h)/2:top-h-2;
  e.style.bottom='auto';e.style.top=Math.max(4,Math.round(y-fr.top))+'px'}
 window.addEventListener('resize',function(){try{placeEnd()}catch(x){}});
-function render(){if(ui.down&&Date.now()-ui.down<10000){ui.pendR=1;return}ui.pendR=0;render0();try{placeEnd();armPaint()}catch(x){}try{if(ui.phase!=='end')dbPopClose();else dbPopCheck()}catch(x){}try{syncHist()}catch(e){}}
+function render(){if(ui.down&&Date.now()-ui.down<10000){ui.pendR=1;return}ui.pendR=0;hsPoll();render0();try{placeEnd();armPaint()}catch(x){}try{if(ui.phase!=='end')dbPopClose();else dbPopCheck()}catch(x){}try{syncHist()}catch(e){}}
 function relDown(){if(!ui.down)return;ui.down=0;if(ui.pendR){clearTimeout(ui.pendT);ui.pendT=setTimeout(function(){if(ui.pendR&&!ui.down)render()},120)}}
 document.addEventListener('pointerdown',function(){ui.down=Date.now()},true);
 ['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,relDown,true)});window.addEventListener('blur',relDown);document.addEventListener('visibilitychange',relDown);
