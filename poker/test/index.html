@@ -2858,7 +2858,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.41';
+var VERSION='16.42';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -3050,9 +3050,10 @@ function rankVoices(){try{var all=(window.speechSynthesis&&speechSynthesis.getVo
  function sc(v){var n=v.name,x=20,i;if(/Natural|Neural|Enhanced|Premium|Siri/i.test(n))x=0;else for(i=0;i<fav.length;i++)if(n.indexOf(fav[i])===0){x=1+i;break}return x*2+(/en[-_]GB/i.test(v.lang)?0:1)}
  l.sort(function(a,b){return sc(a)-sc(b)});VOICES=l}catch(e){VOICES=[]}}
 function curVoice(){var i;if(ui.voiceName)for(i=0;i<VOICES.length;i++)if(VOICES[i].name===ui.voiceName)return VOICES[i];return VOICES[0]||null}
-function speakWith(t,v){try{var ss=window.speechSynthesis;if(!ss)return;ss.cancel();try{SFX.duck(Math.max(1.5,t.length*.075))}catch(e){}var u=new SpeechSynthesisUtterance(t);u.rate=.9;u.pitch=1;if(v){u.voice=v;u.lang=v.lang}ss.speak(u)}catch(e){}}
+function speakWith(t,v){try{var ss=window.speechSynthesis;if(!ss)return;ss.cancel();try{SFX.duck(Math.max(1.5,t.length*.075))}catch(e){}var u=new SpeechSynthesisUtterance(t);u.rate=.9;u.pitch=1;if(v){u.voice=v;u.lang=v.lang}u.onstart=function(){spLog('voice starts',t)};u.onend=function(){spLog('voice ends',t)};ss.speak(u)}catch(e){}}
 function stopVoice(){try{window.speechSynthesis.cancel()}catch(x){}try{PHR.stop()}catch(x){}}
-function speak(t){if(!ui.sound||document.hidden)return;try{if(PHR.play(t))return}catch(e){}speakWith(t,curVoice())}
+function spLog(ev,t){try{var m=ui.multi&&ui.mv?ui.mv:ui.m,b=m&&m.board?m.board.length:-1;ui.spLog=(ui.spLog||[]).concat([{ev:ev,line:String(t||'').slice(0,90),cards:b,at:new Date().toISOString()}]).slice(-60)}catch(e){}}
+function speak(t){if(!ui.sound||document.hidden)return;spLog('asked',t);try{if(PHR.play(t))return}catch(e){}spLog('no clips: phone voice',t);speakWith(t,curVoice())}
 function say(t){ui.lastSay=t;speak(t)}
 /* ---------- a short sting when someone wins a hand (WebAudio, no samples). The audio context is made/resumed only inside a click. ---------- */
 /* HOOKS for tools/embed_clips.py (python3 tools/embed_clips.py, then python3 build.py): a computer player's win lines per character key (v13.2: one base64 string, or a LIST of them, played in rotation), the music loop and the win jingle (small mono MP3, base64) */
@@ -3430,8 +3431,8 @@ var PHR=(function(){
   Promise.all(us.map(function(u){return load(ctx,u.id)})).then(function(bs){if(my!==tok||!ui.sound||document.hidden)return;
    if(ctx.state!=='running'){var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}
    var t=ctx.currentTime+.03,g=ctx.createGain();g.gain.value=1;g.connect(ctx.destination);
-   var t0=t;bs.forEach(function(b,k){t+=us[k].gap;var s=ctx.createBufferSource();s.buffer=b;s.connect(g);s.start(t);srcs.push(s);t+=b.duration});S.played++;S.endAt=Date.now()+Math.max(0,(t-ctx.currentTime))*1000;try{SFX.duck(t-t0+.3)}catch(e){}},
-   function(){if(my===tok){S.fell++;speakWith(line,curVoice())}});
+   var t0=t;bs.forEach(function(b,k){t+=us[k].gap;var s=ctx.createBufferSource();s.buffer=b;s.connect(g);s.start(t);srcs.push(s);t+=b.duration});S.played++;spLog('clips start',line);S.endAt=Date.now()+Math.max(0,(t-ctx.currentTime))*1000;try{SFX.duck(t-t0+.3)}catch(e){}},
+   function(){if(my===tok){S.fell++;spLog('clips failed: phone voice',line);speakWith(line,curVoice())}});
   return true}
  return {decodeAll:function(){var c=SFX.ctx();return Promise.all(Object.keys(clips).map(function(id){return load(c,id).then(function(b){return [id,b.duration]})}))},map:map,play:play,stop:stopSrcs,have:function(i){return units([[i]])!==null},mapS:mapS,state:S,ids:function(){return Object.keys(clips)},setClips:function(o){clips=o;buf={};ord=[]}}})();
 
@@ -5067,7 +5068,7 @@ document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='cqsl
 var PROGRESS_URL='https://script.google.com/macros/s/AKfycbxFyqrxgSJMQN6T-OdpqUuXnCks-0417qE5ixuWXcsMzdePVCHivc7pO62L_p24hmhz/exec';
 function coachTime(g,t0,nb){try{var ms=Math.round(performance.now()-t0);ui.coachT=(ui.coachT||[]).concat([{game:g,street:nb===0?'before the flop':nb===3?'flop':nb===4?'turn':'river',ms:ms,at:new Date().toISOString()}]).slice(-30)}catch(e){}}
 function dadPayload(){var s=lsGet(SK('hands'))||'';return {kind:'poker-progress',key:'622eb8fc384051a261a3248b',v:1,version:VERSION,edition:window.PK_EDITION||'',sent:new Date().toISOString(),player:ui.me.name,
- chance:ui.cqd||cqLoad(),tableQuiz:ui.qzs||qzLoad(),handCount:hlCount(),hands:s,coachTiming:ui.coachT||[],browser:(navigator.userAgent||'').slice(0,200),screenWidth:window.innerWidth}}
+ chance:ui.cqd||cqLoad(),tableQuiz:ui.qzs||qzLoad(),handCount:hlCount(),hands:s,coachTiming:ui.coachT||[],speechLog:ui.spLog||[],browser:(navigator.userAgent||'').slice(0,200),screenWidth:window.innerWidth}}
 function dadSend(){var p=dadPayload(),txt=JSON.stringify(p),fn='poker-progress-'+cqDay()+'.json',done=function(m){ui.dadMsg=m;render()};
  var share=function(why){try{var f=typeof File==='function'?new File([txt],fn,{type:'application/json'}):null;
    if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){navigator.share({files:[f],title:'Poker progress',text:'Poker progress from '+p.player}).then(function(){done((why||'')+'Shared instead. Pick Dad if you have not.')},function(){done((why||'')+'Not submitted.')});return}
