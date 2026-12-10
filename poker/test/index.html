@@ -2858,7 +2858,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.42';
+var VERSION='16.43';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -5073,9 +5073,9 @@ function dadSend(){var p=dadPayload(),txt=JSON.stringify(p),fn='poker-progress-'
  var share=function(why){try{var f=typeof File==='function'?new File([txt],fn,{type:'application/json'}):null;
    if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){navigator.share({files:[f],title:'Poker progress',text:'Poker progress from '+p.player}).then(function(){done((why||'')+'Shared instead. Pick Dad if you have not.')},function(){done((why||'')+'Not submitted.')});return}
    var b=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1000);done((why||'')+'Saved as a file instead: '+fn)}catch(e){done('Could not submit here.')}};
- if(PROGRESS_URL){ui.dadMsg='Submitting...';render();var fail=function(){share('Could not reach the server. ')},refused=function(){share('The server did not take it. ')};
+ if(PROGRESS_URL){ui.dadMsg='Submitting...';render();var fail=function(){share('Could not reach the server. ')},refused=function(r,t){share('The server did not take it (HTTP '+r.status+': '+String(t||'').replace(/\s+/g,' ').slice(0,80)+'). ')};
   try{fetch(PROGRESS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt}).then(function(r){return r.text().then(function(t){
-    if(r.ok&&!/"ok"\s*:\s*false|error|denied|refused/i.test(t||''))done('Progress submitted.');else refused()})},fail)}catch(e){fail()}return}
+    var j=null;try{j=JSON.parse(t)}catch(e){}if(r.ok&&j&&j.ok===true&&j.file)done('Progress submitted.');else refused(r,t)})},fail)}catch(e){fail()}return}
  share()}
 /* the GoatCounter counter loads on the live page only (the test page never counts) */
 (function(){try{if(window.PK_EDITION!=='main')return;var s=document.createElement('script');s.async=true;s.src='//gc.zgo.at/count.js';s.setAttribute('data-goatcounter','https://glassfiles.goatcounter.com/count');document.head.appendChild(s)}catch(e){}})();
