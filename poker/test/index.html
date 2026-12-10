@@ -468,6 +468,7 @@ button:not(:disabled):active,.vrow .verdict:active{transform:translateY(2px) sca
 .qb{flex:none;width:52px;border:0;border-radius:50%;background:#59606a;color:#fff;font-weight:900;font-size:30px;line-height:1;align-self:center;height:52px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
 .qpanel{background:rgba(0,0,0,.38);border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:8px 10px;max-height:calc(var(--H)*34/100);overflow-y:auto;text-align:left}
 .qpanel .nums{text-align:left;margin:0 0 6px;font-weight:700;opacity:1}
+.nums .e02l{display:block;font-weight:800;letter-spacing:0;margin-bottom:6px;font-size:1.05em}
 .qpanel .stags{justify-content:flex-start}
 .seatp{font-size:calc(16px*var(--ts))!important}
 .rep{flex:none}
@@ -3118,7 +3119,9 @@ function numsHTML(){var a=ui.adv,p=a&&a.pay,q=a&&a.pre;if(!a)return '';var r=fun
   src='BOOK pp.51, 86-88 · '+est}
  else{t='CHECK '+r(p.ev.check)+(p.ev.half!=null?' · BET '+p.size.half+': '+r(p.ev.half):'')+(p.ev.full!=null?' · BET '+p.size.full+': '+r(p.ev.full):'')+(p.ev.geo!=null&&p.size.geo!=null?' · BOOK SIZE '+p.size.geo+': '+r(p.ev.geo):'')+(p.ev.allin!=null?' · ALL IN '+p.size.allin+': '+r(p.ev.allin):'');src='BOOK pp.51, 86-88 · '+est}
  if(a.source)src=String(a.source).toUpperCase();
- return '<div class="nums" data-nums="'+(q?'pre':p?p.mode:'none')+'">'+t+(t?'<br>':'')+'<span class="src">'+src+'</span></div>'}
+ /* 16.24 (E0.2, FNF-182 and FNF-184; Guy 10 Dec 2026 "Go"): the reading's own reasons, in plain words, at the top of the grown-up panel; its labels are already in the source line */
+ var e2=a.e02&&a.e02.lines&&a.e02.lines.length?'<span class="e02l" data-e02="1">'+esc(a.e02.lines.join(' '))+'</span>':'';
+ return '<div class="nums" data-nums="'+(q?'pre':p?p.mode:'none')+'">'+e2+t+(t?'<br>':'')+'<span class="src">'+src+'</span></div>'}
 function whyOf(mv,sz,n){if(ui.adv&&ui.adv.pre){if(mv==='raise')return ui.adv.pre.jam?['flame','SHORT STACK']:['flame','GOOD START'];if(mv==='fold')return ['hand','WEAK START'];if(mv==='call')return ['tag',advLimp()?'JUST THE BLIND':'GOOD PRICE'];return ['cards','FREE CARD']}if(mv==='bet'&&ui.adv&&ui.adv.why==='protect')return ['hand','PUSH THEM OUT'];if(mv==='call'&&ui.adv&&ui.adv.later>0)return ['coin','PAYS LATER'];if(mv==='raise'||(mv==='bet'&&sz==='big'))return ['flame','VERY STRONG'];if(mv==='bet')return ['coin','HE PAYS'];if(mv==='call')return ['tag',advLimp()?'JUST THE BLIND':'GOOD PRICE'];if(mv==='fold')return ['hand','BAD PRICE'];return n&&n.cardsToCome===0?['cards','SHOW CARDS']:['cards','FREE CARD']}
 var THN=['','a pair','two pair','three of a kind','a straight','a flush','a full house','four of a kind','a straight flush'];
 function szPic(sz){var c=CC[25],n=sz==='big'?7:3,t='';for(var i=0;i<n;i++)t+='<i class="chip" style="--c:'+c[0]+';--e:'+c[1]+';--t:'+c[2]+'"></i>';return '<span class="sz szpile" data-size="'+sz+'"><div class="col">'+t+'</div></span>'}
