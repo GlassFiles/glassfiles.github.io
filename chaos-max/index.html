@@ -87,6 +87,7 @@ header{display:flex;align-items:center;gap:8px;min-height:52px}
     <button class="big m1" data-go="combos"><span class="th"><img src="cards/melody.jpg" alt=""><img src="cards/ara.jpg" alt=""><img src="cards/chaosmax.jpg" alt=""></span>Combos</button>
     <button class="big m2" data-go="which"><span class="th"><img src="cards/back.jpg" alt=""><img src="cards/back.jpg" alt=""><img src="cards/shrine.jpg" alt=""></span>Which combo?</button>
     <button class="big m3" data-go="stop"><span class="th"><img src="cards/ash.jpg" alt=""><img src="cards/imperm.jpg" alt=""><img src="cards/nibiru.jpg" alt=""></span>Stop them!</button>
+<button class="big m1" data-go="free"><span class="th"><img src="cards/melody.jpg" alt=""><img src="cards/alt.jpg" alt=""><img src="cards/dictator.jpg" alt=""></span>Free play</button>
   </div>
   <p class="small">Turn the sound on. Tap the glowing card.</p>
   <p class="small"><a href="/" style="color:#8fd8ff">All games</a> · Visits are counted: no cookies, no names.</p>
@@ -145,6 +146,11 @@ header{display:flex;align-items:center;gap:8px;min-height:52px}
 /* 1.4 */.card.dim{opacity:.35;filter:grayscale(1)}.tile .solo{position:absolute;left:6px;bottom:6px;background:#ffd35a;color:#2a1a00;font:900 10px Nunito,sans-serif;padding:2px 6px;border-radius:6px}
 .answers.asleep .ans,#stage.asleep .card{filter:brightness(.55) saturate(.6);transition:filter .3s}
 .rdone{text-align:center;padding:10px 4px}.rdone b{font:900 28px Cinzel,serif;color:var(--gold)}.rdone p{font-size:20px;margin:6px 0 12px}
+.fppick{position:fixed;left:0;right:0;bottom:0;z-index:2500;max-height:62vh;overflow:auto;background:rgba(7,14,36,.97);border-radius:18px 18px 0 0;padding:10px 10px 18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;box-shadow:0 -6px 20px rgba(0,0,0,.6)}
+.fphead{width:100%;margin:0 0 4px;text-align:center;font:900 18px Cinzel,serif;color:var(--gold)}
+.fpopt{display:flex;gap:6px;border:0;border-radius:14px;background:#13235a;padding:8px;box-shadow:inset 0 0 0 2px rgba(143,216,255,.35);min-height:48px}
+.fpc{display:flex;flex-direction:column;align-items:center;gap:2px;width:64px}.fpc img{width:60px;border-radius:4px}.fpc small{color:#fff;font:800 11px Nunito,sans-serif;text-align:center}
+.fpx{position:absolute;top:6px;right:8px}
 #gate{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:3000;padding:18px 34px;font-size:22px}
 .cap{margin:10px 2px 0;color:var(--mute);font-size:15px;min-height:1.4em}
 .act{display:flex;gap:10px;margin-top:10px}
@@ -162,10 +168,10 @@ header{display:flex;align-items:center;gap:8px;min-height:52px}
 <p class="small" id="foot">The voice reads every step. No sound? Check the phone is not on silent.</p>
 </div>
 
-<script>window.CLIPS={"They search their Deck for a card! Which card effect do you trigger?": "q01", "Their monster uses its effect! Which card effect do you trigger?": "q02", "They summon their fifth monster! Which card effect do you trigger?": "q03", "They start summoning monsters! Which card effect do you trigger?": "q04", "Yes!": "q05", "Ash Blossom. When they activate a card or effect that adds a card from the Deck to their hand, Special Summons from the Deck, or sends a card from the Deck to the Graveyard, you can discard Ash Blossom from your hand. That effect is cancelled. You can use it once per turn.": "q06", "Infinite Impermanence. It is a trap. Pick one face-up monster they control. Its effects are cancelled until the end of the turn. If you control no cards, you can play it straight from your hand. If you set it on the field first, other spells and traps in its column are cancelled too.": "q07", "Nibiru. In the Main Phase, once they have summoned five or more monsters this turn, you can play it from your hand. Tribute every face-up monster on the field, theirs and yours. Nibiru is summoned on your side, and they get a Primal Being Token, with the attack and defence of all the tributed monsters added together. You can use it once per turn.": "q08", "Maxx C. Send it from your hand to the Graveyard. For the rest of this turn, every time they Special Summon, you draw one card. You can use it once per turn.": "q09", "Combo 1. Chaos MAX now. Tap the glowing card.": "p01", "Combo 2. Melody. Tap the glowing card.": "p02", "Combo 3. Dragon Shrine. Tap the glowing card.": "p03", "Combo 4. White Stone. Tap the glowing card.": "p04", "Combo 5. Tyrant. Tap the glowing card.": "p05", "Combo 6. Dictator. Tap the glowing card.": "p06", "Combo 7. Dig. Tap the glowing card.": "p07", "Put Piercing the Darkness on the field.": "p08", "Advanced Ritual Art! Send a Blue-Eyes from your Deck to the Graveyard.": "p09", "Ritual Summon Blue-Eyes Chaos MAX Dragon! Four thousand attack.": "p10", "Attack! Piercing the Darkness gives Chaos MAX their attack too.": "p11", "The Melody of Awakening Dragon. Discard the White Stone. Add Chaos MAX and a Blue-Eyes from your Deck.": "p12", "Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard.": "p13", "Ritual Summon Chaos MAX! Four thousand attack.": "p14", "End of your turn. The White Stone in the Graveyard summons a Blue-Eyes from your Deck.": "p15", "Dragon Shrine. Send a Blue-Eyes and the White Stone from your Deck to the Graveyard.": "p16", "End of your turn. The White Stone summons Blue-Eyes Abyss Dragon from your Deck.": "p17", "Abyss Dragon adds Advanced Ritual Art to your hand.": "p18", "End Phase. Abyss Dragon adds Chaos MAX to your hand.": "p19", "Next turn! Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard.": "p20", "Foolish Burial. Send the White Stone from your Deck to the Graveyard.": "p21", "End of your turn. The White Stone summons a Blue-Eyes from your Deck.": "p22", "Next turn, Blue-Eyes attacks! Three thousand.": "p23", "Fusion Deployment. Show Blue-Eyes Tyrant Dragon from your Extra Deck. Then summon a Blue-Eyes from your Deck.": "p24", "Polymerization. Blue-Eyes and Jet Dragon make Blue-Eyes Tyrant Dragon!": "p25", "Tyrant attacks! Three thousand four hundred, and it hits every monster.": "p26", "Dictator of D. Send a Blue-Eyes from your Deck to the Graveyard, and summon Dictator.": "p27", "Discard Blue-Eyes Abyss Dragon.": "p28", "Dictator brings Blue-Eyes back from the Graveyard!": "p29", "Trade-In. Discard a Blue-Eyes.": "p30", "Draw two cards! Tap your Deck.": "p31", "Silver's Cry. Blue-Eyes comes back from the Graveyard!": "p32", "Tap the glowing card.": "p33", "They search their Deck for a card! Which card stops them?": "p34", "Their monster uses its effect! Which card stops them?": "p35", "They summon their fifth monster! Which card stops them?": "p36", "They start summoning monsters! Which card stops them?": "p37", "Combo done! Great duelling.": "z01", "Combos": "z02", "Which combo?": "z03", "Stop them!": "z04", "Voice on": "z05", "Going first. Five cards. Which combo can you start?": "z06", "Going second. Six cards. Which combo can you start?": "z07", "Yes! Combo 1. Chaos MAX now.": "z08", "Yes! Combo 2. Melody.": "z09", "Yes! Combo 3. Dragon Shrine.": "z10", "Yes! Combo 4. White Stone.": "z11", "Yes! Combo 5. Tyrant.": "z12", "Yes! Combo 6. Dictator.": "z13", "Yes! Combo 7. Dig.": "z14", "Yes! No combo in this hand.": "z15", "Not this time. This hand can do combo 1. Chaos MAX now. Look at the green cards.": "z16", "Not this time. This hand can do combo 2. Melody. Look at the green cards.": "z17", "Not this time. This hand can do combo 3. Dragon Shrine. Look at the green cards.": "z18", "Not this time. This hand can do combo 4. White Stone. Look at the green cards.": "z19", "Not this time. This hand can do combo 5. Tyrant. Look at the green cards.": "z20", "Not this time. This hand can do combo 6. Dictator. Look at the green cards.": "z21", "Not this time. This hand can do combo 7. Dig. Look at the green cards.": "z22", "Not this time. There is no combo in this hand.": "z23", "Yes! Ash Blossom stops a search, or a summon from the Deck.": "z24", "Yes! Infinite Impermanence stops a monster's effect.": "z25", "Yes! Nibiru: when they summon five monsters, it clears their field.": "z26", "Yes! Maxx C: when they summon, you draw.": "z27", "Not this one. For this, use Ash Blossom.": "z28", "Not this one. For this, use Infinite Impermanence.": "z29", "Not this one. For this, use Nibiru.": "z30", "Not this one. For this, use Maxx C.": "z31"};</script>
+<script>window.CLIPS={"Normal Summon.": "fp_normal", "Blue-Eyes Alternative. Show the Blue-Eyes in your hand, and it is Special Summoned.": "fp_alt", "The Melody of Awakening Dragon. Discard one card, then add up to two strong dragons from your Deck.": "fp_melody", "Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard, and Ritual Summon Chaos MAX.": "fp_ara", "Trade-In. Discard a level eight monster, and draw two cards.": "fp_tradein", "Cards of Consonance. Discard a White Stone, and draw two cards.": "fp_consonance", "Dragon Shrine. Send a dragon from your Deck to the Graveyard. If it is Blue-Eyes, you can send one more.": "fp_shrine", "Foolish Burial. Send a monster from your Deck to the Graveyard.": "fp_foolish", "Dragon Ravine goes on the field. Tap it to use it.": "fp_ravine_on", "Dragon Ravine. Discard a card, and send a dragon from your Deck to the Graveyard.": "fp_ravine", "Silver's Cry. Blue-Eyes comes back from the Graveyard.": "fp_silver", "Return of the Dragon Lords. A level eight dragon comes back from the Graveyard.": "fp_ret", "Fusion Deployment. Show Tyrant Dragon, and Special Summon a Blue-Eyes from your hand or Deck.": "fp_fdeploy", "Polymerization. Blue-Eyes and another dragon make Blue-Eyes Tyrant Dragon.": "fp_poly", "Dictator of D. Send a Blue-Eyes to the Graveyard, and Special Summon Dictator.": "fp_dict1", "Dictator's second effect. Discard a Blue-Eyes card, and bring a Blue-Eyes back from the Graveyard.": "fp_dict2", "Bystial Magnamhut. Banish a light or dark monster from a Graveyard, and Special Summon Magnamhut from your hand. At the end of the turn, add a dragon to your hand.": "fp_magnamhut", "Piercing the Darkness. When you summon a Blue-Eyes White Dragon, draw a card.": "fp_piercing", "True Light. Set it now. From their turn on, it can Special Summon a Blue-Eyes.": "fp_truelight", "Set it face down for their turn.": "fp_settrap", "Abyss Dragon adds a card from your Deck to your hand.": "fp_abyss_add", "End Phase. The White Stone of Ancients summons a Blue-Eyes from your Deck.": "fp_end_wsa", "End Phase. Abyss Dragon adds a level eight dragon to your hand.": "fp_end_abyss", "End Phase. Magnamhut adds a dragon to your hand.": "fp_end_mag", "The White Stone of Legend went to the Graveyard. Add a Blue-Eyes White Dragon from your Deck.": "fp_wsl", "Draw.": "fp_draw", "Keep this one in your hand for their turn.": "fp_handtrap", "Alternative needs a Blue-Eyes White Dragon in your hand to show.": "fp_r_alt", "Advanced Ritual Art needs Chaos MAX in your hand.": "fp_r_ara", "Chaos MAX needs Advanced Ritual Art to Ritual Summon it.": "fp_r_chaosmax", "Trade-In needs a level eight monster in your hand to discard.": "fp_r_tradein", "Cards of Consonance needs a White Stone in your hand to discard.": "fp_r_consonance", "Melody needs another card in your hand to discard.": "fp_r_melody", "Silver's Cry needs a Blue-Eyes White Dragon in your Graveyard.": "fp_r_silver", "Return of the Dragon Lords needs a level seven or eight dragon in your Graveyard.": "fp_r_ret", "Polymerization needs a Blue-Eyes White Dragon and another dragon, in your hand or on the field.": "fp_r_poly", "Magnamhut needs a light or dark monster in a Graveyard to banish.": "fp_r_magnamhut", "This monster needs monsters on the field to tribute.": "fp_r_tribute", "You have already used that this turn.": "fp_r_once", "You have already Normal Summoned this turn.": "fp_r_ns", "You can't use that one right now.": "fp_r_none", "Here is your hand. What will you play first?": "fp_g_new", "Pick one.": "fp_g_pick", "Great play. That is the best line I know for this hand.": "fp_g_best", "Good play. There is an even stronger line. Tap Watch to see it.": "fp_g_good", "Watch the best line for this hand.": "fp_g_watch", "End of your turn.": "fp_g_end", "Free play": "fp_free", "They search their Deck for a card! Which card effect do you trigger?": "q01", "Their monster uses its effect! Which card effect do you trigger?": "q02", "They summon their fifth monster! Which card effect do you trigger?": "q03", "They start summoning monsters! Which card effect do you trigger?": "q04", "Yes!": "q05", "Ash Blossom. When they activate a card or effect that adds a card from the Deck to their hand, Special Summons from the Deck, or sends a card from the Deck to the Graveyard, you can discard Ash Blossom from your hand. That effect is cancelled. You can use it once per turn.": "q06", "Infinite Impermanence. It is a trap. Pick one face-up monster they control. Its effects are cancelled until the end of the turn. If you control no cards, you can play it straight from your hand. If you set it on the field first, other spells and traps in its column are cancelled too.": "q07", "Nibiru. In the Main Phase, once they have summoned five or more monsters this turn, you can play it from your hand. Tribute every face-up monster on the field, theirs and yours. Nibiru is summoned on your side, and they get a Primal Being Token, with the attack and defence of all the tributed monsters added together. You can use it once per turn.": "q08", "Maxx C. Send it from your hand to the Graveyard. For the rest of this turn, every time they Special Summon, you draw one card. You can use it once per turn.": "q09", "Combo 1. Chaos MAX now. Tap the glowing card.": "p01", "Combo 2. Melody. Tap the glowing card.": "p02", "Combo 3. Dragon Shrine. Tap the glowing card.": "p03", "Combo 4. White Stone. Tap the glowing card.": "p04", "Combo 5. Tyrant. Tap the glowing card.": "p05", "Combo 6. Dictator. Tap the glowing card.": "p06", "Combo 7. Dig. Tap the glowing card.": "p07", "Put Piercing the Darkness on the field.": "p08", "Advanced Ritual Art! Send a Blue-Eyes from your Deck to the Graveyard.": "p09", "Ritual Summon Blue-Eyes Chaos MAX Dragon! Four thousand attack.": "p10", "Attack! Piercing the Darkness gives Chaos MAX their attack too.": "p11", "The Melody of Awakening Dragon. Discard the White Stone. Add Chaos MAX and a Blue-Eyes from your Deck.": "p12", "Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard.": "p13", "Ritual Summon Chaos MAX! Four thousand attack.": "p14", "End of your turn. The White Stone in the Graveyard summons a Blue-Eyes from your Deck.": "p15", "Dragon Shrine. Send a Blue-Eyes and the White Stone from your Deck to the Graveyard.": "p16", "End of your turn. The White Stone summons Blue-Eyes Abyss Dragon from your Deck.": "p17", "Abyss Dragon adds Advanced Ritual Art to your hand.": "p18", "End Phase. Abyss Dragon adds Chaos MAX to your hand.": "p19", "Next turn! Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard.": "p20", "Foolish Burial. Send the White Stone from your Deck to the Graveyard.": "p21", "End of your turn. The White Stone summons a Blue-Eyes from your Deck.": "p22", "Next turn, Blue-Eyes attacks! Three thousand.": "p23", "Fusion Deployment. Show Blue-Eyes Tyrant Dragon from your Extra Deck. Then summon a Blue-Eyes from your Deck.": "p24", "Polymerization. Blue-Eyes and Jet Dragon make Blue-Eyes Tyrant Dragon!": "p25", "Tyrant attacks! Three thousand four hundred, and it hits every monster.": "p26", "Dictator of D. Send a Blue-Eyes from your Deck to the Graveyard, and summon Dictator.": "p27", "Discard Blue-Eyes Abyss Dragon.": "p28", "Dictator brings Blue-Eyes back from the Graveyard!": "p29", "Trade-In. Discard a Blue-Eyes.": "p30", "Draw two cards! Tap your Deck.": "p31", "Silver's Cry. Blue-Eyes comes back from the Graveyard!": "p32", "Tap the glowing card.": "p33", "They search their Deck for a card! Which card stops them?": "p34", "Their monster uses its effect! Which card stops them?": "p35", "They summon their fifth monster! Which card stops them?": "p36", "They start summoning monsters! Which card stops them?": "p37", "Combo done! Great duelling.": "z01", "Combos": "z02", "Which combo?": "z03", "Stop them!": "z04", "Voice on": "z05", "Going first. Five cards. Which combo can you start?": "z06", "Going second. Six cards. Which combo can you start?": "z07", "Yes! Combo 1. Chaos MAX now.": "z08", "Yes! Combo 2. Melody.": "z09", "Yes! Combo 3. Dragon Shrine.": "z10", "Yes! Combo 4. White Stone.": "z11", "Yes! Combo 5. Tyrant.": "z12", "Yes! Combo 6. Dictator.": "z13", "Yes! Combo 7. Dig.": "z14", "Yes! No combo in this hand.": "z15", "Not this time. This hand can do combo 1. Chaos MAX now. Look at the green cards.": "z16", "Not this time. This hand can do combo 2. Melody. Look at the green cards.": "z17", "Not this time. This hand can do combo 3. Dragon Shrine. Look at the green cards.": "z18", "Not this time. This hand can do combo 4. White Stone. Look at the green cards.": "z19", "Not this time. This hand can do combo 5. Tyrant. Look at the green cards.": "z20", "Not this time. This hand can do combo 6. Dictator. Look at the green cards.": "z21", "Not this time. This hand can do combo 7. Dig. Look at the green cards.": "z22", "Not this time. There is no combo in this hand.": "z23", "Yes! Ash Blossom stops a search, or a summon from the Deck.": "z24", "Yes! Infinite Impermanence stops a monster's effect.": "z25", "Yes! Nibiru: when they summon five monsters, it clears their field.": "z26", "Yes! Maxx C: when they summon, you draw.": "z27", "Not this one. For this, use Ash Blossom.": "z28", "Not this one. For this, use Infinite Impermanence.": "z29", "Not this one. For this, use Nibiru.": "z30", "Not this one. For this, use Maxx C.": "z31"};</script>
 <script>
 {
-const VERSION='1.6 (10 Dec 2026)';
+const VERSION='1.7 (10 Dec 2026)';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const NAME={bewd:'Blue-Eyes White Dragon',chaosmax:'Blue-Eyes Chaos MAX Dragon',abyss:'Blue-Eyes Abyss Dragon',jet:'Blue-Eyes Jet Dragon',alt:'Blue-Eyes Alternative White Dragon',wsa:'The White Stone of Ancients',wsl:'The White Stone of Legend',maiden:'Maiden with Eyes of Blue',dictator:'Dictator of D.',ash:'Ash Blossom',maxx:'Maxx C',nibiru:'Nibiru',magnamhut:'Bystial Magnamhut',melody:'The Melody of Awakening Dragon',ara:'Advanced Ritual Art',tradein:'Trade-In',shrine:'Dragon Shrine',called:'Called by the Grave',consonance:'Cards of Consonance',silver:"Silver's Cry",poly:'Polymerization',ret:'Return of the Dragon Lords',piercing:'Piercing the Darkness',ravine:'Dragon Ravine',foolish:'Foolish Burial',fdeploy:'Fusion Deployment',imperm:'Infinite Impermanence',truelight:'True Light',tyrant:'Blue-Eyes Tyrant Dragon'};
 const DECK={bewd:3,chaosmax:2,abyss:1,jet:2,alt:1,wsa:3,wsl:1,maiden:1,dictator:1,ash:2,maxx:1,nibiru:3,magnamhut:1,melody:3,ara:3,tradein:3,shrine:2,called:2,consonance:1,silver:1,poly:1,ret:1,piercing:1,ravine:1,foolish:1,fdeploy:1,imperm:3,truelight:1};
@@ -283,7 +289,7 @@ function bubble(yes,t){const b=document.createElement('div');b.className='bubble
 function ocard(z){const e=document.createElement('div');e.className='ocard';const r=rel(zone(z));e.style.width=r.w+'px';e.style.height=r.h+'px';e.style.transform=`translate(${r.x}px,${r.y-160}px)`;e.innerHTML='<svg viewBox="0 0 24 24" width="60%"><path fill="#ffe0ea" d="M12 2c3 4 7 5 7 11a7 7 0 01-14 0c0-6 4-7 7-11zm-3 11a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0zm3 0a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0z"/></svg>';layer.appendChild(e);void e.offsetWidth;e.style.transform=`translate(${r.x}px,${r.y}px)`;return e}
 
 /* == PART: screens and routing (plain #names, so Android Back works) == */
-const ROUTES=['','combos','which','stop'];
+const ROUTES=['','combos','which','stop','free'];
 function go(h){try{location.hash=h}catch(e){show(h)}}
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 $$('[data-go]').forEach(b=>b.onclick=()=>{sfx.tap();say(b.textContent.trim());go(b.dataset.go)});
@@ -291,10 +297,10 @@ $('#homeBtn').onclick=()=>{sfx.tap();go('')};
 let run=0;
 function show(h){run++;stage.classList.remove('asleep');stopVoice();clearTable();onCardTap=null;const og=$('#gate');if(og)og.remove();
  const combo=/^(?:combo|solo)-([1-7])$/.exec(h),solo=/^solo-/.test(h);
- $('#home').hidden=!!h;$('#pick').hidden=h!=='combos';$('#play').hidden=!(combo||h==='which'||h==='stop');
+ $('#home').hidden=!!h;$('#pick').hidden=h!=='combos';$('#play').hidden=!(combo||h==='which'||h==='stop'||h==='free');
  $('#homeBtn').hidden=!h;$('#barTitle').hidden=!h;$('#spacer').hidden=!!h;$('#foot').hidden=!!h&&h!=='combos';
  try{h&&window.countPart&&window.countPart(h)}catch(e){}
- const go2=()=>{if(h==='combos')drawPick();else if(combo)startCombo(+combo[1],null,solo);else if(h==='which')startWhich();else if(h==='stop')startStop()};
+ const go2=()=>{if(h==='combos')drawPick();else if(combo)startCombo(+combo[1],null,solo);else if(h==='which')startWhich();else if(h==='stop')startStop();else if(h==='free')startFree()};
  const ready=!voiceOn||(ac&&ac.state==='running')||(navigator.userActivation&&navigator.userActivation.isActive);
  if(h&&h!=='combos'&&!ready){const my=run,g=document.createElement('button');g.id='gate';g.className='big m1';g.textContent='Tap to start';document.body.appendChild(g);g.onclick=()=>{actx();preload();g.remove();if(my===run)go2()}}else go2();
  window.scrollTo(0,0)}
@@ -391,6 +397,243 @@ function startStop(){$('#barTitle').textContent='Stop them!';const my=run,P=$('#
    $('#scap').textContent=`Use ${NAME[s.ans]}. Tap the mat for the next turn.`;$('#scap').textContent=`Use ${NAME[s.ans]}. `+EFF[s.ans]+' Tap the mat for the next turn.';await skippable([`Not this one. For this, use ${NAME[s.ans]}.`,EFF[s.ans]]);if(my!==run)return;
    const nx=()=>{stage.removeEventListener('click',nx);if(my===run)nextTurn()};setTimeout(()=>stage.addEventListener('click',nx),300)}};
  round()}
+
+/* == PART: free play engine (FNF, 1.7, 10 Dec 2026; Guy 18:56: 'another play section and Tate can select which crd to use and you can recognise if it follws a path', 18:57: 'if there are ways to bring out other cards then we she make that a possible option')
+   Turn 1, going first, with his 47-card deck. Every move is checked against the card's own text (Konami card database and Yugipedia, read 10 Dec 2026;
+   the texts are in FP_TEXT below). The opponent is not modelled: hand traps are held, traps are Set. Draws are random from the Deck.
+   A state is plain data; moves(S) lists every legal move; play(S,m) returns the new state. best(S) searches for the strongest end board. */
+const FP = (() => {
+const LV = {bewd:8,chaosmax:8,abyss:8,jet:8,alt:8,wsa:1,wsl:1,maiden:1,dictator:4,ash:3,maxx:2,nibiru:11,magnamhut:6,tyrant:8};
+const ATK = {bewd:3000,chaosmax:4000,abyss:2500,jet:3000,alt:3000,wsa:600,wsl:300,maiden:0,dictator:1200,ash:0,maxx:500,nibiru:3000,magnamhut:2500,tyrant:3400};
+const MON = Object.keys(LV);
+const DRAGON = ['bewd','chaosmax','abyss','jet','alt','wsa','wsl','magnamhut','tyrant'];
+const BLUEEYES = ['bewd','chaosmax','abyss','jet','alt','tyrant'];          // "Blue-Eyes" monsters
+const LIGHTDARK = ['nibiru','bewd','chaosmax','abyss','jet','alt','wsa','wsl','maiden','dictator','magnamhut','tyrant'];  // all LIGHT or DARK (chaosmax and dictator and magnamhut DARK)
+const MENTIONS_BEWD = ['bewd','alt','jet','abyss','maiden','wsl','dictator','truelight'];  // "Blue-Eyes White Dragon", or a card that mentions it (Dictator's second effect)
+const MELODY_OK = ['bewd','chaosmax','jet','alt'];                           // Dragons with 3000+ ATK and 2500 or less DEF in this deck
+const HANDTRAP = ['ash','maxx','nibiru','called'];
+const SETTRAP = ['imperm','truelight'];
+const NOSUMMON = {chaosmax:'r_chaosmax',alt:'r_alt',nibiru:'handtrap',ash:'handtrap',maxx:'handtrap',tyrant:'r_abyss'};
+
+const clone = S => JSON.parse(JSON.stringify(S));
+const cnt = (a,k) => a.filter(x=>x===k).length;
+const rm = (a,k) => { const i=a.indexOf(k); if(i<0) throw new Error('missing '+k); a.splice(i,1); };
+const deckHas = (S,k) => (S.deck[k]||0) > 0;
+const fromDeck = (S,k) => { S.deck[k]--; };
+const fieldN = S => S.field.length;
+const bewdLike = (S,where) => where.filter(k=>k==='bewd'||k==='alt').length;   // Alternative is named Blue-Eyes White Dragon on the field and in the GY
+
+function start(hand, deck){ return {hand:hand.slice(), deck:Object.assign({},deck), gy:[], field:[], st:[], fs:null, banished:[], ns:false, used:{}, sentGY:{}, endq:[], draws:0, log:[]}; }
+function toGY(S,k){ S.gy.push(k); S.sentGY[k]=(S.sentGY[k]||0)+1; if(k==='wsl') S.endq.push('wsl_now'); }
+function summon(S,k,how){ S.field.push(k); S.log.push({t:'summon',k,how}); onSummon(S,k,how); }
+function onSummon(S,k,how){
+  // Piercing the Darkness: if you Normal or Special Summon a non-Token Normal Monster: draw 1 (once per turn)
+  if(k==='bewd' && S.st.includes('piercing') && !S.used.piercing){ S.used.piercing=1; S.draws++; S.log.push({t:'draw',by:'piercing'}); }
+  // Abyss Dragon: if Special Summoned, while Blue-Eyes White Dragon is on the field or in the GY: add 1 Ritual Spell or Polymerization
+  if(k==='abyss' && how!=='normal' && how!=='tribute' && !S.used.abyss1 && (bewdLike(S,S.field)||bewdLike(S,S.gy))){
+    const opts=[]; if(deckHas(S,'ara')) opts.push('ara'); if(deckHas(S,'poly')) opts.push('poly');
+    if(opts.length){ S.used.abyss1=1; S.pend={t:'abyss1',opts}; }
+  }
+  if(k==='magnamhut' && how!=='normal') S.magEnd=1;
+}
+function resolvePend(S,pick){ const p=S.pend; delete S.pend;
+  if(p.t==='abyss1'){ fromDeck(S,pick); S.hand.push(pick); S.log.push({t:'add',k:pick,by:'abyss'}); }
+  if(p.t==='wsl'){ fromDeck(S,'bewd'); S.hand.push('bewd'); S.log.push({t:'add',k:'bewd',by:'wsl'}); }
+}
+
+/* every legal move from S: {card, src, say, pick (shown to Tate), go(S) } */
+function moves(S){
+  if(S.over) return [];
+  const M=[], H=S.hand, has=k=>H.includes(k), room=fieldN(S)<5, stRoom=S.st.length<5;
+  const add=(card,src,say,pick,go,from)=>M.push({card,src,say,pick,go,from});
+  if(S.pend){ for(const k of S.pend.opts) add('pend','pend','abyss_add',[k],T=>{resolvePend(T,k)}); return M; }
+  // Normal Summon (Level 4 or lower), Tribute Summon (5-6: one, 7+: two)
+  if(!S.ns) for(const k of [...new Set(H)]) if(MON.includes(k) && !NOSUMMON[k]){
+    const t = LV[k]<=4?0:LV[k]<=6?1:2;
+    if(t===0 && room) add(k,'hand','normal',null,T=>{rm(T.hand,k);T.ns=true;summon(T,k,'normal')});
+    if(t>0 && fieldN(S)>=t){ // the player chooses which monsters to tribute
+      const F=S.field, combos=new Set();
+      for(let i=0;i<F.length;i++){ if(t===1) combos.add(F[i]); else for(let j=i+1;j<F.length;j++) combos.add([F[i],F[j]].sort().join('+')); }
+      for(const c of combos){ const tr=c.split('+'); add(k,'hand','tribute',tr,T=>{rm(T.hand,k);T.ns=true;tr.forEach(x=>{rm(T.field,x);toGY(T,x)});summon(T,k,'tribute')}); }
+    }
+  }
+  // Blue-Eyes Alternative White Dragon: reveal Blue-Eyes White Dragon in hand; once per turn this way
+  if(has('alt') && has('bewd') && room && !S.used.alt) add('alt','hand','alt',null,T=>{rm(T.hand,'alt');T.used.alt=1;summon(T,'alt','special')});
+  // The Melody of Awakening Dragon: discard 1 card; add up to 2 Dragons with 3000+ ATK and 2500- DEF from Deck
+  if(has('melody') && H.length>=2 && stRoom){
+    const rest=H.slice(); rest.splice(rest.indexOf('melody'),1); const disc=[...new Set(rest)];
+    const ok=MELODY_OK.filter(k=>deckHas(S,k)); const pairs=[];
+    for(let i=0;i<ok.length;i++){ pairs.push([ok[i]]); for(let j=i;j<ok.length;j++){ if(i===j&&S.deck[ok[i]]<2) continue; pairs.push([ok[i],ok[j]]); } }
+    for(const d of disc) for(const p of pairs) add('melody','hand','melody',[d,...p],T=>{rm(T.hand,'melody');rm(T.hand,d);toGY(T,d);p.forEach(k=>{fromDeck(T,k);T.hand.push(k)});toGY(T,'melody')});
+  }
+  // Advanced Ritual Art: Ritual Summon Chaos MAX (Level 8) from hand, sending Normal Monsters (Blue-Eyes White Dragon) from the Deck
+  if(has('ara') && has('chaosmax') && deckHas(S,'bewd') && room) add('ara','hand','ara',null,T=>{rm(T.hand,'ara');rm(T.hand,'chaosmax');fromDeck(T,'bewd');toGY(T,'bewd');toGY(T,'ara');summon(T,'chaosmax','ritual')});
+  // Trade-In: discard 1 Level 8 monster; draw 2
+  if(has('tradein')) for(const d of [...new Set(H.filter(k=>LV[k]===8))]) add('tradein','hand','tradein',[d],T=>{rm(T.hand,'tradein');rm(T.hand,d);toGY(T,d);T.draws+=2;toGY(T,'tradein')});
+  // Cards of Consonance: discard 1 Dragon Tuner with 1000 or less ATK; draw 2
+  if(has('consonance')) for(const d of ['wsa','wsl'].filter(has)) add('consonance','hand','consonance',[d],T=>{rm(T.hand,'consonance');rm(T.hand,d);toGY(T,d);T.draws+=2;toGY(T,'consonance')});
+  // Dragon Shrine: send 1 Dragon from Deck to GY; if it is a Dragon Normal Monster, you can send 1 more; 1 per turn
+  if(has('shrine') && !S.used.shrine){ const dr=DRAGON.filter(k=>k!=='tyrant'&&deckHas(S,k));
+    for(const a of dr){ if(a==='bewd'){ for(const b of dr.filter(k=>k!=='bewd'||S.deck.bewd>1)) add('shrine','hand','shrine',[a,b],T=>{rm(T.hand,'shrine');T.used.shrine=1;fromDeck(T,a);toGY(T,a);fromDeck(T,b);toGY(T,b);toGY(T,'shrine')}); }
+      add('shrine','hand','shrine',[a],T=>{rm(T.hand,'shrine');T.used.shrine=1;fromDeck(T,a);toGY(T,a);toGY(T,'shrine')}); } }
+  // Foolish Burial: send 1 monster from Deck to GY
+  if(has('foolish')) for(const k of MON.filter(k=>k!=='tyrant'&&deckHas(S,k))) add('foolish','hand','foolish',[k],T=>{rm(T.hand,'foolish');fromDeck(T,k);toGY(T,k);toGY(T,'foolish')});
+  // Dragon Ravine (Field Spell): activate; once per turn discard 1 card, send 1 Dragon from Deck to GY
+  if(has('ravine') && !S.fs) add('ravine','hand','ravine_on',null,T=>{rm(T.hand,'ravine');T.fs='ravine'});
+  if(S.fs==='ravine' && !S.used.ravine && H.length) for(const d of [...new Set(H)]) for(const k of DRAGON.filter(k=>k!=='tyrant'&&deckHas(S,k))) add('ravine','field','ravine',[d,k],T=>{T.used.ravine=1;rm(T.hand,d);toGY(T,d);fromDeck(T,k);toGY(T,k)});
+  // Silver's Cry: target 1 Dragon Normal Monster in GY; Special Summon it; 1 per turn
+  if(has('silver') && !S.used.silver && S.gy.includes('bewd') && room) add('silver','hand','silver',null,T=>{rm(T.hand,'silver');T.used.silver=1;rm(T.gy,'bewd');toGY(T,'silver');summon(T,'bewd','special')});
+  // Return of the Dragon Lords: target 1 Level 7 or 8 Dragon in GY; Special Summon it (not Chaos MAX: it must be Ritual Summoned first)
+  if(has('ret') && room) for(const k of [...new Set(S.gy.filter(k=>LV[k]>=7&&LV[k]<=8&&DRAGON.includes(k)&&k!=='chaosmax'&&k!=='alt'&&k!=='tyrant'))]) add('ret','hand','ret',[k],T=>{rm(T.hand,'ret');rm(T.gy,k);toGY(T,'ret');summon(T,k,'special')});
+  // Fusion Deployment: reveal Tyrant; Special Summon Blue-Eyes White Dragon (named on it) from hand or Deck; 1 per turn
+  if(has('fdeploy') && !S.used.fdeploy && room){ if(has('bewd')) add('fdeploy','hand','fdeploy',['bewd'],T=>{rm(T.hand,'fdeploy');T.used.fdeploy=1;rm(T.hand,'bewd');toGY(T,'fdeploy');summon(T,'bewd','special')},'hand');
+    if(deckHas(S,'bewd')) add('fdeploy','hand','fdeploy',['bewd'],T=>{rm(T.hand,'fdeploy');T.used.fdeploy=1;fromDeck(T,'bewd');toGY(T,'fdeploy');summon(T,'bewd','special')},'deck'); }
+  // Polymerization: Fusion Summon Blue-Eyes Tyrant Dragon (Blue-Eyes White Dragon + 1 Dragon) from hand or field
+  if(has('poly') && S.extra!==0){ const pool=[...H.filter(k=>k!=='poly').map(k=>({k,w:'hand'})),...S.field.map(k=>({k,w:'field'}))];
+    const be=pool.filter(x=>x.k==='bewd'||(x.k==='alt'&&x.w==='field'));
+    const seen={};
+    for(const a of be) for(const b of pool) if(b!==a && DRAGON.includes(b.k)){ const key=a.k+a.w+b.k+b.w; if(seen[key])continue; seen[key]=1;
+      const freed=(a.w==='field'?1:0)+(b.w==='field'?1:0); if(fieldN(S)-freed>=5) continue;
+      add('poly','hand','poly',[a.k,b.k],T=>{rm(T.hand,'poly');[a,b].forEach(x=>{rm(x.w==='hand'?T.hand:T.field,x.k);toGY(T,x.k)});toGY(T,'poly');T.extra=0;summon(T,'tyrant','fusion')}); } }
+  // Dictator of D.: (1) send 1 Blue-Eyes White Dragon from hand or Deck to GY: Special Summon this card from hand
+  if(has('dictator') && !S.used.dict1 && room){ if(has('bewd')) add('dictator','hand','dict1',['bewd'],T=>{rm(T.hand,'dictator');T.used.dict1=1;rm(T.hand,'bewd');toGY(T,'bewd');summon(T,'dictator','special')},'hand');
+    if(deckHas(S,'bewd')) add('dictator','hand','dict1',['bewd'],T=>{rm(T.hand,'dictator');T.used.dict1=1;fromDeck(T,'bewd');toGY(T,'bewd');summon(T,'dictator','special')},'deck'); }
+  // Dictator of D.: (2) discard 1 Blue-Eyes White Dragon or a card that mentions it; Special Summon 1 "Blue-Eyes" monster from GY
+  if(S.field.includes('dictator') && !S.used.dict2 && room){ const disc=[...new Set(H.filter(k=>MENTIONS_BEWD.includes(k)))];
+    for(const d of disc) for(const t of [...new Set(S.gy.concat([d]).filter(k=>['bewd','jet','abyss'].includes(k)))]) add('dictator','field','dict2',[d,t],T=>{T.used.dict2=1;rm(T.hand,d);toGY(T,d);rm(T.gy,t);summon(T,t,'special')}); }
+  // Bystial Magnamhut: banish 1 LIGHT or DARK monster from either GY; Special Summon this card from hand
+  if(has('magnamhut') && !S.used.mag1 && room) for(const t of [...new Set(S.gy.filter(k=>LIGHTDARK.includes(k)))]) add('magnamhut','hand','magnamhut',[t],T=>{rm(T.hand,'magnamhut');T.used.mag1=1;rm(T.gy,t);T.banished.push(t);summon(T,'magnamhut','special')});
+  if(S.gy.includes('wsa') && !S.used.wsa2) for(const t of [...new Set(S.gy.filter(k=>BLUEEYES.includes(k)&&k!=='tyrant'))]) add('wsa','gy','wsa2',[t],T=>{T.used.wsa2=1;rm(T.gy,'wsa');T.banished.push('wsa');rm(T.gy,t);T.hand.push(t)});
+  // Piercing the Darkness (Continuous Spell): put it on the field
+  if(has('piercing') && stRoom) add('piercing','hand','piercing',null,T=>{rm(T.hand,'piercing');T.st.push('piercing')});
+  // Set a Trap for the opponent's turn
+  for(const k of SETTRAP) if(has(k) && stRoom) add(k,'hand',k==='truelight'?'truelight':'settrap',null,T=>{rm(T.hand,k);T.st.push(k+'_set')});
+  return M;
+}
+function play(S,m){ const T=clone(S); m.go(T); T.log.push({t:'play',card:m.card,say:m.say,pick:m.pick});
+  // The White Stone of Legend: if sent to the GY, add Blue-Eyes White Dragon from Deck (resolved at once)
+  while(T.endq.includes('wsl_now')){ rm(T.endq,'wsl_now'); if(deckHas(T,'bewd')){ fromDeck(T,'bewd'); T.hand.push('bewd'); T.log.push({t:'add',k:'bewd',by:'wsl'}); } }
+  return T; }
+
+/* End Phase: White Stone of Ancients (sent to GY this turn) summons a Blue-Eyes from the Deck; Abyss adds a Level 8+ Dragon; Magnamhut adds a Dragon from Deck or GY */
+function endOptions(S){ const o={};
+  if(S.sentGY.wsa && S.gy.includes('wsa') && fieldN(S)<5){ o.wsa=['bewd','jet','abyss'].filter(k=>deckHas(S,k)); o.nwsa=Math.min(cnt(S.gy,'wsa'),S.sentGY.wsa,5-fieldN(S)); }
+  if(S.field.includes('abyss')) o.abyss=['bewd','chaosmax','jet','alt','abyss'].filter(k=>deckHas(S,k));
+  if(S.magEnd) o.mag=[...new Set([...DRAGON.filter(k=>k!=='magnamhut'&&k!=='tyrant'&&deckHas(S,k)),...S.gy.filter(k=>DRAGON.includes(k)&&k!=='magnamhut'&&k!=='tyrant')])];
+  return o; }
+function endTurn(S,choice){ const T=clone(S); const o=endOptions(T); T.log.push({t:'end'});
+  const pickBest=(list,f)=>list.length?(choice&&choice[f]&&list.includes(choice[f])?choice[f]:list[0]):null;
+  if(o.wsa&&o.wsa.length) for(let n=0;n<o.nwsa;n++){ const av=['bewd','jet','abyss'].filter(k=>deckHas(T,k)); if(!av.length||fieldN(T)>=5) break; const want=choice&&choice.wsa?[].concat(choice.wsa)[n]:null; const k=want&&av.includes(want)?want:av[0]; fromDeck(T,k); T.log.push({t:'end_wsa',k}); summon(T,k,'special'); if(T.pend){ const a=T.pend.opts.includes('ara')?'ara':T.pend.opts[0]; resolvePend(T,a); } }
+  const ab=endOptions(T).abyss; if(ab&&ab.length&&(bewdLike(T,T.field)||bewdLike(T,T.gy))){ const k=(choice&&choice.abyss&&ab.includes(choice.abyss))?choice.abyss:(T.hand.includes('ara')&&ab.includes('chaosmax')?'chaosmax':ab[0]); fromDeck(T,k); T.hand.push(k); T.log.push({t:'end_abyss',k}); }
+  if(o.mag&&o.mag.length){ const k=pickBest(o.mag,'mag'); if(T.gy.includes(k)) rm(T.gy,k); else fromDeck(T,k); T.hand.push(k); T.log.push({t:'end_mag',k}); }
+  if(T.pend) delete T.pend; T.over=true; return T; }
+
+/* how strong the board is at the end of the turn: monsters by ATK, then what is ready for their turn and the next */
+function score(S){ let v=0; S.field.forEach(k=>v+=ATK[k]);
+  if(S.field.includes('tyrant')) v+=400;   // Tyrant: unaffected by Traps, attacks every monster
+  const hv=S.hand.map(k=> HANDTRAP.includes(k)?900 : k==='imperm'?(S.field.length||S.st.length?300:700) : (k==='ara'&&S.hand.includes('chaosmax'))||(k==='chaosmax'&&S.hand.includes('ara'))?700 : 150);
+  for(let i=0;i<(S.draws-(S.drawnN||0));i++) hv.push(450);
+  /* hand limit: 6 at the End Phase */ hv.sort((a,b)=>b-a).slice(0,6).forEach(x=>v+=x);
+  S.st.forEach(k=>v+= k==='imperm_set'?1000 : k.endsWith('_set')?800 : k==='piercing'?200:0); if(S.fs) v+=200; return v; }
+
+/* the strongest line it can find: depth-first over every legal move, End Phase choices tried each way */
+function best(S0, limit){ limit=limit||60000; let nodes=0, top={v:-1,line:[],end:null}; const seen=new Map();
+  const key=S=>[S.hand.slice().sort().join(','),S.field.slice().sort().join(','),S.gy.slice().sort().join(','),S.st.slice().sort().join(','),S.fs,S.ns,JSON.stringify(S.used),S.draws,S.magEnd?1:0,S.pend?S.pend.opts.join():'' ,S.extra].join('|');
+  function finish(S,line){ const o=endOptions(S); const alts=[{}];
+    for(const f of ['wsa','abyss','mag']) if(o[f]&&o[f].length>1){ const n=[]; const vals=f==='wsa'&&o.nwsa>1?o.wsa.flatMap(a=>o.wsa.map(b=>[a,b])):o[f]; for(const a of alts) for(const k of vals) n.push(Object.assign({},a,{[f]:k})); alts.splice(0,alts.length,...n); }
+    for(const c of alts){ const E=endTurn(S,c), v=score(E); if(v>top.v) top={v,line:line.slice(),end:c,E}; } }
+  (function dfs(S,line){ if(++nodes>limit) return; const k=key(S); if(seen.has(k)&&seen.get(k)<=line.length) return; seen.set(k,line.length);
+    if(!S.pend) finish(S,line); for(const m of moves(S)) { line.push(m); dfs(play(S,m),line); line.pop(); } })(S0,[]);
+  top.nodes=nodes; return top; }
+
+/* deal from the 47-card deck */
+function deal(DECK,n,rand){ rand=rand||Math.random; const pool=Object.entries(DECK).flatMap(([k,v])=>Array(v).fill(k));
+  for(let i=pool.length-1;i>0;i--){const j=rand()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+  const hand=pool.slice(0,n), deck=Object.assign({},DECK); hand.forEach(k=>deck[k]--); return {hand,deck,pool:pool.slice(n)}; }
+const bestEnd=S=>{const o=endOptions(S);let alts=[{}];for(const f of ['wsa','abyss','mag'])if(o[f]&&o[f].length>1){const n=[];const vals=f==='wsa'&&o.nwsa>1?o.wsa.flatMap(a=>o.wsa.map(b=>[a,b])):o[f];for(const a of alts)for(const k of vals)n.push(Object.assign({},a,{[f]:k}));alts=n}let b=null,bv=-1;for(const c of alts){const v=score(endTurn(S,c));if(v>bv){bv=v;b=c}}return b};
+return {bestEnd,start,moves,play,endTurn,endOptions,best,score,deal,LV,ATK,MON,HANDTRAP,SETTRAP,NOSUMMON};
+})();
+if(typeof module!=='undefined') module.exports=FP;
+
+window.FP_LINES={"normal": "Normal Summon.", "tribute": "Tribute Summon. Pick the monsters to tribute.", "alt": "Blue-Eyes Alternative. Show the Blue-Eyes in your hand, and it is Special Summoned.", "melody": "The Melody of Awakening Dragon. Discard one card, then add up to two strong dragons from your Deck.", "ara": "Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard, and Ritual Summon Chaos MAX.", "tradein": "Trade-In. Discard a level eight monster, and draw two cards.", "consonance": "Cards of Consonance. Discard a White Stone, and draw two cards.", "shrine": "Dragon Shrine. Send a dragon from your Deck to the Graveyard. If it is Blue-Eyes, you can send one more.", "foolish": "Foolish Burial. Send a monster from your Deck to the Graveyard.", "ravine_on": "Dragon Ravine goes on the field. Tap it to use it.", "ravine": "Dragon Ravine. Discard a card, and send a dragon from your Deck to the Graveyard.", "silver": "Silver's Cry. Blue-Eyes comes back from the Graveyard.", "ret": "Return of the Dragon Lords. A level eight dragon comes back from the Graveyard.", "fdeploy": "Fusion Deployment. Show Tyrant Dragon, and Special Summon a Blue-Eyes from your hand or Deck.", "poly": "Polymerization. Blue-Eyes and another dragon make Blue-Eyes Tyrant Dragon.", "dict1": "Dictator of D. Send a Blue-Eyes to the Graveyard, and Special Summon Dictator.", "dict2": "Dictator's second effect. Discard a Blue-Eyes card, and bring a Blue-Eyes back from the Graveyard.", "magnamhut": "Bystial Magnamhut. Banish a light or dark monster from a Graveyard, and Special Summon Magnamhut from your hand. At the end of the turn, add a dragon to your hand.", "piercing": "Piercing the Darkness. When you summon a Blue-Eyes White Dragon, draw a card.", "truelight": "True Light. Set it now. From their turn on, it can Special Summon a Blue-Eyes.", "settrap": "Set it face down for their turn.", "abyss_add": "Abyss Dragon adds a card from your Deck to your hand.", "end_wsa": "End Phase. The White Stone of Ancients summons a Blue-Eyes from your Deck.", "end_abyss": "End Phase. Abyss Dragon adds a level eight dragon to your hand.", "end_mag": "End Phase. Magnamhut adds a dragon to your hand.", "wsl": "The White Stone of Legend went to the Graveyard. Add a Blue-Eyes White Dragon from your Deck.", "draw": "Draw.", "handtrap": "Keep this one in your hand for their turn.", "r_alt": "Alternative needs a Blue-Eyes White Dragon in your hand to show.", "r_ara": "Advanced Ritual Art needs Chaos MAX in your hand.", "r_chaosmax": "Chaos MAX needs Advanced Ritual Art to Ritual Summon it.", "r_tradein": "Trade-In needs a level eight monster in your hand to discard.", "r_consonance": "Cards of Consonance needs a White Stone in your hand to discard.", "r_melody": "Melody needs another card in your hand to discard.", "r_silver": "Silver's Cry needs a Blue-Eyes White Dragon in your Graveyard.", "r_ret": "Return of the Dragon Lords needs a level seven or eight dragon in your Graveyard.", "r_poly": "Polymerization needs a Blue-Eyes White Dragon and another dragon, in your hand or on the field.", "r_magnamhut": "Magnamhut needs a light or dark monster in a Graveyard to banish.", "r_tribute": "This monster needs monsters on the field to tribute.", "r_jet": "Jet Dragon needs two monsters to tribute, or a card on the field to be destroyed.", "r_abyss": "This dragon needs two monsters to tribute, or another card to bring it out.", "r_once": "You have already used that this turn.", "r_ns": "You have already Normal Summoned this turn.", "r_none": "You can't use that one right now.", "g_new": "Here is your hand. What will you play first?", "g_pick": "Pick one.", "g_best": "Great play. That is the best line I know for this hand.", "g_good": "Good play. There is an even stronger line. Tap Watch to see it.", "g_watch": "Watch the best line for this hand.", "g_end": "End of your turn.", "free": "Free play", "wsa2": "The White Stone of Ancients. Banish it from the Graveyard, and add a Blue-Eyes from your Graveyard to your hand."};
+/* == PART: free play screen (1.7) == */
+const FPL=window.FP_LINES||{};
+const fpSay=k=>say(FPL[k]||'');
+const FP_REASON=(S,k)=>{ const H=S.hand;
+  if(FP.HANDTRAP.includes(k)) return 'handtrap';
+  if(k==='alt') return S.used.alt?'r_once':'r_alt';
+  if(k==='ara') return 'r_ara'; if(k==='chaosmax') return 'r_chaosmax';
+  if(k==='tradein') return 'r_tradein'; if(k==='consonance') return 'r_consonance';
+  if(k==='melody') return 'r_melody'; if(k==='silver') return S.used.silver?'r_once':'r_silver';
+  if(k==='ret') return 'r_ret'; if(k==='poly') return 'r_poly'; if(k==='magnamhut') return S.used.mag1?'r_once':'r_magnamhut';
+  if(k==='jet') return 'r_jet'; if(k==='abyss'||k==='tyrant') return 'r_abyss';
+  if(k==='shrine'||k==='fdeploy'||k==='dictator') return 'r_once';
+  if(FP.MON.includes(k)) return S.ns?'r_ns':(FP.LV[k]>4?'r_tribute':'r_none');
+  return 'r_none'; };
+const FP_TAG={tribute:['tribute','tribute'],wsa2:['to hand'],melody:['discard','add','add'],tradein:['discard'],consonance:['discard'],shrine:['to Graveyard','to Graveyard'],foolish:['to Graveyard'],ravine:['discard','to Graveyard'],ret:['bring back'],fdeploy:['summon'],poly:['fuse','fuse'],dict1:['to Graveyard'],dict2:['discard','bring back'],magnamhut:['banish'],abyss_add:['add']};
+const FP_OPT={normal:'Normal Summon',tribute:'Tribute Summon',dict1:'Special Summon Dictator',dict2:'Second effect'};
+function startFree(){ const my=run,P=$('#panel'); $('#barTitle').textContent='Free play';
+  let S,S0,pool,bestP=null,busy=false;
+  P.innerHTML=`<div class="row"><button class="ibtn" id="fpNew" aria-label="New hand" style="width:auto;padding:0 12px;font-weight:900">New hand</button><span style="flex:1"></span><button class="ibtn" id="fpWatch" aria-label="Watch the best line" style="width:auto;padding:0 12px;font-weight:900" disabled>Watch</button></div>
+   <p class="cap" id="fpcap">Tap a card to play it.</p><div class="act"><button class="big m1" id="fpEnd" style="flex:1">End turn</button></div><div id="fppick" class="fppick" hidden></div>`;
+  /* the table follows the state: every card is moved to where the state says it is */
+  const where=T=>{ const w=[]; T.hand.forEach(k=>w.push([k,'hand'])); T.field.forEach((k,i)=>w.push([k,'m'+(i+1)])); T.st.forEach((k,i)=>w.push([k.replace('_set',''),'s'+(i+1),k.endsWith('_set')])); if(T.fs) w.push([T.fs,'s5']); T.gy.forEach(k=>w.push([k,'gy'])); T.banished.forEach(k=>w.push([k,'gone'])); return w; };
+  async function sync(T){ const want=where(T), free=cards.slice(), moves=[];
+    for(const [k,loc,down] of want){ let i=free.findIndex(c=>c.k===k&&c.loc===loc); if(i<0) i=free.findIndex(c=>c.k===k);
+      let c; if(i>=0){ c=free.splice(i,1)[0]; } else { c=spawn(k,k==='tyrant'?'ex':'dk'); c.down=false; }
+      if(c.loc!==loc||!!c.down!==!!down){ c.down=!!down; moves.push(c); c.loc=loc; c.o=++seq; } }
+    free.forEach(c=>{c.el.remove();cards.splice(cards.indexOf(c),1)});
+    if(moves.length){ layout(); sfx.whoosh(); moves.forEach(c=>setTimeout(()=>face(c),230)); await wait(760); } }
+  function drawReal(T){ let n=T.draws-(T.drawnN||0); while(n-->0){ const i=pool.findIndex(k=>T.deck[k]>0); if(i<0) break; const k=pool.splice(i,1)[0]; T.deck[k]--; T.hand.push(k); T.drawnN=(T.drawnN||0)+1; (T.drawnCards=T.drawnCards||[]).push(k); } }
+  /* judged like the search judges: a drawn card still in hand counts as an unknown draw, so luck of the draw neither helps nor hurts the verdict */
+  const fair=T=>{ const U=JSON.parse(JSON.stringify(T)); for(const k of (U.drawnCards||[])){ const i=U.hand.indexOf(k); if(i>=0){ U.hand.splice(i,1); U.drawnN--; } } return FP.score(U); };
+  async function doMove(m){ busy=true; unpoint(); await fpSay(m.say); if(my!==run) return; let T=FP.play(S,m); const d0=S.draws;
+    const wsl=T.log.slice(S.log.length).some(e=>e.t==='add'&&e.by==='wsl');
+    await sync(T); if(my!==run) return; if(wsl){ await fpSay('wsl'); }
+    if(T.draws>d0){ drawReal(T); await fpSay('draw'); await sync(T); }
+    S=T; if(S.pend){ await fpSay('abyss_add'); showPick(FP.moves(S)); return; } busy=false; }
+  function showPick(ms){ const box=$('#fppick'); busy=true;
+    box.innerHTML=`<p class="fphead">Pick one</p>`+ms.map((m,i)=>`<button class="fpopt" data-i="${i}">${m.pick?m.pick.map((k,j)=>`<span class="fpc"><img src="${img(k)}" alt="${NAME[k]||k}"><small>${m.tag&&j===0?m.tag:(FP_TAG[m.say]||[])[j]||''}${m.from&&j===0?' from '+(m.from==='deck'?'Deck':'hand'):''}</small></span>`).join(''):`<span class="fpc"><img src="${img(m.card)}" alt=""><small>${FP_OPT[m.say]||''}</small></span>`}</button>`).join('')+(S.pend?'':`<button class="ibtn fpx" id="fpCancel" aria-label="Cancel">✕</button>`);
+    box.hidden=false; fpSay('g_pick');
+    $$('#fppick .fpopt').forEach(b=>b.onclick=async()=>{ sfx.tap(); const m=ms[+b.dataset.i]; if(m.say==='__stage'){ return m.next.length===1?(box.hidden=true,doMove(m.next[0])):showPick(m.next); } box.hidden=true; await doMove(m); });
+    const cx=$('#fpCancel'); if(cx) cx.onclick=()=>{ box.hidden=true; busy=false; }; }
+  onCardTap=async c=>{ if(busy||S.over) return; sfx.tap();
+    const src=c.loc==='hand'?'hand':c.loc==='gy'?'gy':'field'; const key=c.k==='ravine'?'ravine':c.k;
+    const ms=FP.moves(S).filter(m=>(src==='gy'||m.card===key)&&m.src===src);
+    if(!ms.length){ c.el.classList.remove('bad'); void c.el.offsetWidth; c.el.classList.add('bad'); sfx.no(); busy=true;
+      const r=src==='gy'?'r_none':src==='field'&&c.k!=='dictator'&&c.k!=='ravine'?'r_none':FP_REASON(S,c.k); await fpSay(r); if(r==='handtrap'&&EFF[c.k]) await say(EFF[c.k]); busy=false; return; }
+    if(ms.length===1) return doMove(ms[0]);
+    /* many choices (Melody): first which card to discard or send, then the rest */
+    if(ms.length>8&&ms.every(m=>m.pick)){ const firsts=[...new Set(ms.map(m=>m.pick[0]))];
+      if(firsts.length>1) return showPick(firsts.map(f=>({card:key,say:'__stage',pick:[f],tag:(FP_TAG[ms[0].say]||[])[0],next:ms.filter(m=>m.pick[0]===f)}))); }
+    showPick(ms); };
+  async function deal(){ busy=true; clearTable(); $('#fppick').hidden=true; $('#fpWatch').disabled=true; bestP=null;
+    let d=FP.deal(DECK,5); if(window.__fpHand){ const h=window.__fpHand, dk=Object.assign({},DECK); h.forEach(k=>dk[k]--); d={hand:h.slice(),deck:dk,pool:d.pool.concat(d.hand).filter(()=>true)}; window.__fpHand=null; }   /* a fixed hand: tests only */
+    pool=d.pool; S=FP.start(d.hand,d.deck); S0=JSON.parse(JSON.stringify(S));
+    for(const k of d.hand){ if(my!==run) return; const c=spawn(k); await wait(30); c.o=++seq; c.loc='hand'; layout(); sfx.whoosh(); setTimeout(()=>face(c),150); await wait(200); }
+    $('#fpcap').textContent='Going first. Tap a card to play it, then End turn.';
+    setTimeout(()=>{ if(my===run){ bestP=FP.best(S0); } },60);
+    await fpSay('g_new'); busy=false; }
+  async function endTurn(){ if(busy||S.over) return; busy=true; sfx.tap(); await fpSay('g_end'); if(my!==run) return;
+    const before=S; S=FP.endTurn(S,FP.bestEnd(S));
+    for(const e of S.log.slice(before.log.length)){ if(e.t==='end_wsa'){ await fpSay('end_wsa'); await sync(S); } if(e.t==='end_abyss'){ await fpSay('end_abyss'); await sync(S); } if(e.t==='end_mag'){ await fpSay('end_mag'); await sync(S); } }
+    await sync(S); if(my!==run) return;
+    if(!bestP) bestP=FP.best(S0); const mine=fair(S), top=bestP.v;
+    if(mine>=top-50){ sfx.win(); bubble(true,'Best line!'); addStar(); $('#fpcap').textContent='Great play: the best line I know for this hand. New hand for another.'; await fpSay('g_best'); }
+    else{ bubble(true,'Good!'); $('#fpcap').textContent='Good play. Tap Watch to see an even stronger line.'; $('#fpWatch').disabled=false; await fpSay('g_good'); }
+    try{ window.countPart&&window.countPart(mine>=top-50?'free-best':'free-done'); }catch(e){} busy=false; }
+  async function watch(){ if(busy||!bestP) return; busy=true; sfx.tap(); $('#fpWatch').disabled=true; await fpSay('g_watch'); if(my!==run) return;
+    clearTable(); S=JSON.parse(JSON.stringify(S0)); await sync(S);
+    for(const m0 of bestP.line){ if(my!==run) return; const m=FP.moves(S).find(x=>x.card===m0.card&&x.say===m0.say&&JSON.stringify(x.pick)===JSON.stringify(m0.pick)&&x.from===m0.from&&x.src===m0.src); if(!m) break;
+      const t=cards.find(c=>c.k===(m.card==='pend'?'abyss':m.card)); if(t){ t.el.classList.add('glow'); pointAt(t); await wait(900); unpoint(); }
+      await fpSay(m.say); S=FP.play(S,m); await sync(S); }
+    await fpSay('g_end'); const before=S; S=FP.endTurn(S,bestP.end);
+    for(const e of S.log.slice(before.log.length)){ if(e.t==='end_wsa'){ await fpSay('end_wsa'); await sync(S); } if(e.t==='end_abyss'){ await fpSay('end_abyss'); await sync(S); } if(e.t==='end_mag'){ await fpSay('end_mag'); await sync(S); } }
+    await sync(S); $('#fpcap').textContent='That is the best line I know. New hand for another.'; busy=false; }
+  $('#fpNew').onclick=()=>{ if(busy) return; sfx.tap(); deal(); };
+  $('#fpEnd').onclick=endTurn; $('#fpWatch').onclick=watch;
+  window.__fp={get S(){return S},get best(){return bestP},get busy(){return busy},tap(k,src){const c=cards.find(c=>c.k===k&&(src==='hand'?c.loc==='hand':(c.loc!=='hand'&&c.loc!=='gy')));if(c)c.el.click();return !!c}};   /* read by the tests only */
+  deal(); }
 
 /* a shared link may carry ?v=n only so chat apps fetch a fresh preview: tidy it off, so a bookmark or home-screen icon keeps the plain address */
 try{if(location.search)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
