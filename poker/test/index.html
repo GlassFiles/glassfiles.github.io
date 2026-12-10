@@ -2671,7 +2671,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.34';
+var VERSION='16.35';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -4311,7 +4311,13 @@ function dbCalc(d){if(d.calc)return d.calc;var seats=Object.keys(d.holes).map(Nu
  /* at the end, with the five cards that came or would have come: your hand against the best hand still in */
  var still=seats.filter(function(q){return q!==0&&d.out[q]===9}),my=PK.best(d.holes[0].concat(d.b5)),bestO=null;
  still.forEach(function(q){var h=PK.best(d.holes[q].concat(d.b5));if(!bestO||h.score>bestO.h.score)bestO={q:q,h:h}});
- d.calc={line:line,dash:dash,lastK:lastK,my:my,bestO:bestO,early:lastK<3};return d.calc}
+ /* 16.35 (Guy 10 Dec 2026 14:27: "the advice ... is based on not knowing the other cards, so it won't sync up ... maybe we need both lines ... a shaded area"): your chance as you saw it, against as many unknown hands as were in, on the board of each street you played */
+ var saw=[];for(k=0;k<=Math.min(lastK,f<9?f:3);k++){var nk=seats.filter(function(q){return d.out[q]>=k}).length;saw[k]=dbSaw(d.holes[0],d.b5.slice(0,[0,3,4,5][k]),Math.max(1,nk-1),seed+30+k)}
+ d.calc={line:line,dash:dash,lastK:lastK,my:my,bestO:bestO,early:lastK<3,saw:saw};return d.calc}
+function dbSaw(hole,board,n,seed){var used={},rest=[],i,j,w=0,N=500,rng=PK.rng32(seed>>>0);hole.concat(board).forEach(function(c){used[c]=1});for(i=0;i<52;i++)if(!used[i])rest.push(i);
+ for(var t=0;t<N;t++){var r=rest.slice(),need=2*n+5-board.length,q;for(q=0;q<need;q++){var z=q+Math.floor(rng()*(r.length-q)),y=r[q];r[q]=r[z];r[z]=y}
+  var bd=board.concat(r.slice(2*n,2*n+5-board.length)),me=PK.best(hole.concat(bd)).score,top=-1,tie=0;for(q=0;q<n;q++){var o=PK.best([r[2*q],r[2*q+1]].concat(bd)).score;if(o>top){top=o;tie=1}else if(o===top)tie++}
+  if(me>top)w+=1;else if(me===top)w+=1/(tie+1)}return w/N}
 function dbCards(cs){return cs.map(mini).join('')}
 /* 16.29 (Guy 10 Dec 2026 12:17: "I can't see what hands the other players have here"): every player's cards in the replay, in the colour of his line, with his best hand on the five cards or the street he folded */
 /* 16.34 (Guy 10 Dec 2026 14:17: "it says pair next to it, but Faen didn't have a pair ... it's because there's a pair on the board"): a pair or two pair made only by the board is named as the board's */
@@ -4327,6 +4333,10 @@ function dbChart(d,c,cut){if(cut==null)cut=3;var W=320,H=150,L=34,R=92,T=10,B=24
  [0,.5,1].forEach(function(v){o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+ys(v)+'" y2="'+ys(v)+'" stroke="rgba(255,255,255,.18)"/><text x="'+(L-4)+'" y="'+(ys(v)+4)+'" text-anchor="end" font-size="10" fill="rgba(255,255,255,.7)">'+Math.round(v*100)+'%</text>'});
  for(var k=0;k<4;k++)o+='<text x="'+xs(k)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.8)"'+(k>c.lastK?' opacity=".55"':'')+'>'+DBST[k]+'</text>';
  var lab=[];
+ if(c.saw&&c.saw.length){var sp=[],kp=[],kk;for(kk=0;kk<=cut&&kk<c.saw.length;kk++)if(c.saw[kk]!=null&&c.line[0][kk]!=null){sp.push([xs(kk),ys(c.saw[kk])]);kp.push([xs(kk),ys(c.line[0][kk])])}
+  if(sp.length){if(sp.length>1)o+='<polygon points="'+sp.concat(kp.slice().reverse()).map(function(p){return p[0]+','+p[1]}).join(' ')+'" fill="rgba(255,212,81,.18)"/>';else o+='<line x1="'+sp[0][0]+'" x2="'+sp[0][0]+'" y1="'+sp[0][1]+'" y2="'+kp[0][1]+'" stroke="rgba(255,212,81,.45)" stroke-width="8" stroke-linecap="round"/>';
+   o+='<polyline class="dl" fill="none" stroke="#ffe9a0" stroke-width="1.8" stroke-dasharray="2 3" points="'+sp.map(function(p){return p[0]+','+p[1]}).join(' ')+'"/>';sp.forEach(function(p){o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.5" fill="#ffe9a0"/>'});
+   var se=sp[sp.length-1],kl=Math.min(cut,c.saw.length-1);lab.push({y:se[1],q:-1,t:'You, as you saw it '+Math.round(c.saw[kl]*100)+'%',col:'#ffe9a0'})}}
  seats.slice().sort(function(a,b){return (a===0)-(b===0)}).forEach(function(q){var col=DBCOL[q%6],pts=[],ln=c.line[q];for(var k=0;k<=cut;k++)if(ln[k]!=null)pts.push([xs(k),ys(ln[k]),ln[k],k]);if(!pts.length)return;
   o+='<polyline class="dl" fill="none" stroke="'+col+'" stroke-width="'+(q===0?3.5:2)+'" stroke-linejoin="round" points="'+pts.map(function(p){return p[0]+','+p[1]}).join(' ')+'"/>';
   pts.forEach(function(p){o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(q===0?3.5:2.5)+'" fill="'+col+'"/>'});
@@ -4369,7 +4379,7 @@ function dbHTML(){try{var d=ui.dbf;if(!ui.coach||!d||ui.dbShown===false)return '
  var ac=d.acts.filter(function(a){return a.adv}),ok=ac.filter(function(a){return a.ok}).length;
  var chips=d.acts.map(function(a){return '<span class="dbc '+(a.adv?(a.ok?'ok':'no'):'')+'">'+DBST[a.k].toUpperCase()+' '+esc(String(a.type).toUpperCase())+(a.adv?(a.ok?' ✓':' ✗ coach: '+esc(String(a.adv).toUpperCase())):'')+'</span>'}).join('');
  var rest='';
- return d._h='<div class="dbx" data-db="1">'+(d.steps&&d.steps.length?'<button class="btn gold wtgo" data-wt="go">'+I('say')+'EXPLAIN STEP BY STEP</button>':'')+'<div class="dbh">HAND REPLAY <span>everyone’s chance to win at each stage, with all the cards known</span></div>'+dbChart(d,c)+dbHands(d,c)+(c.dash?'<div class="dbr">Dashed gold: your cards if you had not folded. The other lines are the real hand.</div>':'')+rest+say.filter(Boolean).map(function(x){return '<div class="dbs">'+x+'</div>'}).join('')+(d.acts.length?'<div class="dbcs">'+(ac.length?'<span class="dbt">You followed the coach '+ok+' of '+ac.length+'</span>':'')+chips+'</div>':'')+'</div>'}catch(e){return ''}}
+ return d._h='<div class="dbx" data-db="1">'+(d.steps&&d.steps.length?'<button class="btn gold wtgo" data-wt="go">'+I('say')+'EXPLAIN STEP BY STEP</button>':'')+'<div class="dbh">HAND REPLAY <span>everyone’s chance to win at each stage, with all the cards known</span></div>'+dbChart(d,c)+dbHands(d,c)+'<div class="dbr">Pale dotted line: your chance as you saw it, not knowing their cards (what the coach goes by). The shading is the gap to the real chance, with every hand known.'+(c.dash?' Dashed gold: your cards if you had not folded.':'')+'</div>'+rest+say.filter(Boolean).map(function(x){return '<div class="dbs">'+x+'</div>'}).join('')+(d.acts.length?'<div class="dbcs">'+(ac.length?'<span class="dbt">You followed the coach '+ok+' of '+ac.length+'</span>':'')+chips+'</div>':'')+'</div>'}catch(e){return ''}}
 /* while you are out of a hand at the table: how it stands, live */
 function dbWatchHTML(){try{if(!ui.coach||!ui.multi||!ui.mv||!ui.ctl||ui.ctl.kind!=='local')return '';var v=ui.mv,t=ui.ctl._t();if(!t||!t.h||v.over||!v.seats[v.you].folded)return '';
  var h=t.h,ids=[],dead=[],i;for(i=0;i<h.hole.length;i++)if(h.hole[i]){dead=dead.concat(h.hole[i]);if(h.inHand[i]&&!h.folded[i])ids.push(i)}
