@@ -142,6 +142,9 @@ header{display:flex;align-items:center;gap:8px;min-height:52px}
 .dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:900 17px Cinzel,serif;background:rgba(255,255,255,.08);color:var(--mute)}
 .dot.now{background:var(--gold);color:#2a1a00;box-shadow:0 0 14px rgba(255,211,90,.8)}.dot.done{background:var(--go);color:#03321a}.dot.tap{cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.55)}.ibtn[disabled]{opacity:.35}
 .fast .card,.fast .ocard,.fast .finger{transition:none!important}
+/* 1.4 */.card.dim{opacity:.35;filter:grayscale(1)}.tile .solo{position:absolute;left:6px;bottom:6px;background:#ffd35a;color:#2a1a00;font:900 10px Nunito,sans-serif;padding:2px 6px;border-radius:6px}
+.answers.asleep .ans,#stage.asleep .card{filter:brightness(.55) saturate(.6);transition:filter .3s}
+.rdone{text-align:center;padding:10px 4px}.rdone b{font:900 28px Cinzel,serif;color:var(--gold)}.rdone p{font-size:20px;margin:6px 0 12px}
 #gate{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:3000;padding:18px 34px;font-size:22px}
 .cap{margin:10px 2px 0;color:var(--mute);font-size:15px;min-height:1.4em}
 .act{display:flex;gap:10px;margin-top:10px}
@@ -150,7 +153,7 @@ header{display:flex;align-items:center;gap:8px;min-height:52px}
 .ans{position:relative;border:0;border-radius:14px;min-height:78px;padding:6px 2px 4px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(143,216,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}
 .ans .th{display:flex}.ans .th img{width:30px;border-radius:3px}.ans .th img+img{margin-left:-12px}
 .ans b{position:absolute;top:4px;left:6px;font:900 18px Cinzel,serif;color:var(--gold)}
-.ans.right{background:var(--go);box-shadow:none}.ans.wrong{background:var(--no);box-shadow:none}
+.ans.right{background:var(--go);box-shadow:none}.ans{position:relative}.ans.right::after,.ans.wrong::after{position:absolute;top:2px;right:6px;font:900 26px system-ui;color:#fff;text-shadow:0 2px 3px #000}.ans.right::after{content:'\2713'}.ans.wrong::after{content:'\2717'}.ans.wrong{background:var(--no);box-shadow:none}
 .streak{display:flex;align-items:center;gap:4px;font-weight:900;font-size:18px;color:#ffb34d}
 </style>
   <div class="panel" id="panel"></div>
@@ -162,7 +165,7 @@ header{display:flex;align-items:center;gap:8px;min-height:52px}
 <script>window.CLIPS={"Combo 1. Chaos MAX now. Tap the glowing card.": "p01", "Combo 2. Melody. Tap the glowing card.": "p02", "Combo 3. Dragon Shrine. Tap the glowing card.": "p03", "Combo 4. White Stone. Tap the glowing card.": "p04", "Combo 5. Tyrant. Tap the glowing card.": "p05", "Combo 6. Dictator. Tap the glowing card.": "p06", "Combo 7. Dig. Tap the glowing card.": "p07", "Put Piercing the Darkness on the field.": "p08", "Advanced Ritual Art! Send a Blue-Eyes from your Deck to the Graveyard.": "p09", "Ritual Summon Blue-Eyes Chaos MAX Dragon! Four thousand attack.": "p10", "Attack! Piercing the Darkness gives Chaos MAX their attack too.": "p11", "The Melody of Awakening Dragon. Discard the White Stone. Add Chaos MAX and a Blue-Eyes from your Deck.": "p12", "Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard.": "p13", "Ritual Summon Chaos MAX! Four thousand attack.": "p14", "End of your turn. The White Stone in the Graveyard summons a Blue-Eyes from your Deck.": "p15", "Dragon Shrine. Send a Blue-Eyes and the White Stone from your Deck to the Graveyard.": "p16", "End of your turn. The White Stone summons Blue-Eyes Abyss Dragon from your Deck.": "p17", "Abyss Dragon adds Advanced Ritual Art to your hand.": "p18", "End Phase. Abyss Dragon adds Chaos MAX to your hand.": "p19", "Next turn! Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard.": "p20", "Foolish Burial. Send the White Stone from your Deck to the Graveyard.": "p21", "End of your turn. The White Stone summons a Blue-Eyes from your Deck.": "p22", "Next turn, Blue-Eyes attacks! Three thousand.": "p23", "Fusion Deployment. Show Blue-Eyes Tyrant Dragon from your Extra Deck. Then summon a Blue-Eyes from your Deck.": "p24", "Polymerization. Blue-Eyes and Jet Dragon make Blue-Eyes Tyrant Dragon!": "p25", "Tyrant attacks! Three thousand four hundred, and it hits every monster.": "p26", "Dictator of D. Send a Blue-Eyes from your Deck to the Graveyard, and summon Dictator.": "p27", "Discard Blue-Eyes Abyss Dragon.": "p28", "Dictator brings Blue-Eyes back from the Graveyard!": "p29", "Trade-In. Discard a Blue-Eyes.": "p30", "Draw two cards! Tap your Deck.": "p31", "Silver's Cry. Blue-Eyes comes back from the Graveyard!": "p32", "Tap the glowing card.": "p33", "They search their Deck for a card! Which card stops them?": "p34", "Their monster uses its effect! Which card stops them?": "p35", "They summon their fifth monster! Which card stops them?": "p36", "They start summoning monsters! Which card stops them?": "p37", "Combo done! Great duelling.": "z01", "Combos": "z02", "Which combo?": "z03", "Stop them!": "z04", "Voice on": "z05", "Going first. Five cards. Which combo can you start?": "z06", "Going second. Six cards. Which combo can you start?": "z07", "Yes! Combo 1. Chaos MAX now.": "z08", "Yes! Combo 2. Melody.": "z09", "Yes! Combo 3. Dragon Shrine.": "z10", "Yes! Combo 4. White Stone.": "z11", "Yes! Combo 5. Tyrant.": "z12", "Yes! Combo 6. Dictator.": "z13", "Yes! Combo 7. Dig.": "z14", "Yes! No combo in this hand.": "z15", "Not this time. This hand can do combo 1. Chaos MAX now. Look at the green cards.": "z16", "Not this time. This hand can do combo 2. Melody. Look at the green cards.": "z17", "Not this time. This hand can do combo 3. Dragon Shrine. Look at the green cards.": "z18", "Not this time. This hand can do combo 4. White Stone. Look at the green cards.": "z19", "Not this time. This hand can do combo 5. Tyrant. Look at the green cards.": "z20", "Not this time. This hand can do combo 6. Dictator. Look at the green cards.": "z21", "Not this time. This hand can do combo 7. Dig. Look at the green cards.": "z22", "Not this time. There is no combo in this hand.": "z23", "Yes! Ash Blossom stops a search, or a summon from the Deck.": "z24", "Yes! Infinite Impermanence stops a monster's effect.": "z25", "Yes! Nibiru: when they summon five monsters, it clears their field.": "z26", "Yes! Maxx C: when they summon, you draw.": "z27", "Not this one. For this, use Ash Blossom.": "z28", "Not this one. For this, use Infinite Impermanence.": "z29", "Not this one. For this, use Nibiru.": "z30", "Not this one. For this, use Maxx C.": "z31"};</script>
 <script>
 {
-const VERSION='1.3 (10 Dec 2026)';
+const VERSION='1.4 (10 Dec 2026)';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const NAME={bewd:'Blue-Eyes White Dragon',chaosmax:'Blue-Eyes Chaos MAX Dragon',abyss:'Blue-Eyes Abyss Dragon',jet:'Blue-Eyes Jet Dragon',alt:'Blue-Eyes Alternative White Dragon',wsa:'The White Stone of Ancients',wsl:'The White Stone of Legend',maiden:'Maiden with Eyes of Blue',dictator:'Dictator of D.',ash:'Ash Blossom',maxx:'Maxx C',nibiru:'Nibiru',magnamhut:'Bystial Magnamhut',melody:'The Melody of Awakening Dragon',ara:'Advanced Ritual Art',tradein:'Trade-In',shrine:'Dragon Shrine',called:'Called by the Grave',consonance:'Cards of Consonance',silver:"Silver's Cry",poly:'Polymerization',ret:'Return of the Dragon Lords',piercing:'Piercing the Darkness',ravine:'Dragon Ravine',foolish:'Foolish Burial',fdeploy:'Fusion Deployment',imperm:'Infinite Impermanence',truelight:'True Light',tyrant:'Blue-Eyes Tyrant Dragon'};
 const DECK={bewd:3,chaosmax:2,abyss:1,jet:2,alt:1,wsa:3,wsl:1,maiden:1,dictator:1,ash:2,maxx:1,nibiru:3,magnamhut:1,melody:3,ara:3,tradein:3,shrine:2,called:2,consonance:1,silver:1,poly:1,ret:1,piercing:1,ravine:1,foolish:1,fdeploy:1,imperm:3,truelight:1};
@@ -218,7 +221,7 @@ function combosIn(h){const c=k=>h.filter(x=>x===k).length, any=a=>a.find(k=>c(k)
  return out}
 
 /* == PART: player record (this device only) == */
-let rec={stars:0,done:{},best:0};try{rec=Object.assign(rec,JSON.parse(localStorage.getItem('bect.v1')||'{}'))}catch(e){}
+let rec={stars:0,done:{},best:0,solo:{}};try{rec=Object.assign(rec,JSON.parse(localStorage.getItem('bect.v1')||'{}'))}catch(e){}rec.solo=rec.solo||{};
 const save=()=>{try{localStorage.setItem('bect.v1',JSON.stringify(rec))}catch(e){}};
 function addStar(n=1){rec.stars+=n;save();$('#starN').textContent=rec.stars;const s=$('#stars');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
 $('#starN').textContent=rec.stars;
@@ -286,17 +289,17 @@ window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 $$('[data-go]').forEach(b=>b.onclick=()=>{sfx.tap();say(b.textContent.trim());go(b.dataset.go)});
 $('#homeBtn').onclick=()=>{sfx.tap();go('')};
 let run=0;
-function show(h){run++;stopVoice();clearTable();onCardTap=null;const og=$('#gate');if(og)og.remove();
- const combo=/^combo-([1-7])$/.exec(h);
+function show(h){run++;stage.classList.remove('asleep');stopVoice();clearTable();onCardTap=null;const og=$('#gate');if(og)og.remove();
+ const combo=/^(?:combo|solo)-([1-7])$/.exec(h),solo=/^solo-/.test(h);
  $('#home').hidden=!!h;$('#pick').hidden=h!=='combos';$('#play').hidden=!(combo||h==='which'||h==='stop');
  $('#homeBtn').hidden=!h;$('#barTitle').hidden=!h;$('#spacer').hidden=!!h;$('#foot').hidden=!!h&&h!=='combos';
  try{h&&window.countPart&&window.countPart(h)}catch(e){}
- const go2=()=>{if(h==='combos')drawPick();else if(combo)startCombo(+combo[1]);else if(h==='which')startWhich();else if(h==='stop')startStop()};
+ const go2=()=>{if(h==='combos')drawPick();else if(combo)startCombo(+combo[1],null,solo);else if(h==='which')startWhich();else if(h==='stop')startStop()};
  const ready=!voiceOn||(ac&&ac.state==='running')||(navigator.userActivation&&navigator.userActivation.isActive);
  if(h&&h!=='combos'&&!ready){const my=run,g=document.createElement('button');g.id='gate';g.className='big m1';g.textContent='Tap to start';document.body.appendChild(g);g.onclick=()=>{actx();preload();g.remove();if(my===run)go2()}}else go2();
  window.scrollTo(0,0)}
 function drawPick(){$('#barTitle').textContent='Combos';
- $('#pickTiles').innerHTML=COMBOS.map((c,i)=>`<button class="tile" data-c="${i+1}" aria-label="Combo ${i+1}: ${c.n}"><span class="num">${i+1}</span>${rec.done[i+1]?'<svg class="got" width="26" height="26" viewBox="0 0 24 24"><path fill="#ffd35a" stroke="#7a5200" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>':''}<span class="th">${c.th.map(k=>`<img src="${img(k)}" alt="">`).join('')}</span><span class="nm">${c.n}</span></button>`).join('');
+ $('#pickTiles').innerHTML=COMBOS.map((c,i)=>`<button class="tile" data-c="${i+1}" aria-label="Combo ${i+1}: ${c.n}"><span class="num">${i+1}</span>${rec.solo[i+1]?'<span class="solo" aria-label="Done on your own">ON MY OWN</span>':''}${rec.done[i+1]?'<svg class="got" width="26" height="26" viewBox="0 0 24 24"><path fill="#ffd35a" stroke="#7a5200" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>':''}<span class="th">${c.th.map(k=>`<img src="${img(k)}" alt="">`).join('')}</span><span class="nm">${c.n}</span></button>`).join('');
  $$('#pickTiles .tile').forEach(t=>t.onclick=()=>{sfx.tap();go('combo-'+t.dataset.c)})}
 
 /* == PART: lessons (Combo mode) == */
@@ -307,15 +310,15 @@ async function act(a){if(a[0]==='spawn'){const c=spawn(a[1]);await wait(40);awai
  else if(a[0]==='reveal'){const c=spawn(a[1],'ex');c.down=false;face(c);await wait(40);c.o=++seq;c.loc='show';layout();c.el.classList.add('show');sfx.zap();await wait(1800);c.el.classList.remove('show');c.loc='ex';layout();await wait(650)}}
 async function attack(c,hit){const r=rel(c.el),t=rel(zone('o3'));c.el.style.transform=`translate(${t.x}px,${t.y}px) scale(1.1)`;sfx.zap();await wait(560);burst(hit||'BOOM',t.x+t.w/2,t.y+t.h/2);await wait(400);place(c);await wait(650)}
 function dotsHtml(n,i){return`<div class="dots">${Array.from({length:n},(_,j)=>`<span class="dot ${j<i?'done':j===i?'now':''}">${j+1}</span>`).join('')}</div>`}
-async function startCombo(n,rp){const my=run,C=COMBOS[n-1];$('#barTitle').textContent=`Combo ${n}: ${C.n}`;
+async function startCombo(n,rp,solo){let hinted=false;const my=run,C=COMBOS[n-1];$('#barTitle').textContent=`Combo ${n}: ${C.n}`;
  C.hand.forEach(k=>{const c=spawn(k,'hand',k==='back');c.o=++seq;place(c,true)});
  let i=0,busy=true;const P=$('#panel');
  /* 1.3 (Guy 10 Dec 16.21: 'a replay button', 'perhaps for each step'): the round arrow shows the last step again; a green step number shows that step again */
  const draw=()=>{P.innerHTML=`<div class="row">${dotsHtml(C.steps.length,i)}<button class="ibtn" id="back1" aria-label="Show the last step again"${i?'':' disabled'}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button><button class="ibtn" id="again" aria-label="Hear it again"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></button></div><p class="cap">${i<C.steps.length?C.steps[i].say:'Combo done!'}</p>`;$('#again').onclick=()=>say(i<C.steps.length?C.steps[i].say:'Combo done! Great duelling.');
   $('#back1').onclick=()=>{if(i>0)replay(i-1)};$$('#panel .dot').forEach((d,j)=>{if(j<i){d.classList.add('tap');d.setAttribute('role','button');d.setAttribute('aria-label','Show step '+(j+1)+' again');d.onclick=()=>replay(j)}})};
- const replay=j=>{sfx.tap();run++;stopVoice();clearTable();onCardTap=null;zone('dk').onclick=null;startCombo(n,j)};
+ const replay=j=>{sfx.tap();run++;stopVoice();clearTable();onCardTap=null;zone('dk').onclick=null;startCombo(n,j,solo)};
  const target=()=>{const s=C.steps[i];if(s.tap==='deck')return zone('dk');return pick(s.tap,s.at)};
- const cue=()=>{unpoint();$$('.zone.glow').forEach(z=>z.classList.remove('glow'));const t=target();if(!t)return;if(t.el){if(t.loc==='gy'){t.o=++seq;layout()}t.el.classList.add('glow');setTimeout(()=>pointAt(t),RM?0:460)}else{t.classList.add('glow');pointAt(t)}};
+ const cue=(force)=>{unpoint();$$('.zone.glow').forEach(z=>z.classList.remove('glow'));const t=target();if(!t)return;if(solo&&!force)return;if(t.el){if(t.loc==='gy'){t.o=++seq;layout()}t.el.classList.add('glow');setTimeout(()=>pointAt(t),RM?0:460)}else{t.classList.add('glow');pointAt(t)}};
  const move=async()=>{const s=C.steps[i],c=s.tap==='deck'?null:target();unpoint();zone('dk').classList.remove('glow');if(c&&c.el)c.el.classList.remove('glow');
   for(const a of s.pre||[])await act(a);
   if(c&&s.to==='attack')await attack(c,s.hit);else if(c&&s.to)await moveTo(c,s.to);
@@ -323,38 +326,42 @@ async function startCombo(n,rp){const my=run,C=COMBOS[n-1];$('#barTitle').textCo
   return my===run};
  const next=async()=>{i++;draw();if(i<C.steps.length){await say(C.steps[i].say);if(my!==run)return;cue();busy=false}else finish()};
  const doStep=async()=>{busy=true;sfx.tap();if(!await move())return;next()};
- onCardTap=c=>{if(busy||i>=C.steps.length)return;const t=target();if(t&&t.el===c.el)doStep();else{c.el.classList.remove('bad');void c.el.offsetWidth;c.el.classList.add('bad');sfx.no();say('Tap the glowing card.')}};
+ onCardTap=c=>{if(busy||i>=C.steps.length)return;const t=target();if(t&&t.el===c.el)doStep();else{c.el.classList.remove('bad');void c.el.offsetWidth;c.el.classList.add('bad');sfx.no();if(solo){hinted=true;cue(true)}say('Tap the glowing card.')}};
  zone('dk').onclick=()=>{if(!busy&&i<C.steps.length&&C.steps[i].tap==='deck')doStep()};
- const finish=()=>{sfx.win();bubble(true,'Combo done!');say('Combo done! Great duelling.');const first=!rec.done[n];rec.done[n]=1;addStar(first?3:1);
-  P.insertAdjacentHTML('beforeend',`<div class="act"><button class="big m2" id="rep" style="flex:1">Again</button>${n<7?`<button class="big m1" id="nxt" style="flex:1">Combo ${n+1}</button>`:`<button class="big m1" id="nxt" style="flex:1">All combos</button>`}</div>`);
-  $('#rep').onclick=()=>{sfx.tap();show('combo-'+n)};$('#back1').onclick=()=>replay(C.steps.length-1);$('#nxt').onclick=()=>{sfx.tap();go(n<7?'combo-'+(n+1):'combos')}};
+ const finish=()=>{sfx.win();const clean=solo&&!hinted;bubble(true,clean?'On your own!':'Combo done!');say('Combo done! Great duelling.');const first=!rec.done[n];rec.done[n]=1;if(clean){const f2=!rec.solo[n];rec.solo[n]=1;addStar(f2?5:1)}else addStar(first?3:1);
+  P.insertAdjacentHTML('beforeend',`<div class="act"><button class="big m2" id="rep" style="flex:1">Again</button>${solo?'':`<button class="big m3" id="own" style="flex:1.3">On my own</button>`}${n<7?`<button class="big m1" id="nxt" style="flex:1">Combo ${n+1}</button>`:`<button class="big m1" id="nxt" style="flex:1">All combos</button>`}</div>`);
+  $('#rep').onclick=()=>{sfx.tap();show((solo?'solo-':'combo-')+n)};if($('#own'))$('#own').onclick=()=>{sfx.tap();go('solo-'+n)};$('#back1').onclick=()=>replay(C.steps.length-1);$('#nxt').onclick=()=>{sfx.tap();go(n<7?'combo-'+(n+1):'combos')}};
 
- if(rp==null){draw();await sayQ([`Combo ${n}. ${SN(C)}. Tap the glowing card.`,C.steps[0].say]);if(my!==run)return;cue();busy=false;return}
+ if(rp==null){draw();if(solo)bubble(true,'On your own');await sayQ(solo?[C.steps[0].say]:[`Combo ${n}. ${SN(C)}. Tap the glowing card.`,C.steps[0].say]);if(my!==run)return;cue();busy=false;return}
  /* replay: the steps before rp done at once and silently, then step rp shown and spoken, then on as normal */
  FAST=true;stage.classList.add('fast');let ok=true;try{for(;i<rp;i++){if(!await move()){ok=false;break}}}finally{FAST=false;stage.classList.remove('fast')}
- if(!ok||my!==run)return;layout();draw();await wait(250);await say(C.steps[i].say);if(my!==run)return;cue();await wait(1100);if(my!==run)return;sfx.tap();if(!await move())return;next()}
+ if(!ok||my!==run)return;layout();draw();await wait(250);await say(C.steps[i].say);if(my!==run)return;cue(true);await wait(1100);if(my!==run)return;sfx.tap();if(!await move())return;next()}
 mat.addEventListener('click',e=>{if(e.target.closest('[data-z="dk"]'))zone('dk').onclick&&zone('dk').onclick()});
+
+/* == PART: rounds (1.4): 8 turns, then a calm card; 'right first time' counted, never chips or time == */
+const ROUND=8;
+function roundDone(P,right,h){clearTable();sfx.win();bubble(true,'Round done');P.innerHTML=`<div class="rdone"><b>Round done</b><p>${right} of ${ROUND} right first time</p><div class="act"><button class="big m1" id="rAgain" style="flex:1">Play again</button><button class="big m2" id="rHome" style="flex:1">Home</button></div></div>`;$('#rAgain').onclick=()=>{sfx.tap();show(h)};$('#rHome').onclick=()=>{sfx.tap();go('')}}
 
 /* == PART: Which combo? game == */
 let streak=0;
 function startWhich(){$('#barTitle').textContent='Which combo?';const my=run,P=$('#panel');
  P.innerHTML=`<div class="row"><div class="streak" aria-label="In a row"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#ffb34d" d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span id="stk">${streak}</span></div><span style="flex:1"></span><button class="ibtn" id="d5" aria-label="Deal 5 cards (going first)" style="width:auto;padding:0 12px;font-weight:900">5 cards</button><button class="ibtn" id="d6" aria-label="Deal 6 cards (going second)" style="width:auto;padding:0 12px;font-weight:900">6 cards</button></div>
  <div class="answers">${COMBOS.map((c,i)=>`<button class="ans" data-a="${i+1}" aria-label="Combo ${i+1}"><b>${i+1}</b><span class="th">${c.th.map(k=>`<img src="${img(k)}" alt="">`).join('')}</span></button>`).join('')}<button class="ans" data-a="0" aria-label="No combo"><svg width="40" height="40" viewBox="0 0 24 24" stroke="#ff7a5c" stroke-width="3.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><p class="cap" id="wcap">Which combo can this hand start?</p>`;
- let size=5,hand=[],locked=true;
- const deal=async n=>{size=n;locked=true;clearTable();$$('.ans').forEach(a=>a.classList.remove('right','wrong'));const pool=Object.entries(DECK).flatMap(([k,v])=>Array(v).fill(k));for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+ let size=5,hand=[],locked=true,turns=0,firstRight=0;const nextHand=()=>{if(turns>=ROUND)roundDone(P,firstRight,'which');else deal(size)};
+ const deal=async n=>{size=n;locked=true;turns++;$('.answers').classList.add('asleep');clearTable();$$('.ans').forEach(a=>a.classList.remove('right','wrong'));const pool=Object.entries(DECK).flatMap(([k,v])=>Array(v).fill(k));for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
   hand=pool.slice(0,n);$('#wcap').textContent='Which combo can this hand start?';const sp=say(n===5?'Going first. Five cards. Which combo can you start?':'Going second. Six cards. Which combo can you start?');
-  for(const k of hand){if(my!==run)return;const c=spawn(k);await wait(30);c.o=++seq;c.loc='hand';layout();sfx.whoosh();setTimeout(()=>face(c),150);await wait(220)}await sp;if(my!==run)return;locked=false};
+  for(const k of hand){if(my!==run)return;const c=spawn(k);await wait(30);c.o=++seq;c.loc='hand';layout();sfx.whoosh();setTimeout(()=>face(c),150);await wait(220)}await sp;if(my!==run)return;locked=false;$('.answers').classList.remove('asleep')};
  $('#d5').onclick=()=>{sfx.tap();deal(5)};$('#d6').onclick=()=>{sfx.tap();deal(6)};
  $$('.ans').forEach(b=>b.onclick=async()=>{if(locked)return;locked=true;const a=+b.dataset.a,can=combosIn(hand),keys=Object.keys(can).map(Number);
   const right=a===0?keys.length===0:!!can[a];
   const light=ks=>{const used=new Set();ks.forEach(k=>{const c=cards.find(x=>x.k===k&&x.loc==='hand'&&!used.has(x));if(c){used.add(c);c.el.classList.add('pick')}})};
-  if(right){b.classList.add('right');sfx.win();streak++;rec.best=Math.max(rec.best,streak);addStar();$('#stk').textContent=streak;bubble(true,'Yes!');if(a)light(can[a]);
+  if(right){firstRight++;b.classList.add('right');sfx.win();streak++;rec.best=Math.max(rec.best,streak);addStar();$('#stk').textContent=streak;bubble(true,'Yes!');if(a)light(can[a]);
    $('#wcap').textContent=a?`Combo ${a}: ${COMBOS[a-1].n}`:'No combo in this hand.';await say(a?`Yes! Combo ${a}. ${SN(COMBOS[a-1])}.`:'Yes! No combo in this hand.');if(my!==run)return;
-   if(!RM){await wait(700);if(my===run)deal(size)}else{$('#wcap').textContent+=' Tap 5 cards or 6 cards for a new hand.'}}
+   if(!RM){await wait(700);if(my===run)nextHand()}else{$('#wcap').textContent+=' Tap 5 cards or 6 cards for a new hand.'}}
   else{b.classList.add('wrong');sfx.no();streak=0;$('#stk').textContent=0;bubble(false,'Not this time');
-   if(keys.length){const k=keys[0];light(can[k]);$(`.ans[data-a="${k}"]`).classList.add('right');say(`Not this time. This hand can do combo ${k}. ${SN(COMBOS[k-1])}. Look at the green cards.`);$('#wcap').textContent=`This hand can do combo ${k}: ${COMBOS[k-1].n}. Tap the mat for a new hand.`}
-   else{$('.ans[data-a="0"]').classList.add('right');say('Not this time. There is no combo in this hand.');$('#wcap').textContent='No combo in this hand. Tap the mat for a new hand.'}
-   const next=()=>{stage.removeEventListener('click',next);if(my===run)deal(size)};setTimeout(()=>stage.addEventListener('click',next),300)}});
+   if(keys.length){const k=keys[0];light(can[k]);$(`.ans[data-a="${k}"]`).classList.add('right');$('#wcap').textContent=`This hand can do combo ${k}: ${COMBOS[k-1].n}. Tap the mat for a new hand.`;await say(`Not this time. This hand can do combo ${k}. ${SN(COMBOS[k-1])}. Look at the green cards.`)}
+   else{$('.ans[data-a="0"]').classList.add('right');$('#wcap').textContent='No combo in this hand. Tap the mat for a new hand.';await say('Not this time. There is no combo in this hand.')}
+   if(my!==run)return;const next=()=>{stage.removeEventListener('click',next);if(my===run)nextHand()};setTimeout(()=>stage.addEventListener('click',next),300)}});
  deal(5)}
 
 /* == PART: Stop them! quiz == */
@@ -363,26 +370,28 @@ const SCEN=[{id:'search',ans:'ash',say:'They search their Deck for a card!'},{id
 let lastScen=-1;
 function startStop(){$('#barTitle').textContent='Stop them!';const my=run,P=$('#panel');
  P.innerHTML=`<div class="row"><div class="streak"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#ffb34d" d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span id="stk2">0</span></div><span style="flex:1"></span><button class="ibtn" id="again2" aria-label="Hear it again"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></button></div><p class="cap" id="scap">Watch the other player. Then tap the card that stops them.</p>`;
- let s=null,locked=true,row=0;
- const round=async()=>{clearTable();locked=true;['ash','imperm','nibiru','maxx'].forEach(k=>{const c=spawn(k,'hand');c.o=++seq;place(c,true)});layout();
+ let s=null,locked=true,row=0,turns=0,firstRight=0,tries=0;const nextTurn=()=>{if(turns>=ROUND)roundDone(P,firstRight,'stop');else round()};
+ const round=async()=>{clearTable();locked=true;turns++;tries=0;stage.classList.add('asleep');['ash','imperm','nibiru','maxx'].forEach(k=>{const c=spawn(k,'hand');c.o=++seq;place(c,true)});layout();
   let i;do{i=Math.random()*4|0}while(i===lastScen);lastScen=i;s=SCEN[i];$('#scap').textContent='Their turn: '+s.say.replace('!','.');await wait(500);if(my!==run)return;
   if(s.id==='search'){const e=document.createElement('img');e.src=img('back');e.className='ocard';const r=rel(zone('od'));e.style.width=r.w+'px';e.style.height=r.h+'px';e.style.transform=`translate(${r.x}px,${r.y}px)`;layer.appendChild(e);void e.offsetWidth;sfx.whoosh();e.style.transform=`translate(${r.x+r.w*1.2}px,${r.y-r.h*1.4}px) rotate(-12deg)`;burst('?',r.x+r.w*1.6,r.y+r.h*.3)}
   else if(s.id==='effect'){const e=ocard('o3');await wait(500);e.classList.add('zap');sfx.zap();const r=rel(zone('o3'));burst('!',r.x+r.w/2,r.y+r.h/2)}
   else if(s.id==='five'){for(let j=1;j<=5;j++){if(my!==run)return;ocard('o'+j);sfx.whoosh();const r=rel(zone('o'+j));burst(String(j),r.x+r.w/2,r.y+r.h/2);await wait(420)}}
   else{ocard('o3');sfx.whoosh()}
-  await say(s.say+' Which card stops them?');if(my!==run)return;locked=false};
+  await say(s.say+' Which card stops them?');if(my!==run)return;locked=false;stage.classList.remove('asleep')};
  $('#again2').onclick=()=>s&&say(s.say+' Which card stops them?');
- onCardTap=async c=>{if(locked||!TRAPS[c.k])return;locked=true;sfx.tap();
-  if(c.k===s.ans){c.el.classList.add('pick');const t=rel(zone('o3'));c.o=++seq;c.el.style.zIndex=c.o;c.el.style.transform=`translate(${t.x}px,${t.y}px) scale(1.15)`;sfx.zap();await wait(420);$$('.ocard').forEach(e=>e.style.opacity=.25);sfx.win();bubble(true,'Stopped!');row++;$('#stk2').textContent=row;addStar();
-   $('#scap').textContent='Yes! '+TRAPS[c.k].say;await say('Yes! '+TRAPS[c.k].say);if(my!==run)return;if(!RM){await wait(700);if(my===run)round()}else{$('#scap').textContent+=' Tap the mat for the next turn.';const nx=()=>{stage.removeEventListener('click',nx);if(my===run)round()};setTimeout(()=>stage.addEventListener('click',nx),300)}}
-  else{c.el.classList.add('bad');sfx.no();row=0;$('#stk2').textContent=0;bubble(false,'Not this one');const r=cards.find(x=>x.k===s.ans);r.el.classList.add('pick');
+ onCardTap=async c=>{if(locked||!TRAPS[c.k]||c.el.classList.contains('dim'))return;locked=true;sfx.tap();tries++;
+  if(c.k===s.ans){c.el.classList.add('pick');const t=rel(zone('o3'));c.o=++seq;c.el.style.zIndex=c.o;c.el.style.transform=`translate(${t.x}px,${t.y}px) scale(1.15)`;sfx.zap();await wait(420);$$('.ocard').forEach(e=>e.style.opacity=.25);sfx.win();bubble(true,'Stopped!');if(tries===1){firstRight++;row++;$('#stk2').textContent=row;addStar()}
+   $('#scap').textContent='Yes! '+TRAPS[c.k].say;await say('Yes! '+TRAPS[c.k].say);if(my!==run)return;if(!RM){await wait(700);if(my===run)nextTurn()}else{$('#scap').textContent+=' Tap the mat for the next turn.';const nx=()=>{stage.removeEventListener('click',nx);if(my===run)nextTurn()};setTimeout(()=>stage.addEventListener('click',nx),300)}}
+  else if(tries===1){c.el.classList.remove('bad');void c.el.offsetWidth;c.el.classList.add('bad','dim');sfx.no();row=0;$('#stk2').textContent=0;bubble(false,'Try again');
+   $('#scap').textContent='Try again. Listen: '+s.say.replace('!','.');await say(s.say+' Which card stops them?');if(my!==run)return;locked=false}
+  else{c.el.classList.add('bad');sfx.no();bubble(false,'Not this one');const r=cards.find(x=>x.k===s.ans);r.el.classList.add('pick');
    $('#scap').textContent=`Use ${NAME[s.ans]}. Tap the mat for the next turn.`;await say(`Not this one. For this, use ${NAME[s.ans]}.`);if(my!==run)return;
-   const nx=()=>{stage.removeEventListener('click',nx);if(my===run)round()};setTimeout(()=>stage.addEventListener('click',nx),300)}};
+   const nx=()=>{stage.removeEventListener('click',nx);if(my===run)nextTurn()};setTimeout(()=>stage.addEventListener('click',nx),300)}};
  round()}
 
 /* a shared link may carry ?v=n only so chat apps fetch a fresh preview: tidy it off, so a bookmark or home-screen icon keeps the plain address */
 try{if(location.search)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
-show(ROUTES.includes(location.hash.slice(1))||/^#combo-[1-7]$/.test(location.hash)?location.hash.slice(1):'');
+show(ROUTES.includes(location.hash.slice(1))||/^#(combo|solo)-[1-7]$/.test(location.hash)?location.hash.slice(1):'');
 }
 </script>
 <script>/* == PART: usage tracker (GoatCounter, DES-673): visits and parts opened; no cookies, no names == */
