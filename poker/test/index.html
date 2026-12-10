@@ -505,7 +505,7 @@ button:not(:disabled):active,.vrow .verdict:active{transform:translateY(2px) sca
 .dbh{font-weight:900;font-size:13px;letter-spacing:.06em}.dbh span{display:block;font-weight:600;font-size:11px;letter-spacing:0;opacity:.75}
 .dbsvg{width:100%;height:auto;display:block;margin:4px 0}
 .dbs{font-size:14px;font-weight:600;margin:5px 0;line-height:1.35}.dbs .mc,.dbr .mc,.dbwc .mc{transform:scale(.8);margin:0 -2px;vertical-align:middle}
-.dbu{font-size:14px;background:rgba(255,212,81,.12);border-radius:8px;padding:4px 8px}.dbwt{color:#9fd3ff;font-weight:900}.dbg{color:#6ee49a}.dbhs{display:flex;flex-direction:column;gap:2px;margin:4px 0 6px}.dbhr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}.dbhn{flex:0 0 60px;overflow:hidden;white-space:nowrap}.dbhc .mc{transform:scale(.85);margin:0 -2px}.dbhx{font-weight:600;opacity:.85}
+.dbu{font-size:14px;background:rgba(255,212,81,.12);border-radius:8px;padding:4px 8px}.dbwt{color:#9fd3ff;font-weight:900}.hsrow .verdict{background:#2f3a46}.hsw{font-size:clamp(15px,2.2vw,22px)!important;white-space:normal;line-height:1.1}.dbg{color:#6ee49a}.dbhs{display:flex;flex-direction:column;gap:2px;margin:4px 0 6px}.dbhr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}.dbhn{flex:0 0 60px;overflow:hidden;white-space:nowrap}.dbhc .mc{transform:scale(.85);margin:0 -2px}.dbhx{font-weight:600;opacity:.85}
 .dbbox .dbhr{font-size:16px}.dbn{color:#ffd451}.dbr{font-size:12px;opacity:.8}
 .dbcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.dbt{flex-basis:100%;font-size:12px;font-weight:800}
 .dbc{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;background:rgba(255,255,255,.12)}.dbc.ok{background:rgba(62,196,109,.3)}.dbc.no{background:rgba(224,83,61,.3)}
@@ -2671,7 +2671,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.30';
+var VERSION='16.31';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -3485,7 +3485,11 @@ function handSayOf(hole,b){var h=PK.made(hole,b),pb=b.length===3?[]:b.slice(0,b.
  if(pb.length>=3&&madeSay(hole,pb)===now)return '';return now}
 function flushWarn(hole,b){if(!b||b.length<3)return false;var n={};b.forEach(function(c){var s=sd(c);n[s]=(n[s]||0)+1});var three=Object.keys(n).some(function(s){return n[s]>=3});return three&&PK.made(hole,b).cat<5}
 function warnNew(w){var hk=ui.multi&&ui.mv?'t'+ui.mv.handNo:'h'+(ui.m?ui.m.handNo:0);if(ui.wk!==hk){ui.wk=hk;ui.wset={}}if(ui.wset[w])return false;ui.wset[w]=1;return true}
-function coachLine(){var m=ui.m,nm=cxName(),hs=handSay(),p=hs?[hs]:[],dr=drawInfo(),dn=dangerInfo(),mv=ui.adv.move;
+/* 16.31 (Guy 10 Dec 2026 13:48: "the guided play can tell you your hand when it is drawn, don't need to wait until it is your turn"): in guided play your hand is said and shown as soon as your cards or new board cards come, and not said again at your turn */
+function hsKey(){try{return (ui.multi&&ui.mv?ui.mv.handNo:ui.m.handNo)+':'+cxBoard().length}catch(e){return ''}}
+function hsIn(){if(ui.screen!=='table'||ui.phase!=='play'||!ui.coach)return false;if(ui.multi){var v=ui.mv;return !!(v&&!v.over&&v.started!==false&&v.seats[v.you]&&v.seats[v.you].inHand&&!v.seats[v.you].folded&&v.seats[v.you].cards)}return !!(ui.m&&!ui.m.over&&ui.m.hole&&ui.m.hole[0])}
+function hsPoll(){try{if(!hsIn())return;var k=hsKey();if(!k||ui.hsSaid===k||ui.hsBy===k)return;var mine=ui.multi?(ui.mv.toAct===ui.mv.you&&!!ui.mv.L):ui.m.toAct===0;var t=handSay();if(!t)return;ui.hsShow={key:k,text:t};if(mine){ui.hsBy=k;return}ui.hsSaid=k;say(t)}catch(e){}}
+function coachLine(){var m=ui.m,nm=cxName(),hs=handSay(),p=hs&&ui.hsSaid!==hsKey()?[hs]:[],_hk=p.length?(ui.hsSaid=hsKey()):0,dr=drawInfo(),dn=dangerInfo(),mv=ui.adv.move;
  if(dr){dr.items.forEach(function(x){var it=x.groups.map(function(g){return g.suit!==undefined?nA(SUITN[g.suit]):nA(RS[g.rank])}).join(' or ');
    p.push('Chance of '+DCAT[x.cat]+'.')});p.push(dr.n===1?'One card helps.':cap(NUMW[Math.min(dr.n,20)])+' cards help.')}
  /* v15.5 (Guy, 27 Nov 2026 09:10: "u dont say they may have a flush when there is 3 cards suited on flop"): three or more of a suit on the board
@@ -3612,7 +3616,7 @@ function sideHTML(){var m=ui.m;
   var est=!/^BOOK/i.test(String(ui.adv.source||''));
   vh='<div class="vrow"><div class="verdict '+vinfo.vk+'" data-rep="1" role="button" tabindex="0" aria-label="say it again">'+I(ui.adv.allIn?'flame':vinfo.vi)+'<span class="vw">'+vl+'</span>'+(ui.adv.facingAllIn?'<span class="fai">'+I('flame')+'ALL IN</span>':'')+(est?'<span class="est" data-est="1">ESTIMATE</span>':'')+'</div><button class="rep" data-rep="1" aria-label="again">'+I('say')+'</button><button class="qb why'+(ui.nqSeen?'':' nudge')+'" data-nq="1" aria-label="why: for the grown-up" aria-expanded="'+(!!ui.nq)+'">WHY</button></div>'
    +(ui.nq?'<div class="qpanel" data-qpanel="1" role="region" aria-label="for the grown-up">'+numsHTML()+startTagsHTML()+'</div>':'')}
- if(!vh)vh=dbWatchHTML();if(!vh&&ui.coach&&!(ui.multi&&ui.mv?ui.mv.over:m.over))vh='<div class="vrow ghost" aria-hidden="true"><div class="verdict check">'+I('tick')+'<span class="vw">CHECK</span></div><button class="rep" disabled tabindex="-1">'+I('say')+'</button><button class="qb why" disabled tabindex="-1">WHY</button></div>';
+ if(!vh)vh=dbWatchHTML();if(!vh&&hsIn()&&ui.hsShow&&ui.hsShow.key===hsKey())vh='<div class="vrow hsrow" data-hs="1"><div class="verdict check">'+I('cards')+'<span class="vw hsw">'+esc(ui.hsShow.text)+'</span></div></div>';if(!vh&&ui.coach&&!(ui.multi&&ui.mv?ui.mv.over:m.over))vh='<div class="vrow ghost" aria-hidden="true"><div class="verdict check">'+I('tick')+'<span class="vw">CHECK</span></div><button class="rep" disabled tabindex="-1">'+I('say')+'</button><button class="qb why" disabled tabindex="-1">WHY</button></div>';
  ui.dockH=(ui.multi?'<div class="tbanchor">'+(mine?turnBarHTML().replace('<div class="tbanchor">','').replace(/<\/div>$/,''):'')+'</div>':'')+(ui.nq&&vh?'':'')+vh+a;
  return coach}
 
@@ -4624,7 +4628,7 @@ function placeEnd(){var e=document.getElementById('endctl');if(!e)return;var f=e
  var t=document.getElementById('tray'),tb=t&&t.classList.contains('on')?t.getBoundingClientRect().bottom:null,y=tb!=null&&tb+4+h<=top-4?(tb+top-h)/2:top-h-2;
  e.style.bottom='auto';e.style.top=Math.max(4,Math.round(y-fr.top))+'px'}
 window.addEventListener('resize',function(){try{placeEnd()}catch(x){}});
-function render(){if(ui.down&&Date.now()-ui.down<10000){ui.pendR=1;return}ui.pendR=0;render0();try{placeEnd();armPaint()}catch(x){}try{if(ui.phase!=='end')dbPopClose();else dbPopCheck()}catch(x){}try{syncHist()}catch(e){}}
+function render(){if(ui.down&&Date.now()-ui.down<10000){ui.pendR=1;return}ui.pendR=0;hsPoll();render0();try{placeEnd();armPaint()}catch(x){}try{if(ui.phase!=='end')dbPopClose();else dbPopCheck()}catch(x){}try{syncHist()}catch(e){}}
 function relDown(){if(!ui.down)return;ui.down=0;if(ui.pendR){clearTimeout(ui.pendT);ui.pendT=setTimeout(function(){if(ui.pendR&&!ui.down)render()},120)}}
 document.addEventListener('pointerdown',function(){ui.down=Date.now()},true);
 ['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,relDown,true)});window.addEventListener('blur',relDown);document.addEventListener('visibilitychange',relDown);
