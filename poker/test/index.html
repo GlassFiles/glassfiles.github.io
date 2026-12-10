@@ -2671,7 +2671,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.35';
+var VERSION='16.36';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -3241,7 +3241,7 @@ var PHR=(function(){
   Promise.all(us.map(function(u){return load(ctx,u.id)})).then(function(bs){if(my!==tok||!ui.sound||document.hidden)return;
    if(ctx.state!=='running'){var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}
    var t=ctx.currentTime+.03,g=ctx.createGain();g.gain.value=1;g.connect(ctx.destination);
-   var t0=t;bs.forEach(function(b,k){t+=us[k].gap;var s=ctx.createBufferSource();s.buffer=b;s.connect(g);s.start(t);srcs.push(s);t+=b.duration});S.played++;try{SFX.duck(t-t0+.3)}catch(e){}},
+   var t0=t;bs.forEach(function(b,k){t+=us[k].gap;var s=ctx.createBufferSource();s.buffer=b;s.connect(g);s.start(t);srcs.push(s);t+=b.duration});S.played++;S.endAt=Date.now()+Math.max(0,(t-ctx.currentTime))*1000;try{SFX.duck(t-t0+.3)}catch(e){}},
    function(){if(my===tok){S.fell++;speakWith(line,curVoice())}});
   return true}
  return {decodeAll:function(){var c=SFX.ctx();return Promise.all(Object.keys(clips).map(function(id){return load(c,id).then(function(b){return [id,b.duration]})}))},map:map,play:play,stop:stopSrcs,have:function(i){return units([[i]])!==null},mapS:mapS,state:S,ids:function(){return Object.keys(clips)},setClips:function(o){clips=o;buf={};ord=[]}}})();
@@ -3717,6 +3717,7 @@ function cxName(){return ui.multi?(ui.cname||'Someone'):opp().n}
 /* ===== CONTROLLER (local). The table screen calls only ctl.view / ctl.act / ctl.next / ctl.onChange.
    ctl = { kind:'local', mySeat, view (latest TB.view for mySeat), act(action), next(), onChange(fn), stop() }
    A network controller must offer the same members; view must always be a TB.view for mySeat. ===== */
+function coachTalking(){try{if(window.speechSynthesis&&(window.speechSynthesis.speaking||window.speechSynthesis.pending))return true}catch(e){}try{return Date.now()<(PHR.state.endAt||0)}catch(e){return false}}
 function makeLocalCtl(nb){
  var seed=(Date.now()^(Math.random()*1e9))>>>0,rng=PK.rng32(seed),brng=PK.rng32(seed^0x51ed270b),
   seats=[{name:ui.me.name,kind:'human',lvl:1,id:'me'}],bl0=botList(nb);rotSeat(bl0.map(function(b){return b.name}));
@@ -3724,6 +3725,8 @@ function makeLocalCtl(nb){
  var t=TB.newTable({seats:seats,sb:10,bb:20,start:1000,rng:rng,rebuys:ui.rebuys<0?Infinity:ui.rebuys,tour:tourOpt()}),subs=[],timer=0,dead=false,ctl={kind:'local',mySeat:0,view:TB.view(t,0)};t.seats[0].av=ui.me.av;ctl.view=TB.view(t,0);
  function emit(){ctl.view=TB.watchView(t,0);subs.forEach(function(f){f()})}
  function pump(){clearTimeout(timer);if(dead||t.over||!t.h)return;var s=t.h.toAct;if(s<0||t.seats[s].kind!=='bot')return;
+  /* 16.36 (Guy 10 Dec 2026 14:42: when you are folded "it's not finished talking until it goes to the next one ... slow it down a little ... this is a teaching tool"): in guided play, while you are out, the computer players wait for the coach to finish speaking, plus a short pause */
+  if(ui.coach&&!ui.fast&&t.h.folded&&t.h.folded[0]&&coachTalking()){timer=setTimeout(pump,300);ui.talkGap=Date.now();return}if(ui.coach&&!ui.fast&&ui.talkGap&&Date.now()-ui.talkGap<700){timer=setTimeout(pump,700-(Date.now()-ui.talkGap));ui.talkGap=0;return}
   timer=setTimeout(function(){if(dead||t.over||t.h.toAct!==s)return;TB.act(t,s,TB.botAct(t,s,brng));emit();pump()},ui.fast?30:900)}
  ctl.act=function(a){if(dead||t.over||!t.h||t.h.toAct!==0)return;TB.act(t,0,a);emit();pump()};
  ctl.next=function(){if(dead||!t.over||t.tableOver||(t.humansOut&&!ctl.watching))return;TB.startHand(t);emit();pump()};
@@ -4328,21 +4331,24 @@ function dbHName(hole,bd,h){var cnt={},hc={};bd.forEach(function(c){var r=rk(c);
 function dbHands(d,c){var q=Object.keys(d.holes).map(Number).sort(function(a,b){return (a===0?-1:0)-(b===0?-1:0)||a-b});
  return '<div class="dbhs">'+q.map(function(s){var bdE=c.early?d.board:d.b5,h=bdE.length>=3?PK.best(d.holes[s].concat(bdE)):null,f=d.out[s];return '<div class="dbhr"><span class="dbhn" style="color:'+DBCOL[s%6]+'">'+esc(s===0?'You':(d.names[s]||'?'))+'</span><span class="dbhc">'+dbCards(d.holes[s])+'</span><span class="dbhx">'+(f<9?'folded '+(f===0?'before the flop':'on the '+DBST[f].toLowerCase())+(h&&!c.early?'; would have had '+dbHName(d.holes[s],bdE,h):''):(h?dbHName(d.holes[s],bdE,h):''))+'</span></div>'}).join('')+'</div>'}
 function seats0(d){return Object.keys(d.holes).map(Number)}
-function dbChart(d,c,cut){if(cut==null)cut=3;var W=320,H=150,L=34,R=92,T=10,B=24,xs=function(k){return L+k*(W-L-R)/3},ys=function(v){return T+(1-v)*(H-T-B)},o='',seats=Object.keys(d.holes).map(Number);
+function dbChart(d,c,cut){if(cut==null)cut=3;var W=340,H=150,L=34,R=124,T=10,B=24,xs=function(k){return L+k*(W-L-R)/3},ys=function(v){return T+(1-v)*(H-T-B)},o='',seats=Object.keys(d.holes).map(Number);
  o+='<svg class="dbsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="chance to win at each stage">';
  [0,.5,1].forEach(function(v){o+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+ys(v)+'" y2="'+ys(v)+'" stroke="rgba(255,255,255,.18)"/><text x="'+(L-4)+'" y="'+(ys(v)+4)+'" text-anchor="end" font-size="10" fill="rgba(255,255,255,.7)">'+Math.round(v*100)+'%</text>'});
  for(var k=0;k<4;k++)o+='<text x="'+xs(k)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.8)"'+(k>c.lastK?' opacity=".55"':'')+'>'+DBST[k]+'</text>';
- var lab=[];
+ var lab=[],sawT='';
+ /* 16.36 (Guy 14:42: the two You labels "should be next to one another ... ideally consolidated to one line"): one label for you, with what you saw */
  if(c.saw&&c.saw.length){var sp=[],kp=[],kk;for(kk=0;kk<=cut&&kk<c.saw.length;kk++)if(c.saw[kk]!=null&&c.line[0][kk]!=null){sp.push([xs(kk),ys(c.saw[kk])]);kp.push([xs(kk),ys(c.line[0][kk])])}
   if(sp.length){if(sp.length>1)o+='<polygon points="'+sp.concat(kp.slice().reverse()).map(function(p){return p[0]+','+p[1]}).join(' ')+'" fill="rgba(255,212,81,.18)"/>';else o+='<line x1="'+sp[0][0]+'" x2="'+sp[0][0]+'" y1="'+sp[0][1]+'" y2="'+kp[0][1]+'" stroke="rgba(255,212,81,.45)" stroke-width="8" stroke-linecap="round"/>';
    o+='<polyline class="dl" fill="none" stroke="#ffe9a0" stroke-width="1.8" stroke-dasharray="2 3" points="'+sp.map(function(p){return p[0]+','+p[1]}).join(' ')+'"/>';sp.forEach(function(p){o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.5" fill="#ffe9a0"/>'});
-   var se=sp[sp.length-1],kl=Math.min(cut,c.saw.length-1);lab.push({y:se[1],q:-1,t:'You, as you saw it '+Math.round(c.saw[kl]*100)+'%',col:'#ffe9a0'})}}
+   var se=sp[sp.length-1],kl=Math.min(cut,c.saw.length-1);sawT=' \u00b7 saw '+Math.round(c.saw[kl]*100)+'%'}}
  seats.slice().sort(function(a,b){return (a===0)-(b===0)}).forEach(function(q){var col=DBCOL[q%6],pts=[],ln=c.line[q];for(var k=0;k<=cut;k++)if(ln[k]!=null)pts.push([xs(k),ys(ln[k]),ln[k],k]);if(!pts.length)return;
   o+='<polyline class="dl" fill="none" stroke="'+col+'" stroke-width="'+(q===0?3.5:2)+'" stroke-linejoin="round" points="'+pts.map(function(p){return p[0]+','+p[1]}).join(' ')+'"/>';
   pts.forEach(function(p){o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(q===0?3.5:2.5)+'" fill="'+col+'"/>'});
   var e=pts[pts.length-1];if(d.out[q]<=cut&&!(q===0&&c.dash&&cut>d.out[0]))o+='<text x="'+(e[0]+4)+'" y="'+(e[1]+3)+'" font-size="10" fill="'+col+'">✕</text>';
-  if(!(q===0&&c.dash&&cut>d.out[0]))lab.push({y:e[1],q:q,t:(d.names[q]||'?')+' '+Math.round(e[2]*100)+'%'+(d.out[q]<=cut&&d.out[q]<9?' out':''),col:col})});if(cut<3)o+='<rect x="'+(xs(cut)-14)+'" y="'+(T-4)+'" width="28" height="'+(H-T-B+8)+'" rx="6" fill="rgba(255,212,81,.12)" stroke="rgba(255,212,81,.5)"/>';
- if(c.dash&&cut>d.out[0]){var dp=[];for(var k2=0;k2<=cut;k2++)if(c.dash[k2]!=null)dp.push([xs(k2),ys(c.dash[k2]),c.dash[k2]]);o+='<polyline fill="none" stroke="'+DBCOL[0]+'" stroke-width="2.5" stroke-dasharray="5 4" points="'+dp.map(function(p){return p[0]+','+p[1]}).join(' ')+'"/>';var de=dp[dp.length-1];lab.push({y:de[1],q:0,t:'You, if in '+Math.round(de[2]*100)+'%',col:DBCOL[0]})}
+  if(!(q===0&&c.dash&&cut>d.out[0]))lab.push({y:e[1],q:q,t:(d.names[q]||'?')+' '+Math.round(e[2]*100)+'%'+(d.out[q]<=cut&&d.out[q]<9?' out':'')+(q===0?sawT:''),col:col})});if(cut<3)o+='<rect x="'+(xs(cut)-14)+'" y="'+(T-4)+'" width="28" height="'+(H-T-B+8)+'" rx="6" fill="rgba(255,212,81,.12)" stroke="rgba(255,212,81,.5)"/>';
+ /* 16.36 (Guy 10 Dec 2026 14:43: "little indicators to show where someone bet ... where anybody raises or bets ... it doesn't need to have a legend"): a small ring in the player's colour at each street where he bet or raised */
+ var bm={};(d.all||[]).forEach(function(a){if((a.type==='bet'||a.type==='raise'||a.type==='allin')&&a.k<=cut&&!bm[a.seat+':'+a.k]){bm[a.seat+':'+a.k]=1;var lv=c.line[a.seat]&&c.line[a.seat][a.k];if(lv==null)return;o+='<circle class="bmk" cx="'+xs(a.k)+'" cy="'+ys(lv)+'" r="'+(a.type==='allin'?7:5.5)+'" fill="none" stroke="'+DBCOL[a.seat%6]+'" stroke-width="2"'+(a.type==='allin'?' stroke-dasharray="3 2"':'')+'/>'}});
+ if(c.dash&&cut>d.out[0]){var dp=[];for(var k2=0;k2<=cut;k2++)if(c.dash[k2]!=null)dp.push([xs(k2),ys(c.dash[k2]),c.dash[k2]]);o+='<polyline fill="none" stroke="'+DBCOL[0]+'" stroke-width="2.5" stroke-dasharray="5 4" points="'+dp.map(function(p){return p[0]+','+p[1]}).join(' ')+'"/>';var de=dp[dp.length-1];lab.push({y:de[1],q:0,t:'You if in '+Math.round(de[2]*100)+'%'+sawT,col:DBCOL[0]})}
  lab.sort(function(a,b){return a.y-b.y});var yy=[],gap=12,top=T+6,bot=H-B+2,ii;lab.forEach(function(l,j){yy[j]=Math.max(l.y+3,j?yy[j-1]+gap:top)});for(ii=lab.length-1;ii>=0;ii--){var lim=ii===lab.length-1?bot:yy[ii+1]-gap;if(yy[ii]>lim)yy[ii]=lim}lab.forEach(function(l,j){o+='<text x="'+(W-R+6)+'" y="'+Math.max(top,yy[j])+'" font-size="10" font-weight="700" fill="'+l.col+'">'+esc(l.t)+'</text>'});
  return o+'</svg>'}
 function dbHTML(){try{var d=ui.dbf;if(!ui.coach||!d||ui.dbShown===false)return '';if(d._h)return d._h;/* 16.34: built once per hand; the side panel re-renders often */var c=dbCalc(d),nm=function(q){return esc(d.names[q]||'?')},say=[],f=d.out[0];
