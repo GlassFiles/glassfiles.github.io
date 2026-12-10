@@ -504,7 +504,7 @@ button:not(:disabled):active,.vrow .verdict:active{transform:translateY(2px) sca
 .dbh{font-weight:900;font-size:13px;letter-spacing:.06em}.dbh span{display:block;font-weight:600;font-size:11px;letter-spacing:0;opacity:.75}
 .dbsvg{width:100%;height:auto;display:block;margin:4px 0}
 .dbs{font-size:14px;font-weight:600;margin:5px 0;line-height:1.35}.dbs .mc,.dbr .mc,.dbwc .mc{transform:scale(.8);margin:0 -2px;vertical-align:middle}
-.dbu{font-size:14px;background:rgba(255,212,81,.12);border-radius:8px;padding:4px 8px}.dbwt{color:#9fd3ff;font-weight:900}.hsrow .verdict{background:#2f3a46}.hsw{font-size:clamp(15px,2.2vw,22px)!important;white-space:normal;line-height:1.1}.dbg{color:#6ee49a}.dbhs{display:flex;flex-direction:column;gap:2px;margin:4px 0 6px}.dbhr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}.dbhn{flex:0 0 60px;overflow:hidden;white-space:nowrap}.dbhc .mc{transform:scale(.85);margin:0 -2px}.dbhx{font-weight:600;opacity:.85}
+.dbu{font-size:14px;background:rgba(255,212,81,.12);border-radius:8px;padding:4px 8px}.dbwt{color:#9fd3ff;font-weight:900}.hsrow .verdict{background:#2f3a46}.hsw{font-size:clamp(15px,2.2vw,22px)!important;white-space:normal;line-height:1.1}.dbg{color:#6ee49a}.dbhs{display:flex;flex-direction:column;gap:2px;margin:4px 0 6px}.dbhr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}.dbhn{flex:0 0 60px;overflow:hidden;white-space:nowrap}.dbhc{flex:none;display:inline-flex;white-space:nowrap}.dbhc .mc{transform:scale(.85);margin:0 -2px}.dbhx{font-weight:600;opacity:.85}
 .dbbox .dbhr{font-size:16px}.dbn{color:#ffd451}.dbr{font-size:12px;opacity:.8}
 .dbcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.dbt{flex-basis:100%;font-size:12px;font-weight:800}
 .dbc{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;background:rgba(255,255,255,.12)}.dbc.ok{background:rgba(62,196,109,.3)}.dbc.no{background:rgba(224,83,61,.3)}
@@ -2670,7 +2670,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.33';
+var VERSION='16.34';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -4305,8 +4305,13 @@ function dbCalc(d){if(d.calc)return d.calc;var seats=Object.keys(d.holes).map(Nu
  d.calc={line:line,dash:dash,lastK:lastK,my:my,bestO:bestO,early:lastK<3};return d.calc}
 function dbCards(cs){return cs.map(mini).join('')}
 /* 16.29 (Guy 10 Dec 2026 12:17: "I can't see what hands the other players have here"): every player's cards in the replay, in the colour of his line, with his best hand on the five cards or the street he folded */
+/* 16.34 (Guy 10 Dec 2026 14:17: "it says pair next to it, but Faen didn't have a pair ... it's because there's a pair on the board"): a pair or two pair made only by the board is named as the board's */
+function dbHName(hole,bd,h){var cnt={},hc={};bd.forEach(function(c){var r=rk(c);cnt[r]=(cnt[r]||0)+1});hole.forEach(function(c){hc[rk(c)]=1});
+ if(h.cat===1){var pr=0;for(var r in cnt)if(cnt[r]>=2&&!hc[r])pr=+r;var own=0;h.cards.forEach(function(c){if(hc[rk(c)])own++});var hp=Object.keys(hc).some(function(r){return cnt[r]>=1})||hole.length===2&&rk(hole[0])===rk(hole[1]);if(pr&&!hp)return 'only the pair on the board ('+RW[pr]+')'}
+ if(h.cat===2){var bp=Object.keys(cnt).filter(function(r){return cnt[r]>=2&&!hc[r]});if(bp.length>=2)return 'only the board’s two pair'}
+ return DBCN[h.cat]}
 function dbHands(d,c){var q=Object.keys(d.holes).map(Number).sort(function(a,b){return (a===0?-1:0)-(b===0?-1:0)||a-b});
- return '<div class="dbhs">'+q.map(function(s){var bdE=c.early?d.board:d.b5,h=bdE.length>=3?PK.best(d.holes[s].concat(bdE)):null,f=d.out[s];return '<div class="dbhr"><span class="dbhn" style="color:'+DBCOL[s%6]+'">'+esc(s===0?'You':(d.names[s]||'?'))+'</span><span class="dbhc">'+dbCards(d.holes[s])+'</span><span class="dbhx">'+(f<9?'folded '+(f===0?'before the flop':'on the '+DBST[f].toLowerCase())+(h&&!c.early?'; would have had '+DBCN[h.cat]:''):(h?DBCN[h.cat]:''))+'</span></div>'}).join('')+'</div>'}
+ return '<div class="dbhs">'+q.map(function(s){var bdE=c.early?d.board:d.b5,h=bdE.length>=3?PK.best(d.holes[s].concat(bdE)):null,f=d.out[s];return '<div class="dbhr"><span class="dbhn" style="color:'+DBCOL[s%6]+'">'+esc(s===0?'You':(d.names[s]||'?'))+'</span><span class="dbhc">'+dbCards(d.holes[s])+'</span><span class="dbhx">'+(f<9?'folded '+(f===0?'before the flop':'on the '+DBST[f].toLowerCase())+(h&&!c.early?'; would have had '+dbHName(d.holes[s],bdE,h):''):(h?dbHName(d.holes[s],bdE,h):''))+'</span></div>'}).join('')+'</div>'}
 function seats0(d){return Object.keys(d.holes).map(Number)}
 function dbChart(d,c,cut){if(cut==null)cut=3;var W=320,H=150,L=34,R=92,T=10,B=24,xs=function(k){return L+k*(W-L-R)/3},ys=function(v){return T+(1-v)*(H-T-B)},o='',seats=Object.keys(d.holes).map(Number);
  o+='<svg class="dbsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="chance to win at each stage">';
@@ -4321,7 +4326,7 @@ function dbChart(d,c,cut){if(cut==null)cut=3;var W=320,H=150,L=34,R=92,T=10,B=24
  if(c.dash&&cut>d.out[0]){var dp=[];for(var k2=0;k2<=cut;k2++)if(c.dash[k2]!=null)dp.push([xs(k2),ys(c.dash[k2]),c.dash[k2]]);o+='<polyline fill="none" stroke="'+DBCOL[0]+'" stroke-width="2.5" stroke-dasharray="5 4" points="'+dp.map(function(p){return p[0]+','+p[1]}).join(' ')+'"/>';var de=dp[dp.length-1];lab.push({y:de[1],q:0,t:'You, if in '+Math.round(de[2]*100)+'%',col:DBCOL[0]})}
  lab.sort(function(a,b){return a.y-b.y});var yy=[],gap=12,top=T+6,bot=H-B+2,ii;lab.forEach(function(l,j){yy[j]=Math.max(l.y+3,j?yy[j-1]+gap:top)});for(ii=lab.length-1;ii>=0;ii--){var lim=ii===lab.length-1?bot:yy[ii+1]-gap;if(yy[ii]>lim)yy[ii]=lim}lab.forEach(function(l,j){o+='<text x="'+(W-R+6)+'" y="'+Math.max(top,yy[j])+'" font-size="10" font-weight="700" fill="'+l.col+'">'+esc(l.t)+'</text>'});
  return o+'</svg>'}
-function dbHTML(){try{var d=ui.dbf;if(!ui.coach||!d||ui.dbShown===false)return '';var c=dbCalc(d),nm=function(q){return esc(d.names[q]||'?')},say=[],f=d.out[0];
+function dbHTML(){try{var d=ui.dbf;if(!ui.coach||!d||ui.dbShown===false)return '';if(d._h)return d._h;/* 16.34: built once per hand; the side panel re-renders often */var c=dbCalc(d),nm=function(q){return esc(d.names[q]||'?')},say=[],f=d.out[0];
  /* the verdict: a fold judged against what would have come, never by the result alone */
  if(f<9&&c.early){var mineE=c.dash&&c.dash[c.lastK]!=null?c.dash[c.lastK]:c.line[0][f],ldr=null;Object.keys(d.holes).map(Number).forEach(function(q){if(q===0)return;var v=c.line[q]&&c.line[q][c.lastK];if(v!=null&&(!ldr||v>ldr.v))ldr={q:q,v:v}});
   var stE=c.lastK===0?'before the flop':'on the '+DBST[c.lastK].toLowerCase(),advE=null;d.acts.forEach(function(a){if(a.type==='fold')advE=a.adv});var coE=advE?(advE==='fold'?' The coach said fold too.':' The coach said '+advE+'.'):'';
@@ -4334,6 +4339,11 @@ function dbHTML(){try{var d=ui.dbf;if(!ui.coach||!d||ui.dbShown===false)return '
    :tie?'<b>Your '+dbCards(d.holes[0])+' would have TIED</b> with '+nm(c.bestO.q)+'.'+coach
    :'<b class="dbg">Good fold:</b> your '+dbCards(d.holes[0])+' would have lost to '+nm(c.bestO.q)+'’s '+DBCN[c.bestO.h.cat]+' ('+dbCards(d.holes[c.bestO.q])+').'+beatTxt+coach)}
  else if(f===9){var w=d.winners.indexOf(0)>=0,bt=seats0(d).filter(function(q){return q!==0&&d.out[q]===9}).filter(function(q){return PK.best(d.holes[q].concat(d.b5)).score>c.my.score});say.push(w?'<b class="dbg">You won</b> with '+DBCAT[c.my.cat]+'.':c.bestO?'<b class="dbn">You lost</b> to '+nm(c.bestO.q)+'’s '+DBCN[c.bestO.h.cat]+' ('+dbCards(d.holes[c.bestO.q])+').'+(bt.length>1?' '+bt.length+' players had you beaten.':''):'')}
+ /* 16.34 (Guy 10 Dec 2026 14:17, A-K against Faen's Q-9 suited: "why is Faen's percentage the highest at the start when I had ace king? ... perhaps mine drops because there's another ace, another king ... and Faen's is higher because there aren't any other queens or nines"): when your start looks the strongest but someone else leads with every hand known, say why */
+ try{var s0=c.line[0][0],top0=null;Object.keys(d.holes).map(Number).forEach(function(q){if(q!==0&&c.line[q]&&c.line[q][0]!=null&&(!top0||c.line[q][0]>top0.v))top0={q:q,v:c.line[q][0]}});
+  if(top0&&top0.v>s0+0.03){var nIn0=Object.keys(d.holes).length,u0=wtSim(d.holes[0],nIn0-1,91,500),u1=wtSim(d.holes[top0.q],nIn0-1,91,500);
+   if(u0>u1+0.05){var mr=d.holes[0].map(function(cc){return rk(cc)}),bl=[];Object.keys(d.holes).map(Number).forEach(function(q){if(q===0)return;d.holes[q].forEach(function(cc){if(mr.indexOf(rk(cc))>=0)bl.push(nm(q)+'’s '+RS[rk(cc)])})});
+    say.push('<b>Why '+nm(top0.q)+' led at the start:</b> against unknown hands your '+dbCards(d.holes[0])+' is the stronger start ('+Math.round(u0*100)+'% to '+Math.round(u1*100)+'%), but with every hand known '+(bl.length?bl.slice(0,2).join(' and ')+' took cards you needed to pair, ':'')+'while '+nm(top0.q)+'’s cards were all still live'+((d.holes[top0.q][0]&3)===(d.holes[top0.q][1]&3)?' and suited':'')+'. The coach can only judge from what you can see.')}}}catch(e){}
  /* the biggest swing in your chance, and the card that made it */
  var yl=c.dash?c.line[0].slice(0,f+1).concat([]).map(function(x,k){return x}):c.line[0].slice(),k,bs=null;if(c.dash)for(k=f+1;k<4;k++)yl[k]=c.dash[k];
  for(k=1;k<4;k++)if(yl[k]!=null&&yl[k-1]!=null){var dd=yl[k]-yl[k-1];if(!bs||Math.abs(dd)>Math.abs(bs.d))bs={k:k,d:dd}}
@@ -4350,7 +4360,7 @@ function dbHTML(){try{var d=ui.dbf;if(!ui.coach||!d||ui.dbShown===false)return '
  var ac=d.acts.filter(function(a){return a.adv}),ok=ac.filter(function(a){return a.ok}).length;
  var chips=d.acts.map(function(a){return '<span class="dbc '+(a.adv?(a.ok?'ok':'no'):'')+'">'+DBST[a.k].toUpperCase()+' '+esc(String(a.type).toUpperCase())+(a.adv?(a.ok?' ✓':' ✗ coach: '+esc(String(a.adv).toUpperCase())):'')+'</span>'}).join('');
  var rest='';
- return '<div class="dbx" data-db="1">'+(d.steps&&d.steps.length?'<button class="btn gold wtgo" data-wt="go">'+I('say')+'EXPLAIN STEP BY STEP</button>':'')+'<div class="dbh">HAND REPLAY <span>everyone’s chance to win at each stage, with all the cards known</span></div>'+dbChart(d,c)+dbHands(d,c)+(c.dash?'<div class="dbr">Dashed gold: your cards if you had not folded. The other lines are the real hand.</div>':'')+rest+say.filter(Boolean).map(function(x){return '<div class="dbs">'+x+'</div>'}).join('')+(d.acts.length?'<div class="dbcs">'+(ac.length?'<span class="dbt">You followed the coach '+ok+' of '+ac.length+'</span>':'')+chips+'</div>':'')+'</div>'}catch(e){return ''}}
+ return d._h='<div class="dbx" data-db="1">'+(d.steps&&d.steps.length?'<button class="btn gold wtgo" data-wt="go">'+I('say')+'EXPLAIN STEP BY STEP</button>':'')+'<div class="dbh">HAND REPLAY <span>everyone’s chance to win at each stage, with all the cards known</span></div>'+dbChart(d,c)+dbHands(d,c)+(c.dash?'<div class="dbr">Dashed gold: your cards if you had not folded. The other lines are the real hand.</div>':'')+rest+say.filter(Boolean).map(function(x){return '<div class="dbs">'+x+'</div>'}).join('')+(d.acts.length?'<div class="dbcs">'+(ac.length?'<span class="dbt">You followed the coach '+ok+' of '+ac.length+'</span>':'')+chips+'</div>':'')+'</div>'}catch(e){return ''}}
 /* while you are out of a hand at the table: how it stands, live */
 function dbWatchHTML(){try{if(!ui.coach||!ui.multi||!ui.mv||!ui.ctl||ui.ctl.kind!=='local')return '';var v=ui.mv,t=ui.ctl._t();if(!t||!t.h||v.over||!v.seats[v.you].folded)return '';
  var h=t.h,ids=[],dead=[],i;for(i=0;i<h.hole.length;i++)if(h.hole[i]){dead=dead.concat(h.hole[i]);if(h.inHand[i]&&!h.folded[i])ids.push(i)}
@@ -4358,9 +4368,14 @@ function dbWatchHTML(){try{if(!ui.coach||!ui.multi||!ui.mv||!ui.ctl||ui.ctl.kind
   /* 16.29 (Guy 10 Dec 2026 12:11: "when you're out ... after every round of betting ... the coach give you an update and say what's happening and who's in the lead and who's done what"): a short update after each round, said aloud once */
   try{var stN=['before the flop','on the flop','on the turn','on the river'],rs=h.street>0&&prev&&prev.key.split(':')[0]===String(v.handNo)&&+prev.key.split(':')[1]<h.board.length?h.street-1:h.street,
    acts=(h.log||[]).filter(function(a){return a.street===rs&&a.seat!==v.you}),vb={fold:'folded',check:'checked',call:'called',raise:'raised to',bet:'bet'},
-   did=acts.map(function(a){var ty=a.type==='raise'&&acts.indexOf(a)===acts.findIndex(function(z){return z.type==='raise'||z.type==='bet'})&&rs>0?'bet':a.type;return v.seats[a.seat].name+' '+(vb[ty]||ty)+((ty==='raise'||ty==='bet')&&a.to?' '+a.to:'')+(a.allin?' (all in)':'')}),
+   /* 16.34 (Guy 10 Dec 2026 14:15: "it's saying too much ... if everybody checks, we just go everybody checked ... only say if somebody raised ... and then everybody called ... we want to have hands here that will have 9 players"): bets and raises by name, then callers and folds counted */
+   did=(function(){var bs=[],cl=[],fo=0,ck=0,seen={},firstBet=true;acts.forEach(function(a){var nmA=v.seats[a.seat].name;if(a.type==='bet'||a.type==='raise'||a.type==='allin'){var ty=a.type==='allin'?'went all in':(firstBet&&rs>0?'bet':(a.type==='raise'?'raised to':'bet'));firstBet=false;bs.push(nmA+' '+ty+(a.type!=='allin'&&a.to?' '+a.to:''))}else if(a.type==='call'){if(!seen[nmA]){seen[nmA]=1;cl.push(nmA)}}else if(a.type==='fold')fo++;else if(a.type==='check')ck++});
+    if(!bs.length&&!cl.length&&!fo)return ck?['Everyone checked']:[];var out=bs.slice();
+    if(cl.length)out.push(cl.length===1?cl[0]+' called':cl.length===2?cl[0]+' and '+cl[1]+' called':cl.length+' players called');
+    if(fo)out.push(fo===1?'one folded':NUMW[Math.min(fo,20)]+' folded');if(!bs.length&&ck&&!cl.length)out.unshift('Everyone checked');return out})(),
+
    lead=ids.slice().sort(function(a,b){return ui.dbw.ch[b]-ui.dbw.ch[a]})[0],lh=h.board.length>=3?PK.best(h.hole[lead].concat(h.board)):null;
-   var m1=did.length?cap(stN[rs])+': '+did.join(', ')+'.':'',m2=lead!=null?(ids.length>1?'Now '+v.seats[lead].name+' leads'+(lh?' with '+DBCAT[lh.cat]:'')+': '+Math.round(ui.dbw.ch[lead]*100)+'% to win.':v.seats[lead].name+' is the last one in.'):'';
+   var m1=did.length?cap(stN[rs])+': '+did.join('; ')+'.':'',m2=lead!=null?(ids.length>1?'Now '+v.seats[lead].name+' leads'+(lh?' with '+DBCAT[lh.cat]:'')+': '+Math.round(ui.dbw.ch[lead]*100)+'% to win.':v.seats[lead].name+' is the last one in.'):'';
    ui.dbw.msg=(m1+' '+m2).trim();if(prev&&prev.key.split(':')[0]===String(v.handNo)&&ui.dbw.msg)speak(ui.dbw.msg)}catch(e){ui.dbw.msg=''}}
  var ch=ui.dbw.ch;ids.sort(function(a,b){return ch[b]-ch[a]});
  return '<div class="dbx dbw" data-dbw="1"><div class="dbh">YOU ARE OUT: HOW IT STANDS <span>their cards, shown to you because you are out</span></div>'+(ui.dbw.msg?'<div class="dbs dbu" data-dbu="1">'+esc(ui.dbw.msg)+'</div>':'')+ids.map(function(q){var hb=h.board.length>=3?PK.best(h.hole[q].concat(h.board)):null;return '<div class="dbwr"><span class="dbwn" style="color:'+DBCOL[q%6]+'">'+esc(v.seats[q].name)+'</span><span class="dbwc">'+dbCards(h.hole[q])+'</span><span class="dbwb"><i style="width:'+Math.round(ch[q]*100)+'%;background:'+DBCOL[q%6]+'"></i></span><span class="dbwp">'+Math.round(ch[q]*100)+'%</span>'+(hb?'<span class="dbwh">'+DBCAT[hb.cat]+'</span>':'')+'</div>'}).join('')+'</div>'}catch(e){return ''}}
