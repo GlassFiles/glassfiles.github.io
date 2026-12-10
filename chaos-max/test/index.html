@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<title>Blue-Eyes Chaos MAX Trainer (test version)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Blue-Eyes Chaos MAX Trainer">
+<meta property="og:description" content="Practise seven Blue-Eyes combos on a duel mat, then test yourself.">
+<meta property="og:url" content="https://glassfiles.github.io/chaos-max/test/">
+<meta property="og:site_name" content="The Games Room">
+<meta property="og:image" content="https://glassfiles.github.io/chaos-max/og.jpg?v=3">
+<meta property="og:image:secure_url" content="https://glassfiles.github.io/chaos-max/og.jpg?v=3">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Blue-Eyes Chaos MAX Trainer">
+<meta name="twitter:description" content="Practise seven Blue-Eyes combos on a duel mat, then test yourself.">
+<meta name="twitter:image" content="https://glassfiles.github.io/chaos-max/og.jpg?v=3">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%230b2a72%22/%3E%3Cpath d=%22M16 3l3.6 7.9 8.4.9-6.3 5.6 1.8 8.3L16 21.5l-7.5 4.2 1.8-8.3L4 11.8l8.4-.9z%22 fill=%22%23ffd35a%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="A phone card-game trainer for a Blue-Eyes White Dragon deck. Practise seven opening combos on a duel mat, guess which combo a dealt hand can start, and pick the right hand trap when the other player moves. Cards fly between hand, field and graveyard on a wooden table, with spoken steps, stars and a streak, like the tutorial mode of a digital card game.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a game, loud and bright, for a young player who learns by pictures and sound, not words.
+   IDEA: a real duel: a wooden table, a glowing playmat, real cards that fly between hand, field and graveyard.
+   PICTURE: the mat itself is the screen; a pointing hand and a gold glow show what to tap.
+   COLOUR and TYPE: midnight blue mat, ice-blue lines, gold for "tap me", green for "yes"; Cinzel titles, Nunito for the rest.
+   LAYOUT: one column up to 520px: bar, mat, hand, then the controls in thumb reach. Single dark look by choice. */
+:root{--ice:#8fd8ff;--gold:#ffd35a;--go:#45e08f;--no:#ff7a5c;--ink:#f3f6ff;--mute:#b8c4e6;--deep:rgba(7,14,36,.86);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:#3a2414}html,body{margin:0}body{min-height:100dvh;color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(img/table.jpg) center/cover,#3a2414}
+.app{max-width:520px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+header{display:flex;align-items:center;gap:8px;min-height:52px}
+.ibtn{width:46px;height:46px;flex:none;border:0;border-radius:13px;background:var(--deep);box-shadow:inset 0 0 0 1.5px rgba(143,216,255,.35);display:grid;place-items:center}
+.ibtn:active,.big:active,.tile:active,.ans:active{transform:scale(.95);filter:brightness(1.25)}
+.ibtn.off{opacity:.55}
+.bar-title{flex:1;text-align:center;font:900 clamp(14px,4.2vw,19px)/1.05 Cinzel,serif;color:#fff;text-shadow:0 2px 0 #000,0 0 12px rgba(143,216,255,.8)}
+.stars{flex:none;display:flex;align-items:center;gap:5px;height:46px;padding:0 12px;border-radius:13px;background:var(--deep);font-weight:900;font-size:18px;box-shadow:inset 0 0 0 1.5px rgba(255,211,90,.45)}
+.stars.pop{animation:pop .5s}@keyframes pop{40%{transform:scale(1.3)}}
+</style>
+<header>
+  <button class="ibtn" id="homeBtn" aria-label="Home" hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+  <div class="bar-title" id="barTitle" hidden>Chaos MAX Trainer</div>
+  <span style="flex:1" id="spacer"></span>
+  <div class="stars" id="stars" aria-label="Stars"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#ffd35a" stroke="#7a5200" stroke-width="1" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><span id="starN">0</span></div>
+  <button class="ibtn" id="voiceBtn" aria-label="Voice on or off"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path fill="#fff" d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12"/></svg></button>
+</header>
+
+<style>
+.hero{text-align:center;padding:6px 0 4px}
+.logo{position:relative;z-index:3;font:900 clamp(30px,10vw,50px)/1 Cinzel,serif;margin:6px 0 2px;color:#fff;text-shadow:0 3px 0 #0b1a46,0 0 18px rgba(143,216,255,.9),0 0 42px rgba(90,170,255,.6)}
+.logo small{display:block;font-size:.42em;letter-spacing:.02em;color:var(--gold);text-shadow:0 2px 0 #3d2a00,0 0 14px rgba(255,200,80,.7)}
+.fan{position:relative;height:min(64vw,300px);margin:18px auto 4px;max-width:420px;overflow:hidden;border-radius:0 0 18px 18px}
+.fan img{position:absolute;bottom:0;left:50%;width:38%;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.7);transform-origin:50% 120%}
+.fan img.c{width:46%;z-index:2;box-shadow:0 0 0 3px #bfe6ff,0 0 40px 10px rgba(120,200,255,.75),0 14px 30px rgba(0,0,0,.8);animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translate(-50%,-8px)}}
+.modes{display:grid;gap:10px;margin-top:6px}
+.big{display:flex;align-items:center;gap:12px;width:100%;min-height:78px;padding:10px 14px;border:0;border-radius:18px;text-align:left;font-weight:900;font-size:21px;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.18)}
+.big .th{display:flex;flex:none}.big .th img{width:40px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.6)}.big .th img+img{margin-left:-16px}
+.m1{background:linear-gradient(135deg,#1b5fd1,#0b2a72)}.m2{background:linear-gradient(135deg,#b86b00,#6e3300)}.m3{background:linear-gradient(135deg,#c2275a,#5c0d33)}
+.small{font-size:13px;color:var(--mute);text-align:center;margin:12px 0 0}
+</style>
+<section id="home">
+  <div class="hero">
+    <div class="logo">Blue-Eyes<small>Chaos MAX Trainer</small></div>
+    <div class="fan" aria-hidden="true">
+      <img src="cards/ara.jpg" alt="" style="transform:translateX(-112%) rotate(-14deg)">
+      <img src="cards/bewd.jpg" alt="" style="transform:translateX(12%) rotate(14deg)">
+      <img class="c" src="cards/chaosmax.jpg" alt="" style="transform:translateX(-50%)">
+    </div>
+  </div>
+  <div class="modes">
+    <button class="big m1" data-go="combos"><span class="th"><img src="cards/melody.jpg" alt=""><img src="cards/ara.jpg" alt=""><img src="cards/chaosmax.jpg" alt=""></span>Combos</button>
+    <button class="big m2" data-go="which"><span class="th"><img src="cards/back.jpg" alt=""><img src="cards/back.jpg" alt=""><img src="cards/shrine.jpg" alt=""></span>Which combo?</button>
+    <button class="big m3" data-go="stop"><span class="th"><img src="cards/ash.jpg" alt=""><img src="cards/imperm.jpg" alt=""><img src="cards/nibiru.jpg" alt=""></span>Stop them!</button>
+  </div>
+  <p class="small">Turn the sound on. Tap the glowing card.</p>
+  <p class="small"><a href="/" style="color:#8fd8ff">All games</a> · Visits are counted: no cookies, no names.</p>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.tile{position:relative;border:0;border-radius:16px;padding:10px 8px 8px;background:var(--deep);box-shadow:inset 0 0 0 2px rgba(143,216,255,.3),0 5px 0 rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;gap:6px;min-height:150px}
+.tile .num{position:absolute;top:6px;left:8px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 22px Cinzel,serif;background:var(--gold);color:#2a1a00;box-shadow:0 3px 0 #7a5200}
+.tile .th{display:flex;justify-content:center;margin-top:4px}.tile .th img{width:56px;border-radius:5px;box-shadow:0 3px 8px rgba(0,0,0,.7)}.tile .th img+img{margin-left:-20px}
+.tile .nm{font-weight:900;font-size:15px}.tile .got{position:absolute;top:8px;right:8px}
+</style>
+<section id="pick" hidden>
+  <div class="tiles" id="pickTiles"></div>
+</section>
+
+<style>
+.stage{position:relative;margin-top:6px}
+.mat{position:relative;aspect-ratio:1/.8;border-radius:18px;background:url(img/mat.jpg) center/cover,radial-gradient(circle at 50% 45%,#2b56a8,#06102c 72%);box-shadow:0 12px 28px rgba(0,0,0,.65),inset 0 0 0 2px rgba(143,216,255,.3)}
+.zone{position:absolute;width:12.5%;aspect-ratio:220/321;border-radius:6px;border:1.5px solid rgba(170,225,255,.5);background:rgba(120,190,255,.08);display:grid;place-items:center}
+.zone.opp{border-color:rgba(255,140,160,.45);background:rgba(255,90,120,.07)}
+.zone svg{opacity:.55;width:56%}
+.zone.glow{box-shadow:0 0 0 3px var(--gold),0 0 22px 6px rgba(255,211,90,.8);animation:pulse 1s infinite}
+.hand{position:relative;aspect-ratio:1/.31;margin-top:8px;border-radius:16px;background:rgba(5,10,26,.45);box-shadow:inset 0 0 0 1.5px rgba(143,216,255,.2)}
+.layer{position:absolute;inset:0;pointer-events:none}
+.card{position:absolute;left:0;top:0;pointer-events:auto;border:0;padding:0;border-radius:5px;overflow:visible;background:#111;box-shadow:0 3px 9px rgba(0,0,0,.65);transition:transform .7s cubic-bezier(.2,.8,.25,1),width .7s,height .7s,box-shadow .2s}
+.card img{width:100%;height:100%;display:block;border-radius:5px;object-fit:cover}
+.card.glow{box-shadow:0 0 0 3px var(--gold),0 0 24px 8px rgba(255,211,90,.85);animation:pulse 1s infinite}
+.card.pick{box-shadow:0 0 0 3px var(--go),0 0 22px 8px rgba(69,224,143,.85)}
+.card.bad{animation:shake .4s}
+.card.show{box-shadow:0 0 0 3px #bfe6ff,0 0 40px 12px rgba(120,200,255,.8)}
+@keyframes pulse{50%{filter:brightness(1.25)}}@keyframes shake{25%{margin-left:-6px}75%{margin-left:6px}}
+.ocard{position:absolute;left:0;top:0;border-radius:5px;background:radial-gradient(circle at 50% 35%,#ff7a9a,#7a0f3a 60%,#2a0414);box-shadow:0 0 0 2px #ffb3c6,0 4px 10px rgba(0,0,0,.7);display:grid;place-items:center;transition:transform .7s cubic-bezier(.2,.8,.25,1);pointer-events:none}
+.ocard.zap{animation:zap .5s 3}@keyframes zap{50%{filter:brightness(1.8);box-shadow:0 0 0 3px #fff,0 0 30px 10px #ff5c8a}}
+.finger{position:absolute;left:0;top:0;width:44px;pointer-events:none;transition:transform .7s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.8));z-index:999;animation:bob .8s ease-in-out infinite}
+@keyframes bob{50%{margin-top:-8px}}
+.burst{position:absolute;pointer-events:none;z-index:1000;font:900 30px Cinzel,serif;color:#fff;text-shadow:0 0 12px #ffd35a,0 3px 0 #000;animation:burst 1s forwards}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}30%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+.bubble{position:absolute;z-index:1001;left:50%;top:38%;transform:translate(-50%,-50%);padding:10px 22px;border-radius:999px;font:900 28px Cinzel,serif;pointer-events:none;box-shadow:0 6px 0 rgba(0,0,0,.4)}
+.bubble.yes{background:var(--go);color:#03321a}.bubble.no{background:var(--no);color:#3a0b00}
+</style>
+<section id="play" hidden>
+  <div class="stage" id="stage">
+    <div class="mat" id="mat"></div>
+    <div class="hand" id="hand"></div>
+    <div class="layer" id="layer"></div>
+  </div>
+
+<style>
+.panel{margin-top:10px;padding:12px;border-radius:18px;background:var(--deep);box-shadow:inset 0 0 0 1.5px rgba(143,216,255,.25)}
+.row{display:flex;align-items:center;gap:10px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:900 17px Cinzel,serif;background:rgba(255,255,255,.08);color:var(--mute)}
+.dot.now{background:var(--gold);color:#2a1a00;box-shadow:0 0 14px rgba(255,211,90,.8)}.dot.done{background:var(--go);color:#03321a}.dot.tap{cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.55)}.ibtn[disabled]{opacity:.35}
+.fast .card,.fast .ocard,.fast .finger{transition:none!important}
+#gate{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:3000;padding:18px 34px;font-size:22px}
+.cap{margin:10px 2px 0;color:var(--mute);font-size:15px;min-height:1.4em}
+.act{display:flex;gap:10px;margin-top:10px}
+.act .big{min-height:62px;justify-content:center;font-size:19px}
+.answers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.ans{position:relative;border:0;border-radius:14px;min-height:78px;padding:6px 2px 4px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(143,216,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px}
+.ans .th{display:flex}.ans .th img{width:30px;border-radius:3px}.ans .th img+img{margin-left:-12px}
+.ans b{position:absolute;top:4px;left:6px;font:900 18px Cinzel,serif;color:var(--gold)}
+.ans.right{background:var(--go);box-shadow:none}.ans.wrong{background:var(--no);box-shadow:none}
+.streak{display:flex;align-items:center;gap:4px;font-weight:900;font-size:18px;color:#ffb34d}
+</style>
+  <div class="panel" id="panel"></div>
+</section>
+
+<p class="small" id="foot">The voice reads every step. No sound? Check the phone is not on silent.</p>
+</div>
+
+<script>window.CLIPS={"Combo 1. Chaos MAX now. Tap the glowing card.": "p01", "Combo 2. Melody. Tap the glowing card.": "p02", "Combo 3. Dragon Shrine. Tap the glowing card.": "p03", "Combo 4. White Stone. Tap the glowing card.": "p04", "Combo 5. Tyrant. Tap the glowing card.": "p05", "Combo 6. Dictator. Tap the glowing card.": "p06", "Combo 7. Dig. Tap the glowing card.": "p07", "Put Piercing the Darkness on the field.": "p08", "Advanced Ritual Art! Send a Blue-Eyes from your Deck to the Graveyard.": "p09", "Ritual Summon Blue-Eyes Chaos MAX Dragon! Four thousand attack.": "p10", "Attack! Piercing the Darkness gives Chaos MAX their attack too.": "p11", "The Melody of Awakening Dragon. Discard the White Stone. Add Chaos MAX and a Blue-Eyes from your Deck.": "p12", "Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard.": "p13", "Ritual Summon Chaos MAX! Four thousand attack.": "p14", "End of your turn. The White Stone in the Graveyard summons a Blue-Eyes from your Deck.": "p15", "Dragon Shrine. Send a Blue-Eyes and the White Stone from your Deck to the Graveyard.": "p16", "End of your turn. The White Stone summons Blue-Eyes Abyss Dragon from your Deck.": "p17", "Abyss Dragon adds Advanced Ritual Art to your hand.": "p18", "End Phase. Abyss Dragon adds Chaos MAX to your hand.": "p19", "Next turn! Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard.": "p20", "Foolish Burial. Send the White Stone from your Deck to the Graveyard.": "p21", "End of your turn. The White Stone summons a Blue-Eyes from your Deck.": "p22", "Next turn, Blue-Eyes attacks! Three thousand.": "p23", "Fusion Deployment. Show Blue-Eyes Tyrant Dragon from your Extra Deck. Then summon a Blue-Eyes from your Deck.": "p24", "Polymerization. Blue-Eyes and Jet Dragon make Blue-Eyes Tyrant Dragon!": "p25", "Tyrant attacks! Three thousand four hundred, and it hits every monster.": "p26", "Dictator of D. Send a Blue-Eyes from your Deck to the Graveyard, and summon Dictator.": "p27", "Discard Blue-Eyes Abyss Dragon.": "p28", "Dictator brings Blue-Eyes back from the Graveyard!": "p29", "Trade-In. Discard a Blue-Eyes.": "p30", "Draw two cards! Tap your Deck.": "p31", "Silver's Cry. Blue-Eyes comes back from the Graveyard!": "p32", "Tap the glowing card.": "p33", "They search their Deck for a card! Which card stops them?": "p34", "Their monster uses its effect! Which card stops them?": "p35", "They summon their fifth monster! Which card stops them?": "p36", "They start summoning monsters! Which card stops them?": "p37", "Combo done! Great duelling.": "z01", "Combos": "z02", "Which combo?": "z03", "Stop them!": "z04", "Voice on": "z05", "Going first. Five cards. Which combo can you start?": "z06", "Going second. Six cards. Which combo can you start?": "z07", "Yes! Combo 1. Chaos MAX now.": "z08", "Yes! Combo 2. Melody.": "z09", "Yes! Combo 3. Dragon Shrine.": "z10", "Yes! Combo 4. White Stone.": "z11", "Yes! Combo 5. Tyrant.": "z12", "Yes! Combo 6. Dictator.": "z13", "Yes! Combo 7. Dig.": "z14", "Yes! No combo in this hand.": "z15", "Not this time. This hand can do combo 1. Chaos MAX now. Look at the green cards.": "z16", "Not this time. This hand can do combo 2. Melody. Look at the green cards.": "z17", "Not this time. This hand can do combo 3. Dragon Shrine. Look at the green cards.": "z18", "Not this time. This hand can do combo 4. White Stone. Look at the green cards.": "z19", "Not this time. This hand can do combo 5. Tyrant. Look at the green cards.": "z20", "Not this time. This hand can do combo 6. Dictator. Look at the green cards.": "z21", "Not this time. This hand can do combo 7. Dig. Look at the green cards.": "z22", "Not this time. There is no combo in this hand.": "z23", "Yes! Ash Blossom stops a search, or a summon from the Deck.": "z24", "Yes! Infinite Impermanence stops a monster's effect.": "z25", "Yes! Nibiru: when they summon five monsters, it clears their field.": "z26", "Yes! Maxx C: when they summon, you draw.": "z27", "Not this one. For this, use Ash Blossom.": "z28", "Not this one. For this, use Infinite Impermanence.": "z29", "Not this one. For this, use Nibiru.": "z30", "Not this one. For this, use Maxx C.": "z31"};</script>
+<script>
+{
+const VERSION='1.3 (10 Dec 2026)';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NAME={bewd:'Blue-Eyes White Dragon',chaosmax:'Blue-Eyes Chaos MAX Dragon',abyss:'Blue-Eyes Abyss Dragon',jet:'Blue-Eyes Jet Dragon',alt:'Blue-Eyes Alternative White Dragon',wsa:'The White Stone of Ancients',wsl:'The White Stone of Legend',maiden:'Maiden with Eyes of Blue',dictator:'Dictator of D.',ash:'Ash Blossom',maxx:'Maxx C',nibiru:'Nibiru',magnamhut:'Bystial Magnamhut',melody:'The Melody of Awakening Dragon',ara:'Advanced Ritual Art',tradein:'Trade-In',shrine:'Dragon Shrine',called:'Called by the Grave',consonance:'Cards of Consonance',silver:"Silver's Cry",poly:'Polymerization',ret:'Return of the Dragon Lords',piercing:'Piercing the Darkness',ravine:'Dragon Ravine',foolish:'Foolish Burial',fdeploy:'Fusion Deployment',imperm:'Infinite Impermanence',truelight:'True Light',tyrant:'Blue-Eyes Tyrant Dragon'};
+const DECK={bewd:3,chaosmax:2,abyss:1,jet:2,alt:1,wsa:3,wsl:1,maiden:1,dictator:1,ash:2,maxx:1,nibiru:3,magnamhut:1,melody:3,ara:3,tradein:3,shrine:2,called:2,consonance:1,silver:1,poly:1,ret:1,piercing:1,ravine:1,foolish:1,fdeploy:1,imperm:3,truelight:1};
+const img=k=>`cards/${k}.jpg`;
+
+/* == PART: combos (from Tate's guide, 4th edition, 10 Dec 2026) == */
+const SN=c=>c.n.replace('!','');
+const COMBOS=[
+ {n:'Chaos MAX now',th:['chaosmax','ara'],hand:['piercing','chaosmax','ara','back','back'],steps:[
+  {say:'Put Piercing the Darkness on the field.',tap:'piercing',to:'s2'},
+  {say:'Advanced Ritual Art! Send a Blue-Eyes from your Deck to the Graveyard.',tap:'ara',to:'s3',then:[['spawn','bewd','gy']]},
+  {say:'Ritual Summon Blue-Eyes Chaos MAX Dragon! Four thousand attack.',tap:'chaosmax',to:'m3',then:[['move','ara','gy']]},
+  {say:'Attack! Piercing the Darkness gives Chaos MAX their attack too.',tap:'chaosmax',at:'field',to:'attack',hit:'4000+'}]},
+ {n:'Melody',th:['melody','ara'],hand:['melody','ara','wsa','back','back'],steps:[
+  {say:'The Melody of Awakening Dragon. Discard the White Stone. Add Chaos MAX and a Blue-Eyes from your Deck.',tap:'melody',to:'s2',then:[['move','wsa','gy'],['spawn','chaosmax','hand'],['spawn','bewd','hand'],['move','melody','gy']]},
+  {say:'Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard.',tap:'ara',to:'s3',then:[['spawn','bewd','gy']]},
+  {say:'Ritual Summon Chaos MAX! Four thousand attack.',tap:'chaosmax',to:'m3',then:[['move','ara','gy']]},
+  {say:'End of your turn. The White Stone in the Graveyard summons a Blue-Eyes from your Deck.',tap:'wsa',at:'gy',then:[['spawn','bewd','m2']]}]},
+ {n:'Dragon Shrine',th:['shrine'],hand:['shrine','back','back','back','back'],steps:[
+  {say:'Dragon Shrine. Send a Blue-Eyes and the White Stone from your Deck to the Graveyard.',tap:'shrine',to:'s3',then:[['spawn','bewd','gy'],['spawn','wsa','gy'],['move','shrine','gy']]},
+  {say:'End of your turn. The White Stone summons Blue-Eyes Abyss Dragon from your Deck.',tap:'wsa',at:'gy',then:[['spawn','abyss','m3']]},
+  {say:'Abyss Dragon adds Advanced Ritual Art to your hand.',tap:'abyss',at:'field',then:[['spawn','ara','hand']]},
+  {say:'End Phase. Abyss Dragon adds Chaos MAX to your hand.',tap:'abyss',at:'field',then:[['spawn','chaosmax','hand']]},
+  {say:'Next turn! Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard.',tap:'ara',to:'s2',then:[['spawn','bewd','gy']]},
+  {say:'Ritual Summon Chaos MAX! Four thousand attack.',tap:'chaosmax',to:'m2',then:[['move','ara','gy']]}]},
+ {n:'White Stone',th:['foolish','wsa'],hand:['foolish','back','back','back','back'],steps:[
+  {say:'Foolish Burial. Send the White Stone from your Deck to the Graveyard.',tap:'foolish',to:'s3',then:[['spawn','wsa','gy'],['move','foolish','gy']]},
+  {say:'End of your turn. The White Stone summons a Blue-Eyes from your Deck.',tap:'wsa',at:'gy',then:[['spawn','bewd','m3']]},
+  {say:'Next turn, Blue-Eyes attacks! Three thousand.',tap:'bewd',at:'field',to:'attack',hit:'3000'}]},
+ {n:'Tyrant',th:['fdeploy','poly'],hand:['fdeploy','poly','jet','back','back'],steps:[
+  {say:'Fusion Deployment. Show Blue-Eyes Tyrant Dragon from your Extra Deck. Then summon a Blue-Eyes from your Deck.',tap:'fdeploy',to:'s2',then:[['reveal','tyrant'],['spawn','bewd','m2'],['move','fdeploy','gy']]},
+  {say:'Polymerization. Blue-Eyes and Jet Dragon make Blue-Eyes Tyrant Dragon!',tap:'poly',to:'s3',then:[['move','bewd@field','gy'],['move','jet','gy'],['move','tyrant','m3'],['move','poly','gy']]},
+  {say:'Tyrant attacks! Three thousand four hundred, and it hits every monster.',tap:'tyrant',at:'field',to:'attack',hit:'3400'}]},
+ {n:'Dictator',th:['dictator','abyss'],hand:['dictator','abyss','back','back','back'],steps:[
+  {say:'Dictator of D. Send a Blue-Eyes from your Deck to the Graveyard, and summon Dictator.',tap:'dictator',pre:[['spawn','bewd','gy']],to:'m2'},
+  {say:'Discard Blue-Eyes Abyss Dragon.',tap:'abyss',to:'gy'},
+  {say:'Dictator brings Blue-Eyes back from the Graveyard!',tap:'bewd',at:'gy',to:'m3'}]},
+ {n:'Dig!',th:['tradein','bewd'],hand:['tradein','bewd','back','back','back'],steps:[
+  {say:'Trade-In. Discard a Blue-Eyes.',tap:'tradein',to:'s3',then:[['move','bewd','gy'],['move','tradein','gy']]},
+  {say:'Draw two cards! Tap your Deck.',tap:'deck',then:[['spawn','silver','hand'],['spawn','back','hand']]},
+  {say:"Silver's Cry. Blue-Eyes comes back from the Graveyard!",tap:'silver',to:'s3',then:[['move','bewd@gy','m3'],['move','silver','gy']]}]}];
+
+/* == PART: rules (which combo a hand can start: same rules as the guide's odds) == */
+const DRAG=['bewd','chaosmax','abyss','jet','alt','wsa','wsl','magnamhut'], L8=['bewd','jet','alt','abyss','chaosmax'];
+function combosIn(h){const c=k=>h.filter(x=>x===k).length, any=a=>a.find(k=>c(k)>0), out={};
+ if(c('chaosmax')&&c('ara'))out[1]=['chaosmax','ara'];
+ if(c('melody')&&c('ara'))out[2]=['melody','ara'];
+ if(c('shrine'))out[3]=['shrine'];
+ if(c('foolish'))out[4]=['foolish'];else if(c('ravine')&&h.length>=2)out[4]=['ravine'];else if(c('consonance')&&any(['wsa','wsl']))out[4]=['consonance',any(['wsa','wsl'])];else if(c('melody')&&c('wsa'))out[4]=['melody','wsa'];
+ if(c('fdeploy')&&c('poly')&&any(DRAG))out[5]=['fdeploy','poly',any(DRAG)];
+ if(c('dictator')&&any(['bewd','abyss','truelight','alt']))out[6]=['dictator',any(['bewd','abyss','truelight','alt'])];
+ if(c('tradein')&&any(L8))out[7]=['tradein',any(L8)];
+ return out}
+
+/* == PART: player record (this device only) == */
+let rec={stars:0,done:{},best:0};try{rec=Object.assign(rec,JSON.parse(localStorage.getItem('bect.v1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('bect.v1',JSON.stringify(rec))}catch(e){}};
+function addStar(n=1){rec.stars+=n;save();$('#starN').textContent=rec.stars;const s=$('#stars');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
+$('#starN').textContent=rec.stars;
+
+/* == PART: sound and voice == */
+let voiceOn=true,ac=null,voices=[];
+try{const lv=()=>voices=speechSynthesis.getVoices();lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
+const CLIPS=window.CLIPS||{},buf={};let cur=null,qn=0;
+function actx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}   /* iPhone: play even with the silent switch on (iOS 17+) */
+function unlocked(){if(!ac||ac.state==='running')return Promise.resolve();return new Promise(r=>{const f=()=>{if(ac.state==='running'){ac.removeEventListener('statechange',f);r()}};ac.addEventListener('statechange',f)})}
+function preload(){if(preload.done)return;preload.done=1;const ks=Object.keys(CLIPS);let k=0;const nx=()=>{if(k<ks.length)clip(ks[k++]).catch(()=>{}).then(nx)};for(let j=0;j<4;j++)nx()}
+document.addEventListener('pointerdown',()=>{actx();preload()},true);
+async function clip(t){const f=CLIPS[t];if(!f)return null;if(!buf[f])buf[f]=fetch('clips/'+f+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>actx().decodeAudioData(b,ok,no)));return buf[f]}
+function stopVoice(){qn++;try{cur&&cur.stop()}catch(e){}cur=null;try{speechSynthesis.cancel()}catch(e){}}
+function tts(t){return new Promise(r=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.95;const v=voices.find(v=>/en[-_]GB/i.test(v.lang));if(v)u.voice=v;u.onend=r;u.onerror=r;setTimeout(r,2000+t.length*90);speechSynthesis.speak(u)}catch(e){r()}})}
+async function sayQ(list){stopVoice();if(!voiceOn)return;const my=qn;actx();
+ for(const t of list){if(my!==qn)return;if(!CLIPS[t])console.warn('MISS '+t);let b=null;try{b=await clip(t)}catch(e){}if(my!==qn)return;
+  if(b&&ac){await unlocked();if(my!==qn)return;await new Promise(r=>{const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.onended=r;cur=s;s.start();setTimeout(r,b.duration*1000+1500)})}else await tts(t)}}
+const say=t=>sayQ([t]);
+function tone(f,d=.12,type='sine',v=.15,slide=0){if(!voiceOn||FAST)return;try{actx();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={tap:()=>tone(660,.07,'square',.06),whoosh:()=>tone(900,.25,'sawtooth',.04,200),win:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle',.14),i*110))},no:()=>tone(220,.25,'square',.06,140),zap:()=>tone(1200,.3,'sawtooth',.06,90)};
+$('#voiceBtn').onclick=()=>{voiceOn=!voiceOn;$('#voiceBtn').classList.toggle('off',!voiceOn);$('#wave').style.display=voiceOn?'':'none';if(!voiceOn){stopVoice()}else say('Voice on')};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let FAST=false;const wait=ms=>FAST?Promise.resolve():new Promise(r=>setTimeout(r,RM?Math.min(ms,120):ms));
+
+/* == PART: table (zones, cards, layout) == */
+const mat=$('#mat'),stage=$('#stage'),layer=$('#layer'),handEl=$('#hand');
+const COL=i=>(i*100/7+(100/7-12.5)/2)+'%', ROWS={o:'4%',m:'39%',s:'69%'};
+const ICON={gy:'<svg viewBox="0 0 24 24"><path fill="#cfe9ff" d="M7 21V9a5 5 0 0110 0v12z"/><path d="M12 9v6M9.5 11.5h5" stroke="#06102c" stroke-width="1.8"/></svg>',dk:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="12" height="17" rx="2" fill="#cfe9ff"/><rect x="8" y="5" width="12" height="17" rx="2" fill="#8fd8ff" stroke="#06102c"/></svg>',ex:'<svg viewBox="0 0 24 24"><path fill="#cfe9ff" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>'};
+let zh='';for(let i=1;i<=5;i++)zh+=`<div class="zone opp" data-z="o${i}" style="left:${COL(i)};top:${ROWS.o}"></div><div class="zone" data-z="m${i}" style="left:${COL(i)};top:${ROWS.m}"></div><div class="zone" data-z="s${i}" style="left:${COL(i)};top:${ROWS.s}"></div>`;
+zh+=`<div class="zone opp" data-z="od" style="left:${COL(0)};top:${ROWS.o}"><img src="cards/back.jpg" alt="" style="width:100%;height:100%;border-radius:5px;opacity:.9"></div>`;
+zh+=`<div class="zone" data-z="gy" style="left:${COL(6)};top:${ROWS.m}">${ICON.gy}</div><div class="zone" data-z="dk" style="left:${COL(6)};top:${ROWS.s}"><img src="cards/back.jpg" alt="" style="width:100%;height:100%;border-radius:5px"></div><div class="zone" data-z="ex" style="left:${COL(0)};top:${ROWS.s}">${ICON.ex}</div>`;
+mat.innerHTML=zh;
+const zone=z=>mat.querySelector(`[data-z="${z}"]`);
+let cards=[],seq=0,onCardTap=null;
+function rel(el){const s=stage.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height}}
+function spawn(k,from='dk',down=false){const el=document.createElement('button');el.className='card';el.setAttribute('aria-label',NAME[k]||'Card');
+ const c={k,loc:from,el,o:++seq,down:down||k==='back'};el.innerHTML=`<img src="${img(c.down&&from==='dk'?'back':(c.down?'back':k))}" alt="">`;
+ if(from==='dk'&&!c.down)el.firstChild.src=img('back');
+ el.onclick=()=>onCardTap&&onCardTap(c);layer.appendChild(el);cards.push(c);place(c,true);return c}
+function face(c){c.el.firstChild.src=img(c.down?'back':c.k)}
+function place(c,instant){let r;const L=c.loc;
+ if(L==='hand'){const hs=cards.filter(x=>x.loc==='hand').sort((a,b)=>a.o-b.o),i=hs.indexOf(c),n=hs.length,H=rel(handEl),ch=H.h*.86,cw=ch*220/321,gap=Math.min(cw+8,(H.w-16-cw)/Math.max(1,n-1)),tw=cw+gap*(n-1);r={x:H.x+(H.w-tw)/2+gap*i,y:H.y+(H.h-ch)/2,w:cw,h:ch}}
+ else if(L==='show'){const M=rel(mat),w=M.w*.34;r={x:M.x+(M.w-w)/2,y:M.y+M.h*.12,w,h:w*321/220}}
+ else if(L==='gone'){r=rel(zone('od'));r.y-=200}
+ else{r=rel(zone(L));if(L==='gy'){const g=cards.filter(x=>x.loc==='gy').sort((a,b)=>a.o-b.o).indexOf(c);r.x+=g*1.5;r.y-=g*1.5}}
+ const e=c.el;if(instant){e.style.transition='none'}e.style.transform=`translate(${r.x}px,${r.y}px)`;e.style.width=r.w+'px';e.style.height=r.h+'px';e.style.zIndex=c.o;if(instant){void e.offsetWidth;e.style.transition=''}}
+function layout(){cards.forEach(c=>place(c));if(finger.dataset.t)pointAt(finger.target)}
+new ResizeObserver(()=>{cards.forEach(c=>place(c,true));if(finger.target)pointAt(finger.target)}).observe(stage);
+async function moveTo(c,loc){c.o=++seq;c.loc=loc;if(c.down&&loc!=='hand'&&c.k!=='back'){c.down=false}layout();sfx.whoosh();setTimeout(()=>face(c),230);await wait(720)}
+function clearTable(){cards.forEach(c=>c.el.remove());cards=[];$$('.ocard,.burst,.bubble').forEach(e=>e.remove());unpoint();$$('.zone.glow').forEach(z=>z.classList.remove('glow'))}
+const finger=document.createElement('div');finger.className='finger';finger.hidden=true;
+finger.innerHTML='<svg viewBox="0 0 40 48"><path fill="#fff" stroke="#222" stroke-width="2" d="M15 4a4 4 0 018 0v16l2-1a4 4 0 015 2l1-1a4 4 0 016 3v10c0 7-5 13-13 13h-3c-5 0-9-3-11-7L4 30a4 4 0 017-4l4 4z" transform="rotate(180 20 24)"/></svg>';layer.appendChild(finger);
+function pointAt(t){finger.target=t;finger.dataset.t=1;finger.hidden=false;const r=t.el?rel(t.el):rel(t);finger.style.transform=`translate(${r.x+r.w/2-22}px,${r.y-52}px)`}
+function unpoint(){finger.hidden=true;finger.target=null;delete finger.dataset.t;$$('.card.glow').forEach(e=>e.classList.remove('glow'))}
+function burst(t,x,y){if(FAST)return;const b=document.createElement('div');b.className='burst';b.textContent=t;b.style.left=x+'px';b.style.top=y+'px';layer.appendChild(b);setTimeout(()=>b.remove(),1100)}
+function bubble(yes,t){const b=document.createElement('div');b.className='bubble '+(yes?'yes':'no');b.textContent=t;layer.appendChild(b);setTimeout(()=>b.remove(),1300)}
+function ocard(z){const e=document.createElement('div');e.className='ocard';const r=rel(zone(z));e.style.width=r.w+'px';e.style.height=r.h+'px';e.style.transform=`translate(${r.x}px,${r.y-160}px)`;e.innerHTML='<svg viewBox="0 0 24 24" width="60%"><path fill="#ffe0ea" d="M12 2c3 4 7 5 7 11a7 7 0 01-14 0c0-6 4-7 7-11zm-3 11a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0zm3 0a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0z"/></svg>';layer.appendChild(e);void e.offsetWidth;e.style.transform=`translate(${r.x}px,${r.y}px)`;return e}
+
+/* == PART: screens and routing (plain #names, so Android Back works) == */
+const ROUTES=['','combos','which','stop'];
+function go(h){try{location.hash=h}catch(e){show(h)}}
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$$('[data-go]').forEach(b=>b.onclick=()=>{sfx.tap();say(b.textContent.trim());go(b.dataset.go)});
+$('#homeBtn').onclick=()=>{sfx.tap();go('')};
+let run=0;
+function show(h){run++;stopVoice();clearTable();onCardTap=null;const og=$('#gate');if(og)og.remove();
+ const combo=/^combo-([1-7])$/.exec(h);
+ $('#home').hidden=!!h;$('#pick').hidden=h!=='combos';$('#play').hidden=!(combo||h==='which'||h==='stop');
+ $('#homeBtn').hidden=!h;$('#barTitle').hidden=!h;$('#spacer').hidden=!!h;$('#foot').hidden=!!h&&h!=='combos';
+ try{h&&window.countPart&&window.countPart(h)}catch(e){}
+ const go2=()=>{if(h==='combos')drawPick();else if(combo)startCombo(+combo[1]);else if(h==='which')startWhich();else if(h==='stop')startStop()};
+ const ready=!voiceOn||(ac&&ac.state==='running')||(navigator.userActivation&&navigator.userActivation.isActive);
+ if(h&&h!=='combos'&&!ready){const my=run,g=document.createElement('button');g.id='gate';g.className='big m1';g.textContent='Tap to start';document.body.appendChild(g);g.onclick=()=>{actx();preload();g.remove();if(my===run)go2()}}else go2();
+ window.scrollTo(0,0)}
+function drawPick(){$('#barTitle').textContent='Combos';
+ $('#pickTiles').innerHTML=COMBOS.map((c,i)=>`<button class="tile" data-c="${i+1}" aria-label="Combo ${i+1}: ${c.n}"><span class="num">${i+1}</span>${rec.done[i+1]?'<svg class="got" width="26" height="26" viewBox="0 0 24 24"><path fill="#ffd35a" stroke="#7a5200" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>':''}<span class="th">${c.th.map(k=>`<img src="${img(k)}" alt="">`).join('')}</span><span class="nm">${c.n}</span></button>`).join('');
+ $$('#pickTiles .tile').forEach(t=>t.onclick=()=>{sfx.tap();go('combo-'+t.dataset.c)})}
+
+/* == PART: lessons (Combo mode) == */
+const pick=(k,at)=>{const ok=c=>c.k===k&&(at==='field'?/^[ms]\d/.test(c.loc):at?c.loc===at:c.loc==='hand');return cards.filter(ok).sort((a,b)=>b.o-a.o)[0]};
+function findSpec(s){const[k,at]=s.split('@');return pick(k,at)||pick(k,'field')||pick(k,'gy')||pick(k,'hand')||pick(k,'ex')}
+async function act(a){if(a[0]==='spawn'){const c=spawn(a[1]);await wait(40);await moveTo(c,a[2])}
+ else if(a[0]==='move'){const c=findSpec(a[1]);if(c)await moveTo(c,a[2])}
+ else if(a[0]==='reveal'){const c=spawn(a[1],'ex');c.down=false;face(c);await wait(40);c.o=++seq;c.loc='show';layout();c.el.classList.add('show');sfx.zap();await wait(1800);c.el.classList.remove('show');c.loc='ex';layout();await wait(650)}}
+async function attack(c,hit){const r=rel(c.el),t=rel(zone('o3'));c.el.style.transform=`translate(${t.x}px,${t.y}px) scale(1.1)`;sfx.zap();await wait(560);burst(hit||'BOOM',t.x+t.w/2,t.y+t.h/2);await wait(400);place(c);await wait(650)}
+function dotsHtml(n,i){return`<div class="dots">${Array.from({length:n},(_,j)=>`<span class="dot ${j<i?'done':j===i?'now':''}">${j+1}</span>`).join('')}</div>`}
+async function startCombo(n,rp){const my=run,C=COMBOS[n-1];$('#barTitle').textContent=`Combo ${n}: ${C.n}`;
+ C.hand.forEach(k=>{const c=spawn(k,'hand',k==='back');c.o=++seq;place(c,true)});
+ let i=0,busy=true;const P=$('#panel');
+ /* 1.3 (Guy 10 Dec 16.21: 'a replay button', 'perhaps for each step'): the round arrow shows the last step again; a green step number shows that step again */
+ const draw=()=>{P.innerHTML=`<div class="row">${dotsHtml(C.steps.length,i)}<button class="ibtn" id="back1" aria-label="Show the last step again"${i?'':' disabled'}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button><button class="ibtn" id="again" aria-label="Hear it again"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></button></div><p class="cap">${i<C.steps.length?C.steps[i].say:'Combo done!'}</p>`;$('#again').onclick=()=>say(i<C.steps.length?C.steps[i].say:'Combo done! Great duelling.');
+  $('#back1').onclick=()=>{if(i>0)replay(i-1)};$$('#panel .dot').forEach((d,j)=>{if(j<i){d.classList.add('tap');d.setAttribute('role','button');d.setAttribute('aria-label','Show step '+(j+1)+' again');d.onclick=()=>replay(j)}})};
+ const replay=j=>{sfx.tap();run++;stopVoice();clearTable();onCardTap=null;zone('dk').onclick=null;startCombo(n,j)};
+ const target=()=>{const s=C.steps[i];if(s.tap==='deck')return zone('dk');return pick(s.tap,s.at)};
+ const cue=()=>{unpoint();$$('.zone.glow').forEach(z=>z.classList.remove('glow'));const t=target();if(!t)return;if(t.el){if(t.loc==='gy'){t.o=++seq;layout()}t.el.classList.add('glow');setTimeout(()=>pointAt(t),RM?0:460)}else{t.classList.add('glow');pointAt(t)}};
+ const move=async()=>{const s=C.steps[i],c=s.tap==='deck'?null:target();unpoint();zone('dk').classList.remove('glow');if(c&&c.el)c.el.classList.remove('glow');
+  for(const a of s.pre||[])await act(a);
+  if(c&&s.to==='attack')await attack(c,s.hit);else if(c&&s.to)await moveTo(c,s.to);
+  for(const a of s.then||[]){if(my!==run)return false;await act(a)}
+  return my===run};
+ const next=async()=>{i++;draw();if(i<C.steps.length){await say(C.steps[i].say);if(my!==run)return;cue();busy=false}else finish()};
+ const doStep=async()=>{busy=true;sfx.tap();if(!await move())return;next()};
+ onCardTap=c=>{if(busy||i>=C.steps.length)return;const t=target();if(t&&t.el===c.el)doStep();else{c.el.classList.remove('bad');void c.el.offsetWidth;c.el.classList.add('bad');sfx.no();say('Tap the glowing card.')}};
+ zone('dk').onclick=()=>{if(!busy&&i<C.steps.length&&C.steps[i].tap==='deck')doStep()};
+ const finish=()=>{sfx.win();bubble(true,'Combo done!');say('Combo done! Great duelling.');const first=!rec.done[n];rec.done[n]=1;addStar(first?3:1);
+  P.insertAdjacentHTML('beforeend',`<div class="act"><button class="big m2" id="rep" style="flex:1">Again</button>${n<7?`<button class="big m1" id="nxt" style="flex:1">Combo ${n+1}</button>`:`<button class="big m1" id="nxt" style="flex:1">All combos</button>`}</div>`);
+  $('#rep').onclick=()=>{sfx.tap();show('combo-'+n)};$('#back1').onclick=()=>replay(C.steps.length-1);$('#nxt').onclick=()=>{sfx.tap();go(n<7?'combo-'+(n+1):'combos')}};
+
+ if(rp==null){draw();await sayQ([`Combo ${n}. ${SN(C)}. Tap the glowing card.`,C.steps[0].say]);if(my!==run)return;cue();busy=false;return}
+ /* replay: the steps before rp done at once and silently, then step rp shown and spoken, then on as normal */
+ FAST=true;stage.classList.add('fast');let ok=true;try{for(;i<rp;i++){if(!await move()){ok=false;break}}}finally{FAST=false;stage.classList.remove('fast')}
+ if(!ok||my!==run)return;layout();draw();await wait(250);await say(C.steps[i].say);if(my!==run)return;cue();await wait(1100);if(my!==run)return;sfx.tap();if(!await move())return;next()}
+mat.addEventListener('click',e=>{if(e.target.closest('[data-z="dk"]'))zone('dk').onclick&&zone('dk').onclick()});
+
+/* == PART: Which combo? game == */
+let streak=0;
+function startWhich(){$('#barTitle').textContent='Which combo?';const my=run,P=$('#panel');
+ P.innerHTML=`<div class="row"><div class="streak" aria-label="In a row"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#ffb34d" d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span id="stk">${streak}</span></div><span style="flex:1"></span><button class="ibtn" id="d5" aria-label="Deal 5 cards (going first)" style="width:auto;padding:0 12px;font-weight:900">5 cards</button><button class="ibtn" id="d6" aria-label="Deal 6 cards (going second)" style="width:auto;padding:0 12px;font-weight:900">6 cards</button></div>
+ <div class="answers">${COMBOS.map((c,i)=>`<button class="ans" data-a="${i+1}" aria-label="Combo ${i+1}"><b>${i+1}</b><span class="th">${c.th.map(k=>`<img src="${img(k)}" alt="">`).join('')}</span></button>`).join('')}<button class="ans" data-a="0" aria-label="No combo"><svg width="40" height="40" viewBox="0 0 24 24" stroke="#ff7a5c" stroke-width="3.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div><p class="cap" id="wcap">Which combo can this hand start?</p>`;
+ let size=5,hand=[],locked=true;
+ const deal=async n=>{size=n;locked=true;clearTable();$$('.ans').forEach(a=>a.classList.remove('right','wrong'));const pool=Object.entries(DECK).flatMap(([k,v])=>Array(v).fill(k));for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+  hand=pool.slice(0,n);$('#wcap').textContent='Which combo can this hand start?';const sp=say(n===5?'Going first. Five cards. Which combo can you start?':'Going second. Six cards. Which combo can you start?');
+  for(const k of hand){if(my!==run)return;const c=spawn(k);await wait(30);c.o=++seq;c.loc='hand';layout();sfx.whoosh();setTimeout(()=>face(c),150);await wait(220)}await sp;if(my!==run)return;locked=false};
+ $('#d5').onclick=()=>{sfx.tap();deal(5)};$('#d6').onclick=()=>{sfx.tap();deal(6)};
+ $$('.ans').forEach(b=>b.onclick=async()=>{if(locked)return;locked=true;const a=+b.dataset.a,can=combosIn(hand),keys=Object.keys(can).map(Number);
+  const right=a===0?keys.length===0:!!can[a];
+  const light=ks=>{const used=new Set();ks.forEach(k=>{const c=cards.find(x=>x.k===k&&x.loc==='hand'&&!used.has(x));if(c){used.add(c);c.el.classList.add('pick')}})};
+  if(right){b.classList.add('right');sfx.win();streak++;rec.best=Math.max(rec.best,streak);addStar();$('#stk').textContent=streak;bubble(true,'Yes!');if(a)light(can[a]);
+   $('#wcap').textContent=a?`Combo ${a}: ${COMBOS[a-1].n}`:'No combo in this hand.';await say(a?`Yes! Combo ${a}. ${SN(COMBOS[a-1])}.`:'Yes! No combo in this hand.');if(my!==run)return;
+   if(!RM){await wait(700);if(my===run)deal(size)}else{$('#wcap').textContent+=' Tap 5 cards or 6 cards for a new hand.'}}
+  else{b.classList.add('wrong');sfx.no();streak=0;$('#stk').textContent=0;bubble(false,'Not this time');
+   if(keys.length){const k=keys[0];light(can[k]);$(`.ans[data-a="${k}"]`).classList.add('right');say(`Not this time. This hand can do combo ${k}. ${SN(COMBOS[k-1])}. Look at the green cards.`);$('#wcap').textContent=`This hand can do combo ${k}: ${COMBOS[k-1].n}. Tap the mat for a new hand.`}
+   else{$('.ans[data-a="0"]').classList.add('right');say('Not this time. There is no combo in this hand.');$('#wcap').textContent='No combo in this hand. Tap the mat for a new hand.'}
+   const next=()=>{stage.removeEventListener('click',next);if(my===run)deal(size)};setTimeout(()=>stage.addEventListener('click',next),300)}});
+ deal(5)}
+
+/* == PART: Stop them! quiz == */
+const TRAPS={ash:{say:'Ash Blossom stops a search, or a summon from the Deck.'},imperm:{say:"Infinite Impermanence stops a monster's effect."},nibiru:{say:'Nibiru: when they summon five monsters, it clears their field.'},maxx:{say:'Maxx C: when they summon, you draw.'}};
+const SCEN=[{id:'search',ans:'ash',say:'They search their Deck for a card!'},{id:'effect',ans:'imperm',say:'Their monster uses its effect!'},{id:'five',ans:'nibiru',say:'They summon their fifth monster!'},{id:'start',ans:'maxx',say:'They start summoning monsters!'}];
+let lastScen=-1;
+function startStop(){$('#barTitle').textContent='Stop them!';const my=run,P=$('#panel');
+ P.innerHTML=`<div class="row"><div class="streak"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#ffb34d" d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span id="stk2">0</span></div><span style="flex:1"></span><button class="ibtn" id="again2" aria-label="Hear it again"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></button></div><p class="cap" id="scap">Watch the other player. Then tap the card that stops them.</p>`;
+ let s=null,locked=true,row=0;
+ const round=async()=>{clearTable();locked=true;['ash','imperm','nibiru','maxx'].forEach(k=>{const c=spawn(k,'hand');c.o=++seq;place(c,true)});layout();
+  let i;do{i=Math.random()*4|0}while(i===lastScen);lastScen=i;s=SCEN[i];$('#scap').textContent='Their turn: '+s.say.replace('!','.');await wait(500);if(my!==run)return;
+  if(s.id==='search'){const e=document.createElement('img');e.src=img('back');e.className='ocard';const r=rel(zone('od'));e.style.width=r.w+'px';e.style.height=r.h+'px';e.style.transform=`translate(${r.x}px,${r.y}px)`;layer.appendChild(e);void e.offsetWidth;sfx.whoosh();e.style.transform=`translate(${r.x+r.w*1.2}px,${r.y-r.h*1.4}px) rotate(-12deg)`;burst('?',r.x+r.w*1.6,r.y+r.h*.3)}
+  else if(s.id==='effect'){const e=ocard('o3');await wait(500);e.classList.add('zap');sfx.zap();const r=rel(zone('o3'));burst('!',r.x+r.w/2,r.y+r.h/2)}
+  else if(s.id==='five'){for(let j=1;j<=5;j++){if(my!==run)return;ocard('o'+j);sfx.whoosh();const r=rel(zone('o'+j));burst(String(j),r.x+r.w/2,r.y+r.h/2);await wait(420)}}
+  else{ocard('o3');sfx.whoosh()}
+  await say(s.say+' Which card stops them?');if(my!==run)return;locked=false};
+ $('#again2').onclick=()=>s&&say(s.say+' Which card stops them?');
+ onCardTap=async c=>{if(locked||!TRAPS[c.k])return;locked=true;sfx.tap();
+  if(c.k===s.ans){c.el.classList.add('pick');const t=rel(zone('o3'));c.o=++seq;c.el.style.zIndex=c.o;c.el.style.transform=`translate(${t.x}px,${t.y}px) scale(1.15)`;sfx.zap();await wait(420);$$('.ocard').forEach(e=>e.style.opacity=.25);sfx.win();bubble(true,'Stopped!');row++;$('#stk2').textContent=row;addStar();
+   $('#scap').textContent='Yes! '+TRAPS[c.k].say;await say('Yes! '+TRAPS[c.k].say);if(my!==run)return;if(!RM){await wait(700);if(my===run)round()}else{$('#scap').textContent+=' Tap the mat for the next turn.';const nx=()=>{stage.removeEventListener('click',nx);if(my===run)round()};setTimeout(()=>stage.addEventListener('click',nx),300)}}
+  else{c.el.classList.add('bad');sfx.no();row=0;$('#stk2').textContent=0;bubble(false,'Not this one');const r=cards.find(x=>x.k===s.ans);r.el.classList.add('pick');
+   $('#scap').textContent=`Use ${NAME[s.ans]}. Tap the mat for the next turn.`;await say(`Not this one. For this, use ${NAME[s.ans]}.`);if(my!==run)return;
+   const nx=()=>{stage.removeEventListener('click',nx);if(my===run)round()};setTimeout(()=>stage.addEventListener('click',nx),300)}};
+ round()}
+
+/* a shared link may carry ?v=n only so chat apps fetch a fresh preview: tidy it off, so a bookmark or home-screen icon keeps the plain address */
+try{if(location.search)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+show(ROUTES.includes(location.hash.slice(1))||/^#combo-[1-7]$/.test(location.hash)?location.hash.slice(1):'');
+}
+</script>
+<script>/* == PART: usage tracker (GoatCounter, DES-673): visits and parts opened; no cookies, no names == */
+window.countPart=function(part){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:"chaos-max/"+part,title:part,event:true})}catch(e){}};</script>
+<script data-goatcounter="https://glassfiles.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:5000;background:#ffd35a;color:#2a1a00;font:800 13px system-ui;text-align:center;padding:3px;pointer-events:none">Test version 1.3</div>
+</body>
+</html>
