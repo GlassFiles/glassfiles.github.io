@@ -2137,7 +2137,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.22';
+var VERSION='16.23';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -3888,7 +3888,7 @@ function setClick(x){var m;
  render()}
 /* 16.21 (FNF-185; report rules 7 and 8): a bet, raise or all in from the quick buttons needs a second tap, 0.4 to 4 s after the first; the button turns gold and says what the second tap does.
    The any-amount panel is already two steps, so only its all in asks again. Settings, 'Bets and all in', switches this off. A double tap never confirms. */
-ui.cfm=lsGet(SK('cfm'))!=='0';
+/* 16.23 (Guy, 10 Dec 2026 00:31 London: 'i think just remove the 2 tapping for now'): one tap is the default; the second tap is only on if chosen in Settings */ui.cfm=lsGet(SK('cfm'))==='1';
 function armKey(){var L=ui.Lcur,h=ui.multi&&ui.mv?ui.mv.handNo:ui.m?ui.m.handNo:0;return L?[h,L.call,L.pot,L.minTo,L.maxTo].join(':'):''}
 function armPaint(){[].forEach.call(document.querySelectorAll('.armed'),function(b){b.classList.remove('armed');b.removeAttribute('data-arm')});var A=ui.arm,L=ui.Lcur;if(!A)return;
  [].forEach.call(document.querySelectorAll('[data-a=raise]'),function(b){if(+b.dataset.to!==A.to)return;b.classList.add('armed');b.setAttribute('data-arm',(L&&A.to>=L.maxTo?'ALL IN ':(L&&L.call>0?'RAISE TO ':'BET '))+A.to+'?')})}
