@@ -469,6 +469,11 @@ button:not(:disabled):active,.vrow .verdict:active{transform:translateY(2px) sca
 .qpanel{background:rgba(0,0,0,.38);border:2px solid rgba(255,255,255,.25);border-radius:14px;padding:8px 10px;max-height:calc(var(--H)*34/100);overflow-y:auto;text-align:left}
 .qpanel .nums{text-align:left;margin:0 0 6px;font-weight:700;opacity:1}
 .nums .e02l{display:block;font-weight:800;letter-spacing:0;margin-bottom:6px;font-size:1.05em}
+.nums .bsum{display:block;margin-top:6px;font-weight:800;letter-spacing:.04em}
+.nums ol.basis{margin:4px 0 0;padding-left:1.3em;text-transform:none;font-weight:600;letter-spacing:0}
+.nums ol.basis li{margin:3px 0}
+.nums ol.basis li.dec{color:#ffd451}
+.nums ol.basis em{font-style:normal;font-weight:900;font-size:.85em;margin-left:4px;border:1px solid currentColor;border-radius:4px;padding:0 3px}
 .qpanel .stags{justify-content:flex-start}
 .seatp{font-size:calc(16px*var(--ts))!important}
 .rep{flex:none}
@@ -3323,7 +3328,11 @@ function numsHTML(){var a=ui.adv,p=a&&a.pay,q=a&&a.pre;if(!a)return '';var r=fun
  if(a.source)src=String(a.source).toUpperCase();
  /* 16.24 (E0.2, FNF-182 and FNF-184; Guy 10 Dec 2026 "Go"): the reading's own reasons, in plain words, at the top of the grown-up panel; its labels are already in the source line */
  var e2=a.e02&&a.e02.lines&&a.e02.lines.length?'<span class="e02l" data-e02="1">'+esc(a.e02.lines.join(' '))+'</span>':'';
- return '<div class="nums" data-nums="'+(q?'pre':p?p.mode:'none')+'">'+e2+t+(t?'<br>':'')+'<span class="src">'+src+'</span></div>'}
+ /* 16.25 (E0.3 adv.basis; Guy 10 Dec 2026 08:36: why the coach says what it says, and how much of it is the book's): a count by kind of source, then each step in order, the deciding step marked. It replaces the label line when present. */
+ var bs='';
+ if(a.basis&&a.basis.length){var cnt={},ord=[];a.basis.forEach(function(b){var k=b.source||'?';if(!cnt[k]){cnt[k]=0;ord.push(k)}cnt[k]++});
+  bs='<span class="bsum" data-basis="'+(a.basisFull?'full':'labels')+'">'+ord.map(function(k){return esc(k)+' '+cnt[k]}).join(' · ')+'</span><ol class="basis">'+a.basis.map(function(b){return '<li'+(b.decided?' class="dec"':'')+'><b>'+esc(b.source||'')+'</b> '+esc(b.says||b.step||'')+(b.ref?' <i>('+esc(String(b.ref))+')</i>':'')+(b.decided?' <em>DECIDED THIS</em>':'')+'</li>'}).join('')+'</ol>'}
+ return '<div class="nums" data-nums="'+(q?'pre':p?p.mode:'none')+'">'+e2+t+(t?'<br>':'')+(bs||'<span class="src">'+src+'</span>')+'</div>'}
 function whyOf(mv,sz,n){if(ui.adv&&ui.adv.pre){if(mv==='raise')return ui.adv.pre.jam?['flame','SHORT STACK']:['flame','GOOD START'];if(mv==='fold')return ['hand','WEAK START'];if(mv==='call')return ['tag',advLimp()?'JUST THE BLIND':'GOOD PRICE'];return ['cards','FREE CARD']}if(mv==='bet'&&ui.adv&&ui.adv.why==='protect')return ['hand','PUSH THEM OUT'];if(mv==='call'&&ui.adv&&ui.adv.later>0)return ['coin','PAYS LATER'];if(mv==='raise'||(mv==='bet'&&sz==='big'))return ['flame','VERY STRONG'];if(mv==='bet')return ['coin','HE PAYS'];if(mv==='call')return ['tag',advLimp()?'JUST THE BLIND':'GOOD PRICE'];if(mv==='fold')return ['hand','BAD PRICE'];return n&&n.cardsToCome===0?['cards','SHOW CARDS']:['cards','FREE CARD']}
 var THN=['','a pair','two pair','three of a kind','a straight','a flush','a full house','four of a kind','a straight flush'];
 function szPic(sz){var c=CC[25],n=sz==='big'?7:3,t='';for(var i=0;i<n;i++)t+='<i class="chip" style="--c:'+c[0]+';--e:'+c[1]+';--t:'+c[2]+'"></i>';return '<span class="sz szpile" data-size="'+sz+'"><div class="col">'+t+'</div></span>'}
