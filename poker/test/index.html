@@ -1399,6 +1399,11 @@ safe-buffer/index.js:
   }
   var adviseBase = advise;
   advise = function (m, eq, ins, ctx) { var a = adviseBase(m, eq, ins, ctx); try { v15cAdjust(m, a.e01 && a.e01.eq != null ? a.e01.eq : eq, ins, ctx, a); /* E0.1 rule 4: the re-measured chance, so a.noise is level-free too */ } catch (e) { } if (a.e01) e01Finish(a); /* E0.1: its labels, last */ return a; };
+  /* == PART: E0.3 (FNF-199, Guy 10 Dec 2026 "Start") == the basis of the answer (reads it, changes nothing); the two-player raise test uses one chance for strength and chance */
+  var advise02 = advise;
+  advise = function (m, eq, ins, ctx) { var a = advise02(m, eq, ins, ctx), L3 = legal(m), c3 = a.e02 ? a.e02.chance : a.e01 && a.e01.eq != null ? a.e01.eq : eq;
+    e03Basis(a, { game: 'two-player', post: !!(ins && !ins.pre), call: L3.call, need: a.need, canRaise: L3.canRaise, e1: c3, behind: ins ? ins.behind : 1, chance: c3 }); return a; };
+  /* == END PART == */
   var V15C = { score7: score7, equityExact: equityExact, equityExactVs: equityExactVs, jointVsProduct: jointVsProduct, equityK: equityK, jointRangeEquity: jointRangeEquity,
     normCdf: normCdf, equitySE: equitySE, noiseFlip: noiseFlip, dealsFor: dealsFor, equityClose: equityClose, yFace: yFace, drawDecision: drawDecision, madeBetPlan: madeBetPlan,
     drawShareOnBoard: drawShareOnBoard, cleanOuts: cleanOuts, cleanOutsRange: cleanOutsRange, drawCallLine: drawCallLine, fieldFold: fieldFold, bluffEV: bluffEV,
@@ -1766,6 +1771,7 @@ safe-buffer/index.js:
       }
       if (Math.abs(j.end - price) < 3 * Math.sqrt(Math.max(j.end * (1 - j.end), 1e-9) / j.deals)) { var j2 = e02Joint(o.hole, o.board, L0, wB, wC, others, E02_DEALS_CLOSE, rng32(seed), c >= 1); if (j2) j = j2; }
       e.calling = c; e.joint = j.end; e.now = j.now; e.chance = j.end; e.deals = j.deals; e.se = Math.sqrt(j.end * (1 - j.end) / j.deals);
+      /* == PART: E0.3 (FNF-199, Guy 10 Dec 2026 "Start") == the flop with two or more others in: value the call over the turn, card by card (e03Flop) */ if (street === 'flop') e.flop = e03Flop(o, L0, wB, c, others, seed); /* == END PART == */
     }
     var hu = e.players === 2;
     if (river && e.cls === 'catcher') {
@@ -1793,6 +1799,7 @@ safe-buffer/index.js:
         e.labels.unshift(E02_MULTI); if (!river) e.labels.splice(1, 0, E02_NOLATER);
         if (Math.abs(e.joint - price) <= 3 * e.se) { e.close = true; e.lean = e.move; e.labels.push(E02_CLOSE + ', leaning ' + e.move); e.lines.push('Close: your chance and the price are within the measuring error. Leaning ' + e.move + '.'); }
       }
+      /* == PART: E0.3 (FNF-199, Guy 10 Dec 2026 "Start") == on the flop with others in, the move is the value of the whole line (V1), not the chance to the end against the price; E0.2's flop labels replaced */ if (e.flop) e03Apply(e); /* == END PART == */
     }
     if (river && e.raise) e.labels.push(E02_FACED);
     if (others >= 1 && e.labels.indexOf(E02_MULTI) < 0) e.labels.push(E02_MULTI);
@@ -1811,6 +1818,192 @@ safe-buffer/index.js:
       e.labels.forEach(function (x) { if (x === E02_MODEL || x === E02_BAL || x === E02_BALC || x === E02_MULTI || x === E02_RAISE || x === E02_WIDE || x === E02_FACED) parts.push(x); });
     } else parts = e.labels.slice();
     var seen = {}; return parts.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; }).join(' · ');
+  }
+  /* == END PART == */
+  /* == PART: E0.3 (FNF-199, Guy 10 Dec 2026 "Start") ==
+     Several players on the flop, card by card (spec FNF_Poker_E03_Spec.md). Acts only where E0.2's A1-2 acted on the FLOP: you face a bet with two or more
+     others still in. The ranges are E0.2's (the bettor RANGES.human; every other player his calling share c, widened per A1-1; seeded from the spot, A1-4).
+     BOOK p.51-52 (digest A4): the chance to the end of the hand is not the test with two cards to come; count the next card, and pay again on the turn only
+     when that call is itself worth more than nothing. So:
+       P1 = the pot if you call now (L.pot + L.call, the pot the price uses);
+       ESTIMATE: on the turn the bettor bets b = P1 / 2 (the page's own "half the pot" for later bets) and every other player still in calls it (amendment A1).
+         b is capped by the chips you and he have left behind (a bet nobody can make is not counted; with nothing behind, the line is the joint chance against
+         the price, as E0.2); each other player puts in the smaller of b and his own chips behind (a player all in puts in nothing more);
+       for every turn card t that can come (the unseen cards; the others' hands dealt from what is left): q(t) = your joint chance at the end with t on the board;
+       V2(t) = q(t) x (P1 + 2b + the others' calls) - b, and you call the turn only if V2(t) > 0 (BOOK p.52);
+       V1 = -L.call + the average over t of max(0, V2(t)); fold = 0; CALL if V1 > 0, else FOLD; CLOSE (with its lean) where |V1| <= 3 standard errors.
+     The standard error (amendment A2-4) is measured from the deals themselves: on each turn card the deals' spread is q(1 - q) for won or lost deals (a tie
+     counts its share; for it q(1 - q) slightly overstates the spread), and it counts only on the cards where you call the turn (elsewhere max(0, .) is flat):
+     se = (the turn pot) / T x sqrt(sum over the called cards of q(1 - q) / N). The round-1 upper bound (every card counted) is kept as seUpper. The share of
+     turn cards you call (turnCalls) carries its own error, turnCallsSe: each card's call flips with the chance that its dealt V2 lands on the other side of 0
+     (normal approximation), so turnCallsSe = sqrt(sum of p(1 - p)) / T. Both are approximate, and the CLOSE test uses se.
+     so a coach call stays within about 150 ms in node with up to five others in.
+     Out of scope (spec): money won after hitting beyond the turn bet; who else calls the turn; the turn and the river (one card to come: E0.2's test is the
+     book's); heads-up on the flop (the page's callPayoffB). The raise test is unchanged. */
+  var E03_SCORES = 960;   // hands scored per turn card; N = floor(E03_SCORES / (k + 2)) deals (a computing choice)
+  var E03_BOOK = 'BOOK p.51-52: COUNT THE NEXT CARD; PAY AGAIN ON THE TURN ONLY WHEN THAT CALL IS ITSELF WORTH IT';
+  var E03_TURN = 'ESTIMATE: on the turn the bettor bets half the pot whatever the card, and every other player still in calls it';   // amendments A1, A2-1
+  var E03_IMPLIED = 'BOOK p.53-54: WHEN HE CANNOT BE SURE YOU HIT, HE PAYS ONE MORE BET (IMPLIED ODDS)';   // A2-1: the turn bets you win when the turn card puts you ahead
+  var E03_NORIVER = 'ESTIMATE: with several players, bets on the river are not counted';   // A1-2's "later bets are not counted", narrowed: the turn bet now is counted
+  var E03_CAP = 'CALCULATED: the turn bet is capped by the chips left behind';
+  var E03_CLOSE = 'CALCULATED: calling is worth within 3 standard errors of nothing: CLOSE';
+  // the flop line: o as e02Read's (o.behind = { you, bettor, others }: chips left behind after your call, the bettor's, and each other player's after his flop
+  // call; without others every other player calls b in full), L0 the unseen list, wB the bettor's weights,
+  // c the calling share after A1-1, k the other players besides the bettor, seed the spot's seed (A1-4)
+  function e03Flop(o, L0, wB, c, k, seed) {
+    var vsC = 0, flip = 0, P1 = o.pot + o.call, b = P1 / 2, capped = false, list = L0.list, n = list.length, rng = rng32((seed ^ 0x0e030e03) | 0), N = Math.floor(E03_SCORES / (k + 2)), sum = 0, vs = 0, calls = 0, T = 0, deals = 0, widened = false, per = [];
+    if (o.behind) { var cap = Math.max(0, Math.min(o.behind.you, o.behind.bettor)); if (cap < b) { b = cap; capped = true; } }
+    // amendment A1: every other player still in calls the turn bet, each capped by his own chips behind
+    var oth = o.behind && o.behind.others ? o.behind.others : null, extra = 0, othersCapped = false, q0;
+    for (q0 = 0; q0 < k; q0++) { var x0 = oth ? Math.max(0, Math.min(b, oth[q0] == null ? b : oth[q0])) : b; if (x0 < b) othersCapped = true; extra += x0; }
+    var TP = P1 + 2 * b + extra;   // the pot if you call the turn
+    var wC0 = e02Share(list, c, true);
+    L0.rest.forEach(function (t) {
+      var keep = [], lt = [], bt = [], i;
+      for (i = 0; i < n; i++) if (list[i].h[0] !== t && list[i].h[1] !== t) { keep.push(i); lt.push(list[i]); bt.push(wB[i]); }
+      var Lt = { list: lt, rest: L0.rest.filter(function (x) { return x !== t; }), my: L0.my }, cc = c, w = wC0, j = null;
+      for (;;) {   // A1-1, for this turn card: widen the calling hands until they can be dealt together
+        var ct = keep.map(function (q) { return w[q]; }), tot = 0; ct.forEach(function (x) { tot += x; });
+        if (tot > 0) j = e02Joint(o.hole, o.board.concat([t]), Lt, bt, ct, k, N, rng, cc >= 1);
+        if (j) break;
+        if (cc >= 1) return;   // cannot happen with every hand allowed (loose deal); never leave the loop without a deal
+        cc = Math.min(1, cc * 1.5); widened = true; w = e02Share(list, cc, true);
+      }
+      var q2 = j.end, v2 = q2 * TP - b;
+      if (v2 > 0) { sum += v2; calls++; }
+      var vq = q2 * (1 - q2) / j.deals, s2 = TP * Math.sqrt(vq), pc = s2 > 0 ? e03Phi(v2 / s2) : v2 > 0 ? 1 : 0;   // A2-4
+      vs += vq; if (v2 > 0) vsC += vq; flip += pc * (1 - pc); T++; deals += j.deals; per.push({ card: t, q: q2, v2: v2 });
+    });
+    var V1 = -o.call + sum / T, se = TP * Math.sqrt(vsC) / T, seUpper = TP * Math.sqrt(vs) / T;
+    return { V1: V1, se: se, seUpper: seUpper, turnCalls: calls / T, turnCallsSe: Math.sqrt(flip) / T, b: b, P1: P1, othersCall: extra, turnPot: TP, othersCapped: othersCapped, capped: capped, widened: widened, cards: T, perCard: N, deals: deals, byCard: per };
+  }
+  // the standard normal distribution function (Abramowitz and Stegun 7.1.26; error below 1.5e-7), for A2-4's turn-call error
+  function e03Phi(z) { var t = 1 / (1 + 0.3275911 * Math.abs(z) / Math.SQRT2), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z / 2); return z >= 0 ? (1 + y) / 2 : (1 - y) / 2; }
+  // the move, the labels and the lines where e03Flop acted (replaces E0.2's flop test and its A2-2 label)
+  function e03Apply(e) {
+    var f = e.flop;
+    e.move = f.V1 > 0 ? 'call' : 'fold'; e.close = false; e.lean = null; e.lines = [];
+    e.labels = [E02_MULTI, E03_TURN, E03_NORIVER, E03_BOOK, E03_IMPLIED];
+    if (f.capped || f.othersCapped) e.labels.push(E03_CAP);
+    if (f.widened) e.widened = true;
+    e.lines.push('Counting the turn bet, calling is worth about ' + Math.round(f.V1) + ' chips.');
+    if (Math.abs(f.V1) <= 3 * f.se) { e.close = true; e.lean = e.move; e.labels.push(E03_CLOSE + ', leaning ' + e.move); e.lines.push('Close: calling and folding are worth about the same, within the measuring error. Leaning ' + e.move + '.'); }
+  }
+  /* == END PART == */
+  /* == PART: E0.3 (FNF-199, Guy 10 Dec 2026 "Start") == the basis of every coach answer (coordinator's scope addition, Guy 10 Dec 2026 08:36: "why it says what
+     it says, and how much is the book's"). adv.basis = the ordered steps that produced the move, each { step, says, source ('BOOK' | 'CALCULATED' | 'RESEARCH' |
+     'ESTIMATE' | 'RULING'), ref (BOOK: the page; RESEARCH: the report; RULING: Guy's date; ESTIMATE: who set it, never a page; CALCULATED: how, or null),
+     decided (true on the one step that settled the move) }. It reads the finished advice and changes nothing in it.
+     Built in full (adv.basisFull true) after the flop facing a bet, the paths E0.1, E0.2 and E0.3 touch. Every other path (before the flop; after the flop with
+     nothing to call; the older several-player step of v15 when E0.2 did not act) is built from the page's own labels (adv.source), decided null on every step
+     (adv.basisFull false), because the label alone does not say which step settled the move. */
+  var E03_RES = 'FNF_Poker_RiverBluff_Research_Gemini, "Recommended Default for a Beginner\'s Coach"';
+  function e03P(x) { return x == null ? '-' : (Math.round(x * 1000) / 10) + '%'; }
+  function e03S(step, says, source, ref, decided) { return { step: step, says: says, source: source, ref: ref == null ? null : ref, decided: decided }; }
+  var E03_PG = /\bpp?\.\s?\d[\d\-, ]*(?:\d)/g;
+  // a label part as one or two steps: a page goes on a BOOK step; an ESTIMATE never carries one (Guy, 22 Nov 2026 12:14)
+  // A2-3: a label part as steps. Clause by clause ("; "): a clause with a page gives a BOOK step holding only the book's part and its page; any "ESTIMATE",
+  // "APPLICATION" or "NOT IN THE BOOK" words go on their own ESTIMATE step, never with a page (Guy, 22 Nov 2026 12:14). A clause that is only a page is added
+  // to the BOOK step before it (see lab() in e03Basis).
+  var E03_ESTW = /ESTIMATE|APPLICATION|NOT IN THE BOOK/;
+  function e03Strip(t) { return t.replace(E03_PG, '').replace(/\(\s*[, ]*\s*\)/g, '').replace(/\s+/g, ' ').replace(/[\s,;:]+$/, '').trim(); }
+  function e03FromLabel(x) {
+    var who = /E0\.1/.test(x) ? 'E0.1 stop-gap' : /E0\b|stop-gap E0/.test(x) ? 'E0 stop-gap' : /researched default/.test(x) ? 'E0.2 spec' : "the page's own coach (v15)", out = [];
+    if (!(x.match(E03_PG) || []).length) {
+      out.push(e03S('label', x, /^CALCULATED/.test(x) || /^(RIVER )?PLAN:/.test(x) ? 'CALCULATED' : 'ESTIMATE', /^CALCULATED/.test(x) ? null : /PLAN:/.test(x) ? "the page's pay-off calculator" : who, null));
+      return out;
+    }
+    var hold = [];   // round 4 (review N1): a clause with no page and no estimate words belongs to the book's part: it joins the BOOK step before it (or, if none yet, the next)
+    x.split('; ').forEach(function (c) {
+      var pg = (c.match(E03_PG) || []).map(function (q) { return q.trim(); });
+      if (!pg.length) { if (!c.trim()) return; if (E03_ESTW.test(c)) { out.push(e03S('label', c.trim(), 'ESTIMATE', who, null)); return; }
+        var lb = null; out.forEach(function (q) { if (q.source === 'BOOK') lb = q; }); if (lb) lb.says += '; ' + c.trim(); else hold.push(c.trim()); return; }
+      var m = c.match(/^([^:]*(?:ESTIMATE|APPLICATION|NOT IN THE BOOK)[^:]*):\s*(.*)$/), est = null, book = c;
+      if (m) { est = m[1].trim(); book = m[2]; } else if (E03_ESTW.test(c)) { est = e03Strip(c); book = 'the page this label cites'; }
+      book = book.replace(/^BOOK\s+/, '').replace(/\bBOOK\s+/g, '');
+      if (E03_ESTW.test(book)) { est = (est ? est + ' ' : '') + e03Strip(book); book = 'the page this label cites'; }
+      var st = e03S('label', book.trim(), 'BOOK', pg.join(', '), null); if (!e03Strip(book)) st.pageOnly = true; if (hold.length) { st.says = hold.join('; ') + '; ' + st.says; st.pageOnly = false; hold = []; } out.push(st);
+      if (est) out.push(e03S('label', e03Strip(est), 'ESTIMATE', who, null));
+    });
+    hold.forEach(function (c) { out.push(e03S('label', c, 'ESTIMATE', who, null)); });   // only if no BOOK step came at all (cannot happen: the label has a page)
+    return out;
+  }
+
+  // x: { game, post, call, need, canRaise, e1 (strength against one player), behind (share of his hands ahead now), chance (the chance the raise test used) }
+  function e03Basis(a, x) {
+    var B = [], e = a.e02, need = a.need != null ? a.need : x.need, mv = a.move, path, full = true, i;
+    function lab() { String(a.source || '').split(' · ').forEach(function (p) { if (!p) return; e03FromLabel(p).forEach(function (st) {
+      var lb = null; B.forEach(function (q) { if (q.source === 'BOOK') lb = q; });
+      if (st.pageOnly && lb) { lb.ref += ', ' + st.ref; return; } delete st.pageOnly; B.push(st); }); }); }
+    if (!x.post || !(x.call > 0)) { path = x.post ? 'after the flop, nothing to call (labels)' : 'before the flop (labels)'; full = false; lab(); }
+    else if (/JOINT CHANCE against all still in/.test(a.source || '') || (!e && !a.e01)) { path = 'after the flop, facing a bet, outside E0.1 and E0.2 (labels)'; full = false; lab(); }
+    else {
+      var drawR = mv === 'raise' && a.drawRaise && a.drawRaise.best === 'raise' && !(a.e01 && a.e01.blocked === 'draw raise');
+      var rz0 = !!x.canRaise && x.e1 >= 0.72 && x.chance >= need + 0.2 && x.behind <= 0.2, r5 = a.e01 && a.e01.blocked === 'raise test', r02 = !!(e && e.blocked), rz = rz0 && !r5 && !r02;
+      var raiseMv = mv === 'raise' && !drawR;
+      B.push(e03S('no levels', "the computer players' levels are not used: every player is read only from his play", 'RULING', '9 Dec 2026 11:36; 22 Nov 2026 08:28', false));
+      var H = RANGES.human;
+      if (!e || e.street !== 'river') B.push(e03S('his hands', 'the bettor is taken as a sound player: his strongest ' + e03P(H.top) + ' of hands, and others at a weight of ' + H.bluff, 'ESTIMATE', 'E0.1 rule 4 (the balanced player of the page, RANGES.human)', false));
+      if (e && e.street === 'river') {
+        B.push(e03S('bluffing ratio', 'a balanced bettor makes s/(1+s) bluffs for each value bet (s = ' + (Math.round(e.s * 1000) / 1000) + '); the book proves it for its one-street toy games, used here on a real river', 'BOOK, APPLIED', 'p.112', false));
+        B.push(e03S('his hands', "the bettor taken as the book's balanced bettor: his strongest " + e03P(e.y1) + ' of hands for value and his weakest ' + e03P(e.alpha * e.y1) + ' as bluffs', 'ESTIMATE', 'E0.2 spec, change 1', false));
+        B.push(e03S('his bluffs', 'bluffs are ' + e03P(e.share && e.share.bluff) + ' of his bets', 'CALCULATED', 'bet / (pot + 2 x bet)', false));
+      }
+      if (e && e.others >= 1) {
+        B.push(e03S('the others', 'each of the ' + e.others + ' other player' + (e.others > 1 ? 's' : '') + ' holds his strongest ' + e03P(e.calling) + ' of hands' + (e.widened ? ' (widened so the hands can be dealt together)' : ''), 'ESTIMATE', 'E0.2 spec, change 3 and A1-1', false));
+        B.push(e03S('joint chance', 'your chance to win at the end against all of them together: ' + e03P(e.joint) + ' (one deal of ' + e.deals + ', seeded from the spot), against a price of ' + e03P(e.price), 'CALCULATED', 'joint deal, E0.2 A1-4', false));
+      }
+      var callStep = null;
+      if (e && e.flop) {
+        var f = e.flop;
+        B.push(e03S('the next card', 'count the next card; pay again on the turn only when that call is itself worth it; and when he cannot be sure you hit, he pays one more bet (implied odds). The book shows this for two players with the hands face up; used here with several players and ranges', 'BOOK, APPLIED', 'p.51-54', false));
+        B.push(e03S('the turn bet', 'on the turn the bettor bets ' + Math.round(f.b) + (f.capped ? ' (capped by the chips left behind)' : ' (half the pot of ' + f.P1 + ')') + ' whatever the card, and every other player still in calls it (' + Math.round(f.othersCall) + ' in all' + (f.othersCapped ? ', capped by their chips' : '') + '): the turn pot ' + Math.round(f.turnPot) + '. When the turn card puts you ahead you win those turn bets too; the book\'s own example pays nothing after a hit', 'ESTIMATE', 'E0.3 spec, amendments A1 and A2-1', false));
+        B.push(e03S('the river', 'bets on the river are not counted', 'ESTIMATE', 'E0.2 amendment A1-2, narrowed by E0.3', false));
+        callStep = e03S('value of calling', 'counting the turn bet, calling is worth about ' + Math.round(f.V1) + ' chips (standard error ' + (Math.round(f.se * 10) / 10) + '); you would call the turn on about ' + e03P(f.turnCalls) + ' of turn cards (give or take ' + e03P(f.turnCallsSe) + '): ' + (f.V1 > 0 ? 'call' : 'fold'), 'CALCULATED', 'every turn card, ' + f.perCard + ' deals each', false);
+        callStep.gives = f.V1 > 0 ? 'call' : 'fold';
+      } else if (e && e.street === 'river' && e.cls === 'catcher') {
+        B.push(e03S('your hand', 'your hand beats every bluff and no value hand: it only beats a bluff', 'CALCULATED', 'every unseen hand ranked on this board', false));
+        if (e.rule === 'multiway' || e.rule === 'raise' || e.rule === 'big') {
+          callStep = e03S('no read', e.rule === 'multiway' ? 'three or more are in: fold' : e.rule === 'raise' ? 'the bet is a raise: fold' : 'heads-up, a bet of ' + (Math.round(e.s * 100) / 100) + ' of the pot (three quarters or more): fold', 'RESEARCH', E03_RES + ', rule ' + (e.rule === 'big' ? 3 : 2), false);
+          callStep.gives = 'fold';
+        } else {
+          B.push(e03S('no read', 'heads-up, a bet under three quarters of the pot: close', 'RESEARCH', E03_RES + ', rule 4', false));
+          if (e.s > 0.5) B.push(e03S('the band', 'a bet from half to three quarters of the pot is taken as a smaller bet', 'ESTIMATE', "E0.2 spec (the engine chat's reading of the report)", false));
+          callStep = e03S('the stronger part', 'the caller continues with the stronger 1/(1+s) of hands that beat a bluff (the book\'s [0,1] game, used on a real river): ' + e03P(e.pos) + ' of his hands are stronger than yours, against ' + e03P(e.x1) + ': ' + e.lean, 'BOOK, APPLIED', 'p.112, p.115-119', false);
+          callStep.gives = e.lean;
+        }
+      } else if (e) {
+        if (e.street !== 'river' && e.others >= 1) B.push(e03S('later bets', 'later bets are not counted', 'ESTIMATE', 'E0.2 amendment A1-2', false));
+        callStep = e.others >= 1 ? e03S('the price', 'your joint chance ' + e03P(e.chance) + (e.chance >= e.price ? ' is at least' : ' is below') + ' the price ' + e03P(e.price) + ': ' + (e.chance >= e.price ? 'call' : 'fold') + ' (the two-player price test, used with several players)', 'ESTIMATE', 'E0.2 amendment A1-2', false)
+          : e03S('the price', 'your chance ' + e03P(e.chance) + (e.chance >= e.price ? ' is at least' : ' is below') + ' the price ' + e03P(e.price) + ': ' + (e.chance >= e.price ? 'call' : 'fold'), 'BOOK', 'p.51', false);
+        callStep.gives = e.chance >= e.price ? 'call' : 'fold';
+      } else if (a.pay && a.pay.mode === 'call') {
+        B.push(e03S('the method', 'the price of the next card, and later bets paid as a balanced caller pays them', 'BOOK', a.pay.riverPlan ? 'pp.51-54, 249, 362' : 'pp.50-54', false));
+        B.push(e03S('later bets', 'his betting hands, the outs and how much he pays later', 'ESTIMATE', "the page's pay-off calculator (v15)", false));
+        callStep = e03S('value of calling', 'calling is worth about ' + Math.round(a.pay.ev.call) + ' chips: ' + a.pay.best, 'CALCULATED', "the page's pay-off calculator", false);
+        callStep.gives = a.pay.best;
+      } else {
+        callStep = e03S('the price', 'your chance ' + e03P(x.chance) + (x.chance >= need ? ' is at least' : ' is below') + ' the price ' + e03P(need) + ': ' + (x.chance >= need ? 'call' : 'fold'), 'BOOK', 'p.51', false);
+        callStep.gives = x.chance >= need ? 'call' : 'fold';
+      }
+      if (callStep) { callStep.decided = !raiseMv && !drawR; B.push(callStep); }
+      if (e && e.close && e.rule !== 'close' && (mv === 'call' || mv === 'fold')) B.push(e03S('close', (e.flop ? 'calling is worth' : 'your chance is') + ' within 3 standard errors of ' + (e.flop ? 'nothing' : 'the price') + ': CLOSE, leaning ' + e.lean, 'RULING', '22 Nov 2026 18:56 and 19:13', false));
+      // the raise test (the page's own, then E0.1 rule 5, then E0.2's joint chance with others in)
+      var rs = e03S('raise test', "strength against one player " + e03P(x.e1) + ' (needs 72%), chance ' + e03P(x.chance) + ' (needs the price plus 20 points), his hands ahead now ' + e03P(x.behind) + ' (at most 20%): ' + (x.canRaise ? (rz0 ? 'passed' : 'not passed') : 'no raise possible'), 'ESTIMATE', "the game's own rule of thumb", false);
+      if (rz0 || r5) B.push(e03S('top pair', 'no raise without at least top pair facing a bet: ' + (r5 ? 'blocked the raise' : 'allowed'), 'RULING', '28 Nov 2026 "Yes" (E0.1 rule 5); 29 Nov 2026 15:52 and 16:15', false));
+      if ((rz0 && !r5 && e && e.others >= 1) || r02) B.push(e03S('raise with others', 'with two or more others in, a raise also needs your chance at least 50%: ' + (r02 ? 'blocked the raise' : 'allowed'), 'ESTIMATE', 'E0.2 spec, change 3', false));
+      rs.decided = raiseMv; rs.gives = rz ? 'raise' : null; B.push(rs);
+      if (drawR) { B.push(e03S('the draw raise', 'a draw raises when the raise gets the money in, never to buy odds', 'BOOK', 'pp.76-78, 84; p.53', false)); B.push(e03S('his calls', 'outs against his betting hands; he is taken to call', 'ESTIMATE', "the page's own coach (v15)", false));
+        var dr = e03S('draw raise', 'raising is worth more than calling: raise', 'CALCULATED', "the page's draw step (v15)", true); dr.gives = 'raise'; B.push(dr); }
+      path = e && e.flop ? 'E0.3: the flop, several players' : e && e.street === 'river' ? 'E0.2: the river' : e ? 'E0.2: the turn, several players' : 'E0.1: heads-up after the flop, facing a bet';
+      // a self-check: the deciding step must give the move shown
+      var d = B.filter(function (s) { return s.decided; });
+      if (d.length !== 1 || (d[0].gives && d[0].gives !== mv)) a.basisWarn = 'the deciding step gives ' + (d[0] && d[0].gives) + ', the move is ' + mv;
+      if (raiseMv && !rz) a.basisWarn = 'a raise the raise test did not pass';
+    }
+    for (i = 0; i < B.length; i++) if (!full) B[i].decided = null;
+    a.basis = B; a.basisPath = path; a.basisFull = full;
+    return a;
   }
   /* == END PART == */
   var PK = { handCode: handCode, jfIn: jfIn, bandCodes: bandCodes, topCodes: topCodes, rangeCombos: rangeCombos, preRangeEq: preRangeEq, preJointEq: preJointEq, riverValue: riverValue, callPayoffB: callPayoffB, OPENSH: OPENSH, JF: JF, equityVs: equityVs, adviceSource: adviceSource, sizeOfPlan: sizeOfPlan, nuts: nuts, drawName: drawName, seatName: seatName, geoBets: geoBets, clairvoyantValue: clairvoyantValue, boardTexture: boardTexture, bookBet: bookBet, payoffPlans: payoffPlans, START: START, startIdx: startIdx, betEV: betEV, payoffCall: payoffCall, payoffBet: payoffBet, callPayoff: callPayoff, rangeAhead: rangeAhead, foldShare: foldShare, alpha: alpha, geometric: geometric, rangeEquity: rangeEquity, RANGES: RANGES, facedRaise: facedRaise, insight: insight, rng32: rng32, rankOf: rankOf, suitOf: suitOf, eval5: eval5, best: best, made: made, equity: equity, newMatch: newMatch, startHand: startHand, legal: legal, sizeTo: sizeTo, act: act, botAct: botAct, advise: advise, POW: POW };
@@ -1844,6 +2037,9 @@ safe-buffer/index.js:
   /* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == exports for the table coach and the tests */
   PK.E02 = { read: e02Read, raiseOk: e02RaiseOk, source: e02Source, list: e02List, share: e02Share, bettor: e02Bettor, joint: e02Joint, human: e02Human, seed: e02Seed, DEALS: E02_DEALS, DEALS_CLOSE: E02_DEALS_CLOSE,
     BAL: E02_BAL, BALC: E02_BALC, EVEN: E02_EVEN, MODEL: E02_MODEL, PRICE: E02_PRICE, CALLER: E02_CALLER, REAL: E02_REAL, R2: E02_R2, R3: E02_R3, R4: E02_R4, BAND: E02_BAND, MULTI: E02_MULTI, NOLATER: E02_NOLATER, WIDE: E02_WIDE, CLOSE: E02_CLOSE, RAISE: E02_RAISE, RZ: E02_RZ, FACED: E02_FACED, FLOP: E02_FLOP };
+  /* == END PART == */
+  /* == PART: E0.3 (FNF-199, Guy 10 Dec 2026 "Start") == exports for the table coach and the tests */
+  PK.E03 = { IMPLIED: E03_IMPLIED, phi: e03Phi, flop: e03Flop, apply: e03Apply, basis: e03Basis, fromLabel: e03FromLabel, RES: E03_RES, SCORES: E03_SCORES, BOOK: E03_BOOK, TURN: E03_TURN, NORIVER: E03_NORIVER, CAP: E03_CAP, CLOSE: E03_CLOSE };
   /* == END PART == */
   if (typeof module !== 'undefined' && module.exports) module.exports = PK; else root.PK = PK;
 })(typeof window !== 'undefined' ? window : this);
@@ -2213,7 +2409,7 @@ safe-buffer/index.js:
       }
       var short02 = !!v.potWinnable || (L.cur - v.seats[v.you].bet > v.seats[v.you].stack);
       var sd02 = [v.pot, L.call, L.pot]; v.seats.forEach(function (x) { if (x.inHand && !x.folded) sd02.push(x.bet, x.stack); else sd02.push(-1); });
-      e02 = PK.E02 ? PK.E02.read({ hole: hole, board: v.board, call: L.call, pot: L.pot, bet: bet02, potStart: pre02, short: short02, players: v.nAlive, raise: v.nRaise >= 2, name: b.name, seed: PK.E02.seed(hole, v.board, sd02) }) : null;
+      e02 = PK.E02 ? PK.E02.read({ hole: hole, board: v.board, call: L.call, pot: L.pot, bet: bet02, potStart: pre02, short: short02, players: v.nAlive, raise: v.nRaise >= 2, name: b.name, seed: PK.E02.seed(hole, v.board, sd02), /* == PART: E0.3 (FNF-199, Guy 10 Dec 2026 "Start") == the chips left behind after your call, and the bettor's, cap the turn bet */ behind: { you: Math.max(0, v.seats[v.you].stack - L.call), bettor: b.stack, others: v.seats.filter(function (x, q) { return q !== v.you && q !== v.agg && x.inHand && !x.folded; }).map(function (x) { return Math.max(0, x.stack - Math.max(0, L.cur - x.bet)); }) } /* == END PART == */ }) : null;
       if (e02) eqc = e02.chance;
       else eqc = PK.rangeEquity(hole, v.board, R.top, R.bluff, 300, rng) * Math.pow(e1, nOpp - 1);
       eq = eqc; read = { seat: v.agg, top: R.top, bluff: R.bluff };
@@ -2230,6 +2426,7 @@ safe-buffer/index.js:
         if (e02 && e02.others >= 1) pay = PK.payoffCall({ pot: L.pot, call: L.call, cardsToCome: 0, p: e02.joint });
         else /* == END PART == */
         pay = PK.callPayoffB(hole, v.board, ins, Rb, L.pot, L.call, Math.max(0, Math.min(me.stack - L.call, bs.stack)), Math.pow(e1, nOpp - 1), eqc);   /* v15 change 1 */
+        /* == PART: E0.3 (FNF-199, Guy 10 Dec 2026 "Start") == on the flop the pay-off's CALL figure is the value of the whole line (V1), so it agrees with the move */ if (pay && e02 && e02.flop) { pay.ev.call = e02.flop.V1; pay.best = e02.move; } /* == END PART == */
       }
       // when to RAISE is not from the book: these thresholds are this game's own rule of thumb
       var rz = L.canRaise && e1 >= 0.72 && eqc >= need + 0.2 && (!post || ins.behind <= 0.2);
@@ -2345,6 +2542,11 @@ safe-buffer/index.js:
   /* R-21 mend for the coach (test copy, 6 Dec 2026): the pot used for your price counts from each player no more than you can put in yourself */
   function winnableView(v) { if (!v || !v.L || v.you < 0) return v; var me = v.seats[v.you], myMax = me.bet + me.stack, pw = v.pot, j; for (j = 0; j < v.seats.length; j++) pw += Math.min(v.seats[j].bet || 0, myMax); if (pw >= v.L.pot) return v; var c = Object.assign({}, v); c.L = Object.assign({}, v.L, { pot: pw }); c.potWinnable = pw; return c; }
   coach = function (v, rng, iters) { v = winnableView(v); var r = coachBase(v, rng, iters); if (!r || !r.adv) return r; if (PK.v15c) { try { v15cTable(v, r, rng); } catch (e) { } } if (r.adv.e01) PK.E01.finish(r.adv); /* E0.1: its labels, last */ return r; };
+  /* == PART: E0.3 (FNF-199, Guy 10 Dec 2026 "Start") == the basis of the answer (reads it, changes nothing); the raise test's chance is E0.2's where it acted */
+  var coach02 = coach;
+  coach = function (v, rng, iters) { var r = coach02(v, rng, iters); if (!r || !r.adv || !PK.E03) return r; var w = winnableView(v);
+    PK.E03.basis(r.adv, { game: 'table', post: w.board.length >= 3, call: w.L.call, need: r.adv.need, canRaise: w.L.canRaise, e1: r.e1, behind: r.ins ? r.ins.behind : 1, chance: r.adv.e02 ? r.adv.e02.chance : r.eq }); return r; };
+  /* == END PART == */
   function v15cTable(v, r, rng) {
     var X = PK.v15c, L = v.L, me = v.seats[v.you], hole = me.cards, post = v.board.length >= 3, i, opp = [], allin = [], a = r.adv;
     for (i = 0; i < v.seats.length; i++) { var s = v.seats[i]; if (i !== v.you && s.inHand && !s.folded) { opp.push(i); if (s.stack === 0) allin.push(i); } }
