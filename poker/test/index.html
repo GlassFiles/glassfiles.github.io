@@ -2671,7 +2671,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.31';
+var VERSION='16.32';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -3417,7 +3417,8 @@ function whyGfx(a){if(!a)return '';var p=a.pay,q=a.pre,e=a.e02,L=ui.multi&&ui.mv
  if(e&&e.players>=3)con.push((e.players-1)+' others still in');
  if(e&&e.raise)con.push('You face a raise');
  if(rg)con.push('He raised: likely an ace, a pair or two big cards');
- if(n&&!n.pre&&n.threatCat>=2)con.push('Someone may have '+THN[n.threatCat]);
+ var bcW=beatCount();if(bcW&&bcW.n<=10)pro.unshift(bcW.n===0?'Nothing can beat you: the nuts':'Only '+bcW.n+' of '+fmtN(bcW.t)+' hands beat you');
+ if(n&&!n.pre&&n.threatCat>=2&&!(bcW&&bcW.n<=10))con.push('Someone may have '+THN[n.threatCat]);
  if(a.facingAllIn)con.push('All in: no later chance to fold');
  if(close)pro.push('Close: either choice is fine');
  if(pro.length||con.length)h+='<div class="pc"><div class="pcc up"><b>FOR</b>'+(pro.length?pro.map(function(x){return '<span>'+esc(x)+'</span>'}).join(''):'<span class="nil">nothing</span>')+'</div><div class="pcc dn"><b>AGAINST</b>'+(con.length?con.map(function(x){return '<span>'+esc(x)+'</span>'}).join(''):'<span class="nil">nothing</span>')+'</div></div>';
@@ -3479,7 +3480,11 @@ function ownPart(hole,b){try{return PK.E0&&PK.E0.own?PK.E0.own(hole,b):true}catc
 function madeSay(hole,b){var h=PK.made(hole,b);if(b.length===5&&PK.best&&PK.best(b).score>=h.score)return "You're playing the board.";
  var bp=boardPairOf(hole,b,h);if(bp)return pairKind(bp.own,hole,b)+' ('+RW[bp.own]+'). Pair on the board ('+RW[bp.board]+').';
  if(h.cat>=2&&!ownPart(hole,b))return CATN[h.cat]+' on the board.';return handLine(h,hole,b)+'.'}
-function handSay(){var b=cxBoard();return b.length?handSayOf(cxHole(),b):startLine()}
+/* 16.32 (Guy 10 Dec 2026 13:52, A-Q of clubs on a 5-6-3 clubs flop: "it might even be worth saying only 2 hands beat you"): with the board out, count the two-card hands that beat yours now; when only a few do, the coach says so, the FOR box shows it, and the warning about a hand almost nobody can hold is left out */
+function beatCount(){try{var h=cxHole(),b=cxBoard();if(!h||b.length<3)return null;var k=h.join(',')+'|'+b.join(',');if(ui.bcK===k)return ui.bc;var used={},rest=[],i,j,n=0,t=0,me=PK.best(h.concat(b)).score;h.concat(b).forEach(function(c){used[c]=1});for(i=0;i<52;i++)if(!used[i])rest.push(i);
+ for(i=0;i<rest.length;i++)for(j=i+1;j<rest.length;j++){t++;if(PK.best([rest[i],rest[j]].concat(b)).score>me)n++}ui.bcK=k;ui.bc={n:n,t:t};return ui.bc}catch(e){return null}}
+function beatSay(){var c=beatCount();if(!c||c.n>10)return '';return c.n===0?' Nothing can beat you.':c.n===1?' Only one hand can beat you.':' Only '+NUMW[c.n]+' hands can beat you.'}
+function handSay(){var b=cxBoard();if(!b.length)return startLine();var t=handSayOf(cxHole(),b),bs=beatSay();return t?t+bs:bs.trim()}
 function handSayOf(hole,b){var h=PK.made(hole,b),pb=b.length===3?[]:b.slice(0,b.length-1),ph=PK.made(hole,pb),now=madeSay(hole,b);
  if(h.cat>=2&&h.cat>ph.cat&&ownPart(hole,b)&&now.indexOf('board')<0&&!boardPairOf(hole,b,h))return 'Great '+STREETW[b.length]+'! You hit '+HITW[h.cat]+'.';
  if(pb.length>=3&&madeSay(hole,pb)===now)return '';return now}
@@ -3497,10 +3502,10 @@ function coachLine(){var m=ui.m,nm=cxName(),hs=handSay(),p=hs&&ui.hsSaid!==hsKey
  /* 16.22 (FNF-180; Guy 9 Dec 11:27: 'that phrase, they may have ... always said the same way ... tiring to hear it every time'; 55% of coach lines in a 32-hand test): a warning is said only
     when it is new in this hand; the same danger is not said again on a later street (the danger dots on the screen still show it every time) */
  var wn=flushWarn(cxHole(),cxBoard())?' may have a flush.':(dn&&dn.k>=2)?(dn.threat?' may have '+THN[dn.threat]+'.':dn.pair?' may have a pair of '+RW[dn.pair]+'.':''):'';
- if(wn&&warnNew(wn))p.push(nm+wn);
+ var bc0=beatCount();if(bc0&&bc0.n<=10)wn='';if(wn&&warnNew(wn))p.push(nm+wn);
  var sz=ui.adv.size,AI=!!ui.adv.allIn,FA=!!ui.adv.facingAllIn;
  if(!cxBoard().length&&ui.adv.seat)p.splice(1,0,cap(ui.adv.seat.toLowerCase())+'.');/* p[0] is the start line before the flop (handSay never empty there) */
- if(ui.nuts&&ui.nuts.isNuts)p.push('The nuts. Nothing beats you.');
+ if(ui.nuts&&ui.nuts.isNuts&&!(bc0&&bc0.n===0&&p.join(' ').indexOf('Nothing can beat you')>=0))p.push('The nuts. Nothing beats you.');
  if(FA)p.push(nm+' is all in.');
  p.push(mv==='check'?(ui.ins.cardsToCome===0?'Check. Show the cards.':'Check. See the next card for free.'):mv==='bet'?(ui.adv&&ui.adv.why==='protect'?(AI?'All in. Make them fold or pay.':'Bet. Make them pay to chase.'):AI?'All in. '+nm+' calls with worse.':sz==='book'?'Bet '+ui.adv.amount+'. '+nm+' pays with worse.':sz==='big'?'Very strong. Bet big.':'Bet small. '+nm+' pays with worse.'):mv==='raise'?(ui.adv.pre?'Good start. '+(ui.adv.pre.k>0?(ui.adv.pre.k===1?'One player':cap(NUMW[Math.min(ui.adv.pre.k,20)])+' players')+' left to act. ':'')+(ui.adv.pre.jam||AI?'Short stack. All in.':'Raise.'):AI?'Very strong. All in.':'Very strong. Raise.'):mv==='call'?(AI?'All in. Call.':advLimp()?'Limp. Just call the blind.':ui.adv&&ui.adv.later>0?'Call. If you hit, '+nm+' pays more.':'Good price. Call.'):(ui.adv.pre?'Weak start. Fold.':ui.read?(ui.read.bluff===0?ui.read.name+' only bets good hands. Fold.':ui.read.name+' bet. Your hand is too weak. Fold.'):'Bad price. Fold.'));
  return p.join(' ')}
