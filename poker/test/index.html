@@ -4571,7 +4571,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.50';
+var VERSION='16.51';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -5968,6 +5968,10 @@ function lhCard(c){return mini(c)}
 /* 16.50: the LAST HAND box, smaller: the result, the board, one row a player (picture, name, cards shown, hand; chips won or lost in a room),
    and the winning five with where each card came from: on opening, each flies in from the board or the winner's own cards, labelled "board" or "own".
    Tap the winning five to see it again. Nothing moves for anyone who has asked their phone to reduce motion. */
+/* 16.51: the arrow button, one style for every "open / go back / fold away" option in the game: a raised square button with a chevron like ">" and no word
+   (Guy, 13 Dec 2026 19:44). dir: 'r' right (as drawn), 'l' left, 'u' up, 'd' down. cls: extra classes. attrs: extra attributes (data-*). label: what a screen reader says. */
+var ARROW_SVG='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5L16.5 12 9 19.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function arrowBtn(dir,cls,attrs,label){return '<button type="button" class="abtn '+(dir||'r')+(cls?' '+cls:'')+'" '+(attrs||'')+' aria-label="'+esc(label||'')+'">'+ARROW_SVG+'</button>'}
 function lhWin(lh){var P=lh.pots||[];if(lh.fold||!P.length)return -1;var w=P[0].w[0];return lh.shown[w]?w:-1}
 function lhHTML(lh,you){if(!lh)return '';var room=!!(ui.ctl&&(ui.ctl.kind==='host'||ui.ctl.kind==='guest')),w=lhWin(lh),best={},v0={seats:lh.seats||[],you:you};
  if(w>=0)lh.shown[w].cards.forEach(function(c){best[c]=1});
@@ -5987,8 +5991,8 @@ function lhHTML(lh,you){if(!lh)return '';var room=!!(ui.ctl&&(ui.ctl.kind==='hos
 function lhFly(box){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;var ws=[].slice.call(box.querySelectorAll('.lhw'));
  ws.forEach(function(el,k){var c=el.dataset.from,src=box.querySelector('.lhbrd .lhcd.used [data-c="'+c+'"],.lhp.win .lhcd.used [data-c="'+c+'"]');if(!src||!el.animate)return;
   var a=src.getBoundingClientRect(),b=el.getBoundingClientRect();src.parentNode.classList.add('lit');
-  el.animate([{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale(1.05)',opacity:.4},{transform:'none',opacity:1}],{duration:650,delay:150+k*160,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
-  setTimeout(function(){src.parentNode.classList.remove('lit')},150+k*160+700)})}catch(x){}}
+  el.animate([{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale(1.08)',opacity:.5},{transform:'none',opacity:1}],{duration:1400,delay:400+k*450,easing:'cubic-bezier(.35,.05,.25,1)',fill:'backwards'});
+  setTimeout(function(){src.parentNode.classList.remove('lit')},400+k*450+1500)})}catch(x){}}
 function lhOpen(){try{var v=ui.mv;if(!v||!v.lh)return;var o=document.getElementById('lhov');if(o)o.remove();var e=document.createElement('div');e.id='lhov';e.className='wtov lhov';
  e.innerHTML='<div class="wtbox lhbox" role="dialog" aria-label="last hand">'+lhHTML(v.lh,v.you)+'</div>';e._at=Date.now();document.body.appendChild(e);var bx=e.querySelector('.lhbox');setTimeout(function(){lhFly(bx)},60);
  var wn=e.querySelector('[data-lhfly]');if(wn)wn.addEventListener('click',function(ev){ev.stopPropagation();lhFly(bx)})}catch(x){}}
@@ -6003,7 +6007,11 @@ try{document.head.insertAdjacentHTML('beforeend','<style>'
 +'.nxh{background:#7a2d2d;color:#fff;border-radius:10px;padding:3px 10px;font-weight:900}'
 +'.lrnb{position:absolute;left:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;background:#ffd23c;color:#2a1c00;display:flex;align-items:center;justify-content:center;border:2px solid #1b1b1b;z-index:3;pointer-events:none}.lrnb .ic{width:15px;height:15px}'
 +'.sp1{position:relative}.sp1 .lrnb{left:4px;bottom:22px}'
-+'.lhb{position:absolute;right:3%;bottom:2.5%;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;min-width:48px;padding:3px 7px;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;border:2px solid rgba(255,255,255,.35);font-weight:900;font-size:calc(11px*var(--ts));line-height:1}.lhb .ic{width:20px;height:20px}'
++'.abtn{width:48px;height:48px;min-width:48px;padding:0;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(#2c343c,#1b2025);color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.45),0 6px 12px rgba(0,0,0,.3);cursor:pointer;-webkit-tap-highlight-color:transparent}'
++'.abtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}.abtn:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}'
++'.abtn .ic{width:24px;height:24px;transition:transform .2s}.abtn.l .ic{transform:rotate(180deg)}.abtn.u .ic{transform:rotate(-90deg)}.abtn.d .ic{transform:rotate(90deg)}'
++'@media (prefers-reduced-motion: reduce){.abtn .ic{transition:none}}'
++'.lhb{position:absolute;left:2.5%;bottom:2.5%;z-index:30}'
 +'.lhov .wtbox.lhbox{width:min(380px,94vw);max-height:86vh;overflow:auto;text-align:left;padding:10px 12px;font-size:calc(14px*var(--ts))}.lhtit{display:flex;align-items:center}.lhx{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;font-weight:900;line-height:1}.lhpl{display:flex;flex-direction:column;gap:4px;margin-top:6px}.lhp{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:10px;background:rgba(255,255,255,.06)}.lhp.win{background:rgba(255,210,60,.16);box-shadow:inset 0 0 0 2px #ffd23c}.lhav .avatar{width:34px;height:34px;min-width:34px;font-size:12px}.lhav .avatar img{width:100%;height:100%}.lhn{font-weight:900;min-width:4.2em;max-width:6.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lhp .lhc i{opacity:.6;font-size:.9em}.lhp .lhk{font-size:.9em;flex:1}.lhm{margin-left:auto;font-weight:900}.lhm.win{color:#7fe08a}.lhm.lose{color:#ff8a74}.lhcd{display:inline-flex;border-radius:5px;transition:box-shadow .2s}.lhcd.used{box-shadow:0 0 0 2px #ffd23c}.lhcd.dim{opacity:.45}.lhcd.lit{box-shadow:0 0 0 3px #fff,0 0 12px #ffd23c}.lhwin{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px;border-radius:10px;background:rgba(255,210,60,.12);cursor:pointer}.lhw{display:inline-flex;flex-direction:column;align-items:center;margin:0 1px}.lhw em{font-style:normal;font-size:10px;font-weight:800;opacity:.85;margin-top:1px}.lhbox .lhtit{font-size:calc(18px*var(--ts));margin-bottom:4px}.lhbox .reslines{font-size:calc(14px*var(--ts));padding:4px 8px}.lhbox .lhrow{margin:6px 0 2px}'
 +'.lhbox-old{max-height:86vh;overflow:auto;text-align:left}.lhtit{font-weight:900;font-size:calc(22px*var(--ts));margin-bottom:6px}.lhtit small{font-weight:700;opacity:.7;font-size:.6em;margin-left:6px}'
 +'.lhrow{display:flex;align-items:center;gap:8px;margin:4px 0;flex-wrap:wrap}.lhl{min-width:5.5em;font-weight:900}.lhc{display:inline-flex;gap:2px}.lhk{opacity:.85;font-weight:700}.lhsec{margin-top:10px;font-weight:900;opacity:.8;text-transform:uppercase;font-size:calc(13px*var(--ts))}'
@@ -6190,7 +6198,7 @@ function tableTHTML(){var pv=!ui.multi||!ui.mv,v=pv?previewView():ui.mv,n=v.seat
  for(i=0;i<n;i++)h+=betAt(i);
  h+=(v.watching&&!pv?'<div class="watchb" data-watching="1">'+I('cards')+'WATCHING</div>':'')+'<div class="cboard"><div class="board">'+bd+'</div></div>';
  h+='<div class="cpot">'+(v.pot>0&&!v.over?pile(v.pot,{}):'')+'</div>';
- if(!pv&&v.lh)h+='<button class="lhb" data-go="lh" aria-label="last hand">'+I('back')+'<span>LAST</span></button>';
+ if(!pv&&v.lh)h+=arrowBtn('r','lhb','data-go="lh"','last hand');
  h+='<div class="tray" id="tray"><span class="tcrown">'+I('crown')+'</span><span class="tav"></span><div class="trow"></div></div>'+(ui.multi&&ui.ctl&&ui.ctl.kind==='guest'&&(!ui.mv||ui.ctl.stale)?'<div class="cover" data-cover="'+(ui.mv?'stale':'wait')+'">'+(ui.mv?I('nocon')+'<span>CONNECTING</span>':I('hourglass')+'<span>WAIT</span>')+'</div>':'')+'</div>';
  if(mc&&played)ui.lastShown=v.handNo;
  return tableWrap(ui.phase==='menu'&&ui.onl?' onlm':'',ladderHTML(madeCat,bestCat),h)}
