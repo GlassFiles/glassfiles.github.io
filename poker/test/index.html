@@ -4571,7 +4571,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.49';
+var VERSION='16.50';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -5596,7 +5596,7 @@ function makeLocalCtl(nb){
  bl0.forEach(function(b,i){seats.push({name:b.name,kind:'bot',lvl:b.lvl,id:'bot'+(i+1)})});
  var t=TB.newTable({seats:seats,sb:10,bb:20,start:1000,rng:rng,rebuys:ui.rebuys<0?Infinity:ui.rebuys,tour:tourOpt()}),subs=[],timer=0,dead=false,ctl={kind:'local',mySeat:0,view:TB.view(t,0)};t.seats[0].av=ui.me.av;ctl.view=TB.view(t,0);
  var lastH=null,lastNo=-1;
- function emit(){ctl.view=TB.watchView(t,0);if(t.over&&t.h&&lastNo!==t.handNo){lastNo=t.handNo;lastH=pubHand(t,ctl.view.seats.map(function(s){return s.name}))}ctl.view.lh=lastH;subs.forEach(function(f){f()})}
+ function emit(){ctl.view=TB.watchView(t,0);if(t.over&&t.h&&lastNo!==t.handNo){lastNo=t.handNo;lastH=pubHand(t,ctl.view.seats)}ctl.view.lh=lastH;subs.forEach(function(f){f()})}
  function pump(){clearTimeout(timer);if(dead||t.over||!t.h)return;var s=t.h.toAct;if(s<0||t.seats[s].kind!=='bot')return;
   /* 16.36 (Guy 10 Dec 2026 14:42: when you are folded "it's not finished talking until it goes to the next one ... slow it down a little ... this is a teaching tool"): in guided play, while you are out, the computer players wait for the coach to finish speaking, plus a short pause */
   if(ui.coach&&!ui.fast&&t.h.folded&&t.h.folded[0]&&coachTalking()){timer=setTimeout(pump,300);ui.talkGap=Date.now();return}if(ui.coach&&!ui.fast&&ui.talkGap&&Date.now()-ui.talkGap<700){timer=setTimeout(pump,700-(Date.now()-ui.talkGap));ui.talkGap=0;return}
@@ -5693,7 +5693,7 @@ function makeHostCtl(){
  function mk(seat){var other=t.seats.some(function(s,j){return j!==seat&&s.kind==='human'&&!s.out}),v=(other?TB.view:TB.watchView)(t,seat),nm=nameMap();
   v.seats.forEach(function(s,i){var o=t.seats[i];if(o.kind==='human'){var hu=hOf(o.id);s.name=nm[o.id]||'Helm';s.av=hu?hu.av:'helm';s.away=!!(hu&&i!==0&&Date.now()-hu.seen>10000);s.learn=o.id==='host'?!!ui.coach:!!(hu&&hu.co)}});
   if(nxAt&&t.over){var need=actH();v.nx={ms:Math.max(0,nxAt-Date.now()),need:need,ready:need.filter(function(i){return rdy[t.seats[i].id]})}}
-  if(t.over&&t.h&&lastNo!==t.handNo){lastNo=t.handNo;lastH=pubHand(t,v.seats.map(function(s){return s.name}))}v.lh=lastH;
+  if(t.over&&t.h&&lastNo!==t.handNo){lastNo=t.handNo;lastH=pubHand(t,v.seats)}v.lh=lastH;
   v.seq=seq;return v}
  /* 16.49 (C): with two or more real players still in, the next hand starts after 5 s, or at once when every real player still in (not away, out or bust) has tapped READY.
     The host runs the clock and sends what is left of it; no clock over the host's rebuy question, the end of the table, or someone knocking to join. */
@@ -5942,9 +5942,9 @@ function nextBtnHTML(){var c=ui.ctl,v=ui.mv;
 /* == 16.49 (C1 of SUB Poker/FNF_Poker_Plan_Rooms_Guided.pdf; Guy 13 Dec 2026 16:19 "224 go") ==
    pubHand: the public record of a finished hand (what the whole table saw: board, actions, pots, hands shown at the showdown; never a folded hand), made by the
    host or this device, sent with the table to every phone and kept until the next hand ends. resLinesHTML: one line per pot from that record. LAST HAND opens it. */
-function pubHand(t,names){var h=t.h,r=t.result;if(!h||!r)return null;var sh={};
+function pubHand(t,vs){var h=t.h,r=t.result;if(!h||!r)return null;var sh={},names=vs.map(function(s){return s.name}),seats=vs.map(function(s){var o={};['name','kind','av','lvl','ch','bot','id'].forEach(function(k){if(s[k]!=null)o[k]=s[k]});return o});
  if(!r.fold&&r.shown)Object.keys(r.shown).forEach(function(k){var x=r.shown[k];sh[k]={cat:x.cat,hole:(x.hole||[]).slice(),cards:(x.cards||[]).slice()}});
- return {no:t.handNo,names:names.slice(),board:h.board.slice(),fold:!!r.fold,pots:(r.pots||[]).map(function(p){return {a:p.amount,w:p.winners.slice(),c:p.contested!==false}}),
+ return {no:t.handNo,names:names,seats:seats,dealt:(h.hole||[]).map(function(x){return !!(x&&x.length)}),board:h.board.slice(),fold:!!r.fold,pots:(r.pots||[]).map(function(p){return {a:p.amount,w:p.winners.slice(),c:p.contested!==false}}),
   shown:sh,net:(r.netBySeat||[]).slice(),acts:h.log.map(function(e){return [e.seat,e.street,e.type,e.to||0,e.allin?1:0]})}}
 var LH_ST=['Before the flop','Flop','Turn','River'];
 function lhName(lh,i,you){return i===you?'You':esc(lh.names[i]||'?')}
@@ -5965,16 +5965,33 @@ function nxHTML(v,c){var nx=v.nx,mine=nx.need.indexOf(v.you)>=0,done=nx.ready.in
 setInterval(function(){try{var w=document.querySelector('[data-nx]');if(!w){ui.nx0=0;return}var c=ui.ctl;if(!c||!c.nxLeft)return;var ms=c.nxLeft(),s=Math.ceil(ms/1000),e=w.querySelector('.nxc');if(e&&e.textContent!==String(s))e.textContent=String(s);
  if(ms>0)ui.nx0=0;else if(!ui.nx0)ui.nx0=Date.now();var hh=w.querySelector('.nxh');if(hh)hh.hidden=!(c.kind==='guest'&&ui.nx0&&Date.now()-ui.nx0>3000)}catch(x){}},250);
 function lhCard(c){return mini(c)}
-function lhHTML(lh,you){if(!lh)return '';var h='<div class="lhtit">LAST HAND <small>hand '+lh.no+'</small></div>';
- h+='<div class="lhrow"><span class="lhl">Board</span><span class="lhc">'+(lh.board.length?lh.board.map(lhCard).join(''):'<i>no cards dealt</i>')+'</span></div>';
+/* 16.50: the LAST HAND box, smaller: the result, the board, one row a player (picture, name, cards shown, hand; chips won or lost in a room),
+   and the winning five with where each card came from: on opening, each flies in from the board or the winner's own cards, labelled "board" or "own".
+   Tap the winning five to see it again. Nothing moves for anyone who has asked their phone to reduce motion. */
+function lhWin(lh){var P=lh.pots||[];if(lh.fold||!P.length)return -1;var w=P[0].w[0];return lh.shown[w]?w:-1}
+function lhHTML(lh,you){if(!lh)return '';var room=!!(ui.ctl&&(ui.ctl.kind==='host'||ui.ctl.kind==='guest')),w=lhWin(lh),best={},v0={seats:lh.seats||[],you:you};
+ if(w>=0)lh.shown[w].cards.forEach(function(c){best[c]=1});
+ var mk=function(c,used){return '<span class="lhcd'+(used?' used':(w>=0?' dim':''))+'">'+mini(c)+'</span>'};
+ var h='<div class="lhtit">LAST HAND <small>hand '+lh.no+'</small><button class="lhx" data-lho="x" aria-label="close">×</button></div>';
  var R=resLines(lh,you);if(R.length)h+='<div class="reslines">'+R.map(function(x){return '<div>'+x+'</div>'}).join('')+'</div>';
- var ks=Object.keys(lh.shown);if(ks.length){h+='<div class="lhsec">Hands shown</div>';ks.forEach(function(k){var s=lh.shown[k];h+='<div class="lhrow"><span class="lhl">'+lhName(lh,+k,you)+'</span><span class="lhc">'+s.hole.map(lhCard).join('')+'</span><span class="lhk">'+DBCAT[s.cat]+'</span></div>'})}
- var by=[[],[],[],[]],op=[1,0,0,0];lh.acts.forEach(function(a){var k=Math.min(3,Math.max(0,a[1]|0)),nm=lhName(lh,a[0],you),me=a[0]===you,ty=a[2]==='raise'&&!op[k]?'bet':a[2];if(ty==='bet'||ty==='raise')op[k]=1;var w={fold:me?'fold':'folds',check:me?'check':'checks',call:(me?'call ':'calls ')+a[3],bet:(me?'bet ':'bets ')+a[3],raise:(me?'raise to ':'raises to ')+a[3]}[ty]||ty;by[k].push(nm+' '+w+(a[4]?' (all in)':''))});
- h+='<div class="lhsec">What everyone did</div>';by.forEach(function(L,k){if(L.length)h+='<div class="lhst"><b>'+LH_ST[k]+'</b> '+L.join(' · ')+'</div>'});
- var net=lh.net||[];h+='<div class="lhsec">Chips won or lost</div><div class="lhnet">'+net.map(function(n,i){return n?'<span class="'+(n<0?'lose':'win')+'">'+lhName(lh,i,you)+' '+(n<0?'−'+(-n):'+'+n)+'</span>':''}).join('')+'</div>';
+ h+='<div class="lhrow lhbrd"><span class="lhl">Board</span><span class="lhc">'+(lh.board.length?lh.board.map(function(c){return mk(c,best[c])}).join(''):'<i>no cards dealt</i>')+'</span></div>';
+ var net=lh.net||[],rows=[];(lh.names||[]).forEach(function(n,i){if(lh.dealt&&!lh.dealt[i])return;if(!lh.dealt&&!lh.shown[i]&&!net[i])return;rows.push(i)});
+ rows.sort(function(a,b){return (b===w)-(a===w)||(net[b]||0)-(net[a]||0)});
+ h+='<div class="lhpl">'+rows.map(function(i){var s=lh.shown[i],ws=i===w,pic='';try{if(lh.seats&&lh.seats[i])pic=avT(i,v0)}catch(x){}
+  var n=net[i]||0;return '<div class="lhp'+(ws?' win':'')+'"><span class="lhav">'+pic+'</span><span class="lhn">'+lhName(lh,i,you)+'</span>'
+   +'<span class="lhc">'+(s?s.hole.map(function(c){return mk(c,ws&&best[c])}).join(''):'<i>'+(lh.fold&&i===(lh.pots[0]||{w:[]}).w[0]?'not shown':'folded')+'</i>')+'</span>'
+   +(s?'<span class="lhk">'+DBCAT[s.cat]+'</span>':'')+(room?'<span class="lhm '+(n<0?'lose':n>0?'win':'')+'">'+(n<0?'−'+(-n):n>0?'+'+n:'0')+'</span>':'')+'</div>'}).join('')+'</div>';
+ if(w>=0){var hb={};lh.board.forEach(function(c){hb[c]=1});h+='<div class="lhwin" data-lhfly="1" role="button" aria-label="the winning five, tap to see where they came from"><span class="lhl">Winning five</span><span class="lhc">'
+  +orderHand(lh.shown[w].cards,lh.shown[w].cat).map(function(c){return '<span class="lhw" data-from="'+c+'">'+mini(c)+'<em>'+(hb[c]?'board':'own')+'</em></span>'}).join('')+'</span></div>'}
  return h}
+function lhFly(box){try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;var ws=[].slice.call(box.querySelectorAll('.lhw'));
+ ws.forEach(function(el,k){var c=el.dataset.from,src=box.querySelector('.lhbrd .lhcd.used [data-c="'+c+'"],.lhp.win .lhcd.used [data-c="'+c+'"]');if(!src||!el.animate)return;
+  var a=src.getBoundingClientRect(),b=el.getBoundingClientRect();src.parentNode.classList.add('lit');
+  el.animate([{transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale(1.05)',opacity:.4},{transform:'none',opacity:1}],{duration:650,delay:150+k*160,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+  setTimeout(function(){src.parentNode.classList.remove('lit')},150+k*160+700)})}catch(x){}}
 function lhOpen(){try{var v=ui.mv;if(!v||!v.lh)return;var o=document.getElementById('lhov');if(o)o.remove();var e=document.createElement('div');e.id='lhov';e.className='wtov lhov';
- e.innerHTML='<div class="wtbox lhbox" role="dialog" aria-label="last hand">'+lhHTML(v.lh,v.you)+'<div class="wtb"><button class="btn gold" data-lho="x">'+I('tick')+'CLOSE</button></div></div>';e._at=Date.now();document.body.appendChild(e)}catch(x){}}
+ e.innerHTML='<div class="wtbox lhbox" role="dialog" aria-label="last hand">'+lhHTML(v.lh,v.you)+'</div>';e._at=Date.now();document.body.appendChild(e);var bx=e.querySelector('.lhbox');setTimeout(function(){lhFly(bx)},60);
+ var wn=e.querySelector('[data-lhfly]');if(wn)wn.addEventListener('click',function(ev){ev.stopPropagation();lhFly(bx)})}catch(x){}}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-lho]'),o=document.getElementById('lhov');if(!o)return;if(!b&&ev.target!==o)return;ev.stopPropagation();if(Date.now()-o._at<400)return;o.remove()},true);
 try{document.head.insertAdjacentHTML('beforeend','<style>'
 +'.endctl.endx{width:min(460px,94%);bottom:auto}'
@@ -5987,7 +6004,8 @@ try{document.head.insertAdjacentHTML('beforeend','<style>'
 +'.lrnb{position:absolute;left:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;background:#ffd23c;color:#2a1c00;display:flex;align-items:center;justify-content:center;border:2px solid #1b1b1b;z-index:3;pointer-events:none}.lrnb .ic{width:15px;height:15px}'
 +'.sp1{position:relative}.sp1 .lrnb{left:4px;bottom:22px}'
 +'.lhb{position:absolute;right:3%;bottom:2.5%;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;min-width:48px;padding:3px 7px;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;border:2px solid rgba(255,255,255,.35);font-weight:900;font-size:calc(11px*var(--ts));line-height:1}.lhb .ic{width:20px;height:20px}'
-+'.lhbox{max-height:86vh;overflow:auto;text-align:left}.lhtit{font-weight:900;font-size:calc(22px*var(--ts));margin-bottom:6px}.lhtit small{font-weight:700;opacity:.7;font-size:.6em;margin-left:6px}'
++'.lhov .wtbox.lhbox{width:min(380px,94vw);max-height:86vh;overflow:auto;text-align:left;padding:10px 12px;font-size:calc(14px*var(--ts))}.lhtit{display:flex;align-items:center}.lhx{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;font-weight:900;line-height:1}.lhpl{display:flex;flex-direction:column;gap:4px;margin-top:6px}.lhp{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:10px;background:rgba(255,255,255,.06)}.lhp.win{background:rgba(255,210,60,.16);box-shadow:inset 0 0 0 2px #ffd23c}.lhav .avatar{width:34px;height:34px;min-width:34px;font-size:12px}.lhav .avatar img{width:100%;height:100%}.lhn{font-weight:900;min-width:4.2em;max-width:6.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lhp .lhc i{opacity:.6;font-size:.9em}.lhp .lhk{font-size:.9em;flex:1}.lhm{margin-left:auto;font-weight:900}.lhm.win{color:#7fe08a}.lhm.lose{color:#ff8a74}.lhcd{display:inline-flex;border-radius:5px;transition:box-shadow .2s}.lhcd.used{box-shadow:0 0 0 2px #ffd23c}.lhcd.dim{opacity:.45}.lhcd.lit{box-shadow:0 0 0 3px #fff,0 0 12px #ffd23c}.lhwin{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px;border-radius:10px;background:rgba(255,210,60,.12);cursor:pointer}.lhw{display:inline-flex;flex-direction:column;align-items:center;margin:0 1px}.lhw em{font-style:normal;font-size:10px;font-weight:800;opacity:.85;margin-top:1px}.lhbox .lhtit{font-size:calc(18px*var(--ts));margin-bottom:4px}.lhbox .reslines{font-size:calc(14px*var(--ts));padding:4px 8px}.lhbox .lhrow{margin:6px 0 2px}'
++'.lhbox-old{max-height:86vh;overflow:auto;text-align:left}.lhtit{font-weight:900;font-size:calc(22px*var(--ts));margin-bottom:6px}.lhtit small{font-weight:700;opacity:.7;font-size:.6em;margin-left:6px}'
 +'.lhrow{display:flex;align-items:center;gap:8px;margin:4px 0;flex-wrap:wrap}.lhl{min-width:5.5em;font-weight:900}.lhc{display:inline-flex;gap:2px}.lhk{opacity:.85;font-weight:700}.lhsec{margin-top:10px;font-weight:900;opacity:.8;text-transform:uppercase;font-size:calc(13px*var(--ts))}'
 +'.lhst{margin:3px 0;line-height:1.35}.lhst b{color:#ffd23c;margin-right:4px}.lhnet{display:flex;gap:8px;flex-wrap:wrap}.lhnet .win{color:#7fe08a;font-weight:900}.lhnet .lose{color:#ff8a74;font-weight:900}.lhov .reslines{margin:8px 0}'
 +'.nxnote{font-weight:800;opacity:.9;text-align:center;font-size:calc(14px*var(--ts));margin:4px 0}'
