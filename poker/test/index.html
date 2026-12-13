@@ -4571,7 +4571,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.47';
+var VERSION='16.48';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -5386,7 +5386,7 @@ function coachLine(){var nm=cxName(),hs=handSay(),p=hs&&ui.hsSaid!==hsKey()?[hs]
  return p.join(' ')}
 function step(){clearTimeout(ui.timer);var m=ui.m;if(m.over){endHand();return}
  if(m.toAct===1){ui.thinking=true;render();ui.timer=setTimeout(botMove,ui.delay)}
- else{ui.thinking=false;var L=PK.legal(m);if(cfFire(L))return;/*v14 check/fold*/var __t0=performance.now();var eq=PK.equity(m.hole[0],m.board,500,ui.rng2);ui.read=null;if(L.call>0&&m.board.length>=3&&PK.facedRaise(m)){var RG=/* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == change 4: the page's own chance takes the computer as a sound player, never its level (was PK.RANGES[ui.level]) */PK.RANGES.human/* == END PART == */;eq=PK.rangeEquity(m.hole[0],m.board,RG.top,RG.bluff,300,ui.rng2);ui.read={name:opp().n,bluff:RG.bluff}}else if(L.call>m.bb)eq*=0.85;ui.eq=eq;ui.L=L;ui.ins=PK.insight(m.hole[0],m.board);ui.nuts=ui.ins.pre?null:{isNuts:ui.ins.isNuts,beat:ui.ins.beatN,total:ui.ins.total};if(ui.nuts&&ui.nuts.isNuts)bfGet().nuts=true;ui.adv=PK.advise(m,eq,ui.ins,{hole:m.hole[0],board:m.board,/* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == change 4: no lvl passed to the coach; the computer's name for the coach's words */name:opp().n,/* == END PART == */rng:ui.rng2,read:!!ui.read});coachTime('two-player',__t0,m.board.length);/*E0.1 (Guy 29 Nov, 89 yes): facing a bet after the flop the dots and the fold line take the computer as a sound player, as the advice does*/if(ui.adv.e01&&ui.adv.e01.eq!=null){ui.eq=ui.adv.e01.eq;if(ui.read)ui.read.bluff=PK.RANGES.human.bluff}render();if(ui.coach)say(coachLine())}}
+ else{ui.thinking=false;var L=PK.legal(m);if(cfFire(L))return;/*v14 check/fold*/var __t0=performance.now();var eq=PK.equity(m.hole[0],m.board,500,ui.rng2);ui.read=null;if(L.call>0&&m.board.length>=3&&PK.facedRaise(m)){var RG=/* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == change 4: the page's own chance takes the computer as a sound player, never its level (was PK.RANGES[ui.level]) */PK.RANGES.human/* == END PART == */;eq=PK.rangeEquity(m.hole[0],m.board,RG.top,RG.bluff,300,ui.rng2);ui.read={name:opp().n,bluff:RG.bluff}}else if(L.call>m.bb)eq*=0.85;ui.eq=eq;ui.L=L;ui.ins=PK.insight(m.hole[0],m.board);ui.nuts=ui.ins.pre?null:{isNuts:ui.ins.isNuts,beat:ui.ins.beatN,total:ui.ins.total};if(ui.nuts&&ui.nuts.isNuts)bfGet().nuts=true;ui.adv=PK.advise(m,eq,ui.ins,{hole:m.hole[0],board:m.board,/* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == change 4: no lvl passed to the coach; the computer's name for the coach's words */name:opp().n,/* == END PART == */rng:ui.rng2,read:!!ui.read});coachTime('two-player',__t0,m.board.length,ui.adv);/*E0.1 (Guy 29 Nov, 89 yes): facing a bet after the flop the dots and the fold line take the computer as a sound player, as the advice does*/if(ui.adv.e01&&ui.adv.e01.eq!=null){ui.eq=ui.adv.e01.eq;if(ui.read)ui.read.bluff=PK.RANGES.human.bluff}render();if(ui.coach)say(coachLine())}}
 function bubbleOf(e,callBefore){var t=e.type;if(t==='raise')return e.allin?{k:'allin',i:'flame',w:'ALL IN'}:{k:'raise',i:'up',w:callBefore>0?'RAISE':'BET'};
  return {k:t,i:t==='fold'?'hand':t==='check'?'tick':'thumb',w:t.toUpperCase()}}
 function botMove(){var m=ui.m;if(m.over||m.toAct!==1||ui.phase!=='play')return;var L=PK.legal(m),a=PK.botAct(m,ui.level,ui.rng2);PK.act(m,a);ui.bubble=bubbleOf(m.log[m.log.length-1],L.call);ui.thinking=false;step()}
@@ -5994,7 +5994,7 @@ function onTbl(){var c=ui.ctl;if(!c)return;var v=c.view;ui.mv=v;if(TVIS.key&&!tv
  if(!v.over&&v.toAct===v.you&&v.L&&cfFire(v.L))return;/*v14 check/fold*/
  var fresh=false;
  if(!v.over&&v.toAct===v.you&&v.L){var key=v.handNo+':'+v.street+':'+v.L.call+':'+v.pot+':'+v.board.length;
-  if(ui.ckey!==key){ui.ckey=key;fresh=true;var __t1=performance.now();var cc=TB.coach(v,ui.rng2,400);coachTime('table',__t1,v.board.length);ui.eq=cc.eq;ui.ins=cc.ins;ui.adv=cc.adv;ui.nuts=cc.nuts||null;if(ui.nuts&&ui.nuts.isNuts)bfGet().nuts=true;ui.L=v.L;ui.nOpp=cc.nOpp;ui.read=cc.read?{name:v.seats[cc.read.seat].name,bluff:cc.read.bluff}:null;ui.dseat=-1;ui.cname='Someone';
+  if(ui.ckey!==key){ui.ckey=key;fresh=true;var __t1=performance.now();var cc=TB.coach(v,ui.rng2,400);coachTime('table',__t1,v.board.length,cc&&cc.adv);ui.eq=cc.eq;ui.ins=cc.ins;ui.adv=cc.adv;ui.nuts=cc.nuts||null;if(ui.nuts&&ui.nuts.isNuts)bfGet().nuts=true;ui.L=v.L;ui.nOpp=cc.nOpp;ui.read=cc.read?{name:v.seats[cc.read.seat].name,bluff:cc.read.bluff}:null;ui.dseat=-1;ui.cname='Someone';
    if(cc.nOpp===1)v.seats.forEach(function(s,i){if(i!==v.you&&s.inHand&&!s.folded){ui.dseat=i;ui.cname=s.name}})}}
  var ended=v.over&&ui.endNo!==v.handNo;
  if(ended){ui.endNo=v.handNo;if(v.runout&&v.result&&!v.result.fold&&roGo(v.handNo,v.runFrom,Object.keys(v.result.shown||{}).map(function(j){return {av:avT(+j,v),name:v.seats[j].name}}),function(){roFinT(v.handNo)})){ended=false;ui.phase='play'}else{endT(v);detectOut(v)}}
@@ -6918,9 +6918,11 @@ function cqClick(v){var q=ui.cq,it=q&&q.items?q.items[q.i]:null,m;buzz();
    Script web app that saves each send as a file in his Drive folder "Poker progress"; the key must match there). If the send fails, the phone's share menu opens
    with the same file; where there is no share menu, the file is saved. ---- */
 var PROGRESS_URL='https://script.google.com/macros/s/AKfycbxFyqrxgSJMQN6T-OdpqUuXnCks-0417qE5ixuWXcsMzdePVCHivc7pO62L_p24hmhz/exec';
-function coachTime(g,t0,nb){try{var ms=Math.round(performance.now()-t0);ui.coachT=(ui.coachT||[]).concat([{game:g,street:nb===0?'before the flop':nb===3?'flop':nb===4?'turn':'river',ms:ms,at:new Date().toISOString()}]).slice(-30)}catch(e){}}
+/* 16.48 (Guy, 13 Dec 2026: "keep a log of these times in the data"): every coach call's time is kept on the device, the last 300, and goes with SUBMIT PROGRESS. It reads the engine's form and move; it changes nothing in the advice or its record. */
+function coachTLoad(){if(!ui.coachT){var a=null;try{a=JSON.parse(lsGet(SK('coachT'))||'null')}catch(e){}ui.coachT=Array.isArray(a)?a:[]}return ui.coachT}
+function coachTime(g,t0,nb,adv){try{var ms=Math.round(performance.now()-t0),r=adv&&adv.reason;coachTLoad();ui.coachT=ui.coachT.concat([{game:g,street:nb===0?'before the flop':nb===3?'flop':nb===4?'turn':'river',ms:ms,at:new Date().toISOString(),v:VERSION,form:(r&&r.form)||null,move:(adv&&adv.move)||null}]).slice(-300);lsSet(SK('coachT'),JSON.stringify(ui.coachT))}catch(e){}}
 function dadPayload(){var s=lsGet(SK('hands'))||'';return {kind:'poker-progress',key:'622eb8fc384051a261a3248b',v:1,version:VERSION,edition:window.PK_EDITION||'',sent:new Date().toISOString(),player:ui.me.name,
- grades:ui.cqd||cqLoad(),chance:cqOldRaw(),tableQuiz:ui.qzs||qzLoad(),handCount:hlCount(),hands:s,coachTiming:ui.coachT||[],speechLog:ui.spLog||[],browser:(navigator.userAgent||'').slice(0,200),screenWidth:window.innerWidth}}
+ grades:ui.cqd||cqLoad(),chance:cqOldRaw(),tableQuiz:ui.qzs||qzLoad(),handCount:hlCount(),hands:s,coachTiming:coachTLoad(),speechLog:ui.spLog||[],browser:(navigator.userAgent||'').slice(0,200),screenWidth:window.innerWidth}}
 function dadSend(){var p=dadPayload(),txt=JSON.stringify(p),fn='poker-progress-'+cqDay()+'.json',done=function(m){ui.dadMsg=m;render()};
  var share=function(why){try{var f=typeof File==='function'?new File([txt],fn,{type:'application/json'}):null;
    if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&navigator.share){navigator.share({files:[f],title:'Poker progress',text:'Poker progress from '+p.player}).then(function(){done((why||'')+'Shared instead. Pick Dad if you have not.')},function(){done((why||'')+'Not submitted.')});return}
