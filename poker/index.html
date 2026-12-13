@@ -4068,7 +4068,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.45';
+var VERSION='16.46';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -6029,17 +6029,24 @@ function cqItem(t,g,lvk){if(t==='unseen')return cqUnseenItem(g,lvk);var d,c,k;fo
   cqShuf(pool).forEach(function(n){if(opts.length<lv.opt&&far(n))opts.push(n)});
   it.opts=opts.sort(function(a,b){return a-b});it.right=right}
  return it}
-/* ==== 16.45 (FNF-223, level 3 version A; Guy 12 Dec 2026 12:28 London "go"): GRADES. CHANCE becomes grade 3, CHANCE ON THE CARDS, in five steps:
-   3a a deck remembers (new), 3b cards you can't see, 3c tap the cards that help, 3d how many times in 10, 3e by the river (the old grades 1 to 3).
-   Marks per step and pattern: not started, practising, Learnt, Secure. Learnt: 4 of the last 5 clean, then right and clean on a later calendar day.
+/* ==== 16.45 (FNF-223, level 3 version A) and 16.46 (version B1; Guy 12 Dec 2026 17:24 London "Go"): GRADES.
+   Grade 2, COINS AND DICE: 2a one face, 2b two faces, 2c in 10 and in 100 (2d myths and 2e roll it come in B2).
+   Grade 3, CHANCE ON THE CARDS: 3a a deck remembers (16.45), 3b cards you can't see, 3c tap the cards that help, 3d how many times in 10, 3e by the river.
+   Marks: not started, practising, Learnt, Secure. Learnt: 4 of the last 5 clean, then right and clean on a later calendar day.
    Secure: right and clean at least 10 days after Learnt. Nothing earned is taken away; a clock moved back removes nothing; a missed check loses nothing.
-   The record is a new key (grades); the old chance record is read once to convert, and never written again (kept as a backup). ==== */
-var CQ_ST={a:{nm:'A DECK REMEMBERS',sub:'The cards you can see change the chance',pats:['deck'],form:0},
- b:{nm:'CARDS YOU CAN\'T SEE',sub:'Count the hidden cards',pats:['unseen'],form:1},
- c:{nm:'TAP THE CARDS THAT HELP',sub:'Count the cards that help',pats:['flush','oesd','gut','combo'],form:1},
- d:{nm:'HOW MANY TIMES IN 10',sub:'The next card',pats:['flush','oesd','gut','combo','pre'],form:2},
- e:{nm:'BY THE RIVER',sub:'Pictures, and the quick way',pats:['flush','oesd','gut','combo','pre'],form:3}};
-var CQ_SO=['a','b','c','d','e'],CQ_MK={'':['○','not started'],practising:['◐','practising'],learnt:['●','Learnt'],secure:['★','Secure']},CQ_MO=['','practising','learnt','secure'];
+   Grade 3 keeps a mark per pattern (3c to 3e, as the plan says); grade 2 keeps one mark per step. ==== */
+var CQ_ST={'3a':{nm:'A DECK REMEMBERS',sub:'The cards you can see change the chance',pats:['deck'],form:0},
+ '3b':{nm:'CARDS YOU CAN\'T SEE',sub:'Count the hidden cards',pats:['unseen'],form:1},
+ '3c':{nm:'TAP THE CARDS THAT HELP',sub:'Count the cards that help',pats:['flush','oesd','gut','combo'],form:1},
+ '3d':{nm:'HOW MANY TIMES IN 10',sub:'The next card',pats:['flush','oesd','gut','combo','pre'],form:2},
+ '3e':{nm:'BY THE RIVER',sub:'Pictures, and the quick way',pats:['flush','oesd','gut','combo','pre'],form:3},
+ '2a':{nm:'ONE FACE',sub:'1 in how many?',pats:['coin','d4','d6','d12','d20'],mk:['step'],form:'dice'},
+ '2b':{nm:'TWO FACES',sub:'Two faces lit',pats:['d6two','d10two'],mk:['step'],form:'dice'},
+ '2c':{nm:'IN 10 AND IN 100',sub:'Tenths and the grid of 100',pats:['tenth','grid'],mk:['step'],form:'dice'}};
+var CQ_GR={'2':{nm:'COINS AND DICE',steps:['2a','2b','2c']},'3':{nm:'CHANCE ON THE CARDS',steps:['3a','3b','3c','3d','3e']}},CQ_GO=['2','3'];
+var CQ_SO=CQ_GR['3'].steps,CQ_MK={'':['○','not started'],practising:['◐','practising'],learnt:['●','Learnt'],secure:['★','Secure']},CQ_MO=['','practising','learnt','secure'];
+function cqGrOf(st){return st.charAt(0)}
+function cqMkKeys(st){return CQ_ST[st].mk||CQ_ST[st].pats}
 /* ---- step 3a: a deck remembers, a new deal forgets. Every figure is a count: a suit has 13 cards; the cards you can see are taken away. ---- */
 function cqPct(n,u){return Math.round(100*n/u)}
 function cqAbout(n,u){return (100*n%u===0?'exactly ':'about ')+cqPct(n,u)+' in 100'}
@@ -6092,6 +6099,58 @@ function cqDeckQHTML(it){var sw=CQ_SUITW[it.S];
  return cqHandHTML(it)}
 function cqMythHTML(it,fb){var q=ui.cq;return '<div class="cqmyth">'+it.mopts.map(function(t,i){var cls=fb?(i===it.right?'right':(q.pick===i?'bad':'dim')):'';
   return '<button class="btn cqtxt '+cls+'" data-cq="m'+i+'"'+(fb?' disabled':'')+'>'+esc(t)+'</button>'}).join('')+'</div>'}
+/* ---- grade 2: coins and dice (16.46). Every figure is an exact fraction: lit faces of all faces. Pictures are drawn in code: every face shown flat, so nothing is hidden. ---- */
+var CQ_OBJ={coin:{n:2,nm:'a coin',sh:'coin'},d4:{n:4,nm:'a 4-sided die',sh:'4-sided die'},d6:{n:6,nm:'a die',sh:'die'},d10:{n:10,nm:'a 10-sided die',sh:'10-sided die'},d12:{n:12,nm:'a 12-sided die',sh:'12-sided die'},d20:{n:20,nm:'a 20-sided die',sh:'20-sided die'}};
+var CQ_ONEIN=[2,3,4,5,6,10,12,20];
+/* the card twin of a chance: the same size of chance, on the cards, worked out by the game's own exact count (cqItem). No twin for 1 in 10 or 1 in 20. */
+var CQ_TWIN={2:['combo',3,'a flush draw and a straight draw together, by the river'],3:['flush',3,'a flush draw, by the river'],4:['clubs',0,'the first card off a full pack being a club'],5:['flush',2,'a flush draw, the next card'],6:['oesd',2,'an open straight draw, the next card'],12:['gut',2,'an inside straight draw, the next card']};
+function cqTwinOf(N){var w=CQ_TWIN[N];if(!w)return null;if(w[0]==='clubs')return {N:N,exact:true,txt:w[2],n:13,u:52,p:0.25,hole:[],board:[]};
+ var it=cqItem(w[0],w[1],'std');if(!it)return null;var x=it.x,p=w[1]===3?x.river:x.next;
+ return {N:N,exact:false,txt:w[2],when:w[1]===3?'river':'next',n:x.outs.length,u:x.unseen,p:p,hole:it.hole,board:it.board}}
+function cqTwinLab(tw){if(tw.exact)return 'exactly 1 in 4 · 13 clubs in 52';
+ return 'about 1 in '+tw.N+' · '+(tw.when==='next'?tw.n+' of '+tw.u+' · ':'')+'about '+Math.round(tw.p*100)+' in 100'+(tw.when==='river'?' by the river':'')}
+function cqTwinHTML(tw){if(!tw)return '';var cards=tw.exact?'<div class="cqpack sm"><span></span><span></span><span></span><b>52</b></div>':tw.hole.concat(tw.board).map(function(c,i){return (i===2?'<i class="cqgap"></i>':'')+cqMini(c,'')}).join('');
+ return '<div class="cqtwin" data-twin="'+tw.N+'"><div class="cqlab">ON THE CARDS</div><div class="cqtwc">'+cards+'</div><div class="cqsmall">A chance of about the same size</div><div class="cqtwt">'+esc(tw.txt)+'</div><div class="cqtwl">'+esc(cqTwinLab(tw))+'</div></div>'}
+function cqIn100(lit,n){return 100*lit/n}
+function cqIn100Lab(lit,n){var v=cqIn100(lit,n);return (v===Math.round(v)?'':'about ')+Math.round(v)+' in 100'}
+function cqDiceItem(st,t,lvk){var lv=CQ_LV[lvk||'std']||CQ_LV.std,it={t:t,dice:1,st:st,g:'dice',exk:st,rk:'step',lit:[]},i,o,ob;
+ var pickN=function(right,pref){var o=[right],pool=pref.concat(cqShuf(CQ_ONEIN));pool.forEach(function(v){if(o.indexOf(v)<0&&o.length<lv.opt)o.push(v)});return o.sort(function(a,b){return a-b})};
+ if(st==='2a'){ob=t;it.obj=ob;it.n=CQ_OBJ[ob].n;it.lit=[Math.floor(CQ_RNG()*it.n)];it.N=it.n;it.ans='onein';it.opts=pickN(it.N,[it.n-1>1?it.n-1:3,it.n===2?3:2]);it.right=it.N}
+ else if(st==='2b'){if(t==='d6two'){it.obj='d6';it.n=6;it.lit=[4,5];it.N=3;it.opts=pickN(3,[6,2])}else{it.obj='d10';it.n=10;it.lit=[0,1];it.N=5;it.pairs=1;it.opts=pickN(5,[10,2])}it.ans='onein';it.right=it.N}
+ else if(t==='tenth'){if(CQ_RNG()<0.35){it.obj='coin';it.n=2;it.lit=[0];it.k=5}else{it.obj='d10';it.n=10;it.k=1+Math.floor(CQ_RNG()*9);for(i=0;i<it.k;i++)it.lit.push(i)}it.ans='slider';it.p=it.k/10}
+ else{var G=[['coin',1],['d4',1],['d10',1],['d20',1],['d10',2],['d6',1],['d6',2],['d12',1]],g=cqPick(G);it.obj=g[0];it.n=CQ_OBJ[g[0]].n;for(i=0;i<g[1];i++)it.lit.push(g[1]===2?(g[0]==='d6'?4+i:i):Math.floor(CQ_RNG()*it.n));if(g[1]===2&&g[0]==='d10')it.pairs=1;
+  it.ans='grid';var v=Math.round(cqIn100(it.lit.length,it.n));it.right=v;o=[v];var near={8:10,10:8,17:20,20:17};cqShuf([50,25,10,5,20,17,33,8]).forEach(function(w){if(o.indexOf(w)<0&&near[v]!==w&&o.length<lv.opt)o.push(w)});it.opts=o.sort(function(a,b){return a-b})}
+ var fr=it.lit.length/it.n;it.N=it.N||(Math.abs(1/fr-Math.round(1/fr))<1e-9?Math.round(1/fr):null);it.twin=it.N?cqTwinOf(it.N):null;
+ it.id='dice:'+st+':'+t+':'+it.obj+':'+it.lit.join('.');return it}
+function cqDiceQ(it){var ob=CQ_OBJ[it.obj],L=it.lit.length,the=ob.nm.replace(/^an? /,'the '),verb=it.obj==='coin'?'Toss':'Roll';
+ if(it.ans==='onein')return L===1?'One face of '+ob.nm+' is lit. The chance of landing on it is 1 in how many?':'Two faces of '+ob.nm+' are lit. The chance of landing on a lit face is 1 in how many?';
+ if(it.ans==='slider')return it.obj==='coin'?'Toss the coin 10 times. How many heads would you expect?':'Roll '+the+' 10 times. How many times would you expect a lit face?';
+ return verb+' '+the+' 100 times. How many times would you expect the lit face'+(L>1?'s':'')+'?'}
+function cqIn100Word(L,n){var v=100*L/n;return (v===Math.round(v)?'exactly ':'about ')+Math.round(v)+' in every 100'}
+function cqDiceLine(it){var ob=CQ_OBJ[it.obj],L=it.lit.length,n=it.n;
+ if(it.ans==='onein')return L===1?n+' faces, one lit: 1 in '+n+'.':(it.pairs?'2 of 10 faces lit: 1 pair out of 5 pairs, so 1 in 5.':'2 of 6 faces lit: 2 in 6 is 1 in 3.');
+ if(it.ans==='slider')return it.obj==='coin'?'1 in 2 is 5 in 10.':it.k+' of the 10 faces lit: '+it.k+' in 10.';
+ return L+' in '+n+' is '+cqIn100Word(L,n)+'.'}
+function cqDiceFig(it){var L=it.lit.length,n=it.n;if(it.ans==='onein')return L+' of '+n+' faces · 1 in '+it.N;if(it.ans==='slider')return it.k+' in 10';return L+' of '+n+' faces · about '+Math.round(100*L/n)+' in 100'}
+function cqOneInLab(N){return '1 in '+N}
+/* the faces, flat: a coin shows H and T; a die its numbers; the ten-sided die in 2b as five pairs */
+function cqFacesHTML(it){var n=it.n,L={},h='',i;it.lit.forEach(function(f){L[f]=1});
+ for(i=0;i<n;i++){var lab=it.obj==='coin'?(i===0?'H':'T'):String(i+1),pairEnd=it.pairs&&i%2===1;h+='<span class="cqf'+(L[i]?' lit':'')+(it.obj==='coin'?' coin':'')+'">'+lab+'</span>'+(pairEnd&&i<n-1?'<i class="cqpairgap"></i>':'')}
+ return '<div class="cqobj" data-obj="'+it.obj+'"><div class="cqlab">'+esc(CQ_OBJ[it.obj].sh.toUpperCase())+' · '+n+' FACES'+(it.pairs?' · 5 PAIRS':'')+'</div><div class="cqfaces'+(it.pairs?' pairs':'')+(n>=12?' many':'')+'">'+h+'</div></div>'}
+function cqGridHTML(lit,n){var v=Math.round(100*lit/n),h='';for(var i=0;i<100;i++)h+='<i class="'+(i<v?'on':'')+'"></i>';return '<div class="cqg100" data-on="'+v+'">'+h+'</div><div class="cqwlab">'+esc(cqIn100Lab(lit,n))+'</div>'}
+function cqDiceOptsHTML(it,fb){var q=ui.cq;return '<div class="cqnums cqnw2">'+it.opts.map(function(v){var cls=fb?(v===it.right?'right':(q.pick===v?'bad':'dim')):'';
+  var lab=it.ans==='grid'?'about '+v+' in 100':cqOneInLab(v);
+  return '<button class="btn cqnb cqnw '+cls+'" data-cq="k'+v+'"'+(fb?' disabled':'')+'>'+esc(lab)+'</button>'}).join('')+'</div>'}
+function cqDiceExSteps(ex){var n=ex.n,L=ex.lit.length;
+ if(ex.ans==='onein')return L===1?['Count the faces: '+n+'.','One face is lit.','So it is 1 in '+n+'.']:ex.pairs?['Count the faces: 10.','Two are lit: 2 in 10.','Put them in pairs: 5 pairs, one pair lit. 1 in 5.']:['Count the faces: 6.','Two are lit: 2 in 6.','2 in 6 is the same as 1 in 3.'];
+ if(ex.ans==='slider')return ex.obj==='coin'?['A coin: 1 in 2.','Half of 10 is 5.','So expect 5 heads in 10 tosses.']:['Count the lit faces: '+ex.k+' of 10.','Each roll: '+ex.k+' in 10.','So expect '+ex.k+(ex.k===1?' time':' times')+' in 10 rolls.'];
+ return [L+' of '+n+' faces lit.','Share 100 into '+n+' equal parts, and take '+L+'.','That is '+cqIn100Word(L,n)+'.']}
+/* ---- before grade 2's first question: four questions with no right or wrong shown, kept to ask again after four weeks (the plan's "how we will know") ---- */
+var CQ_BEFORE=[{id:'coin4',q:'An ordinary coin has come up heads four times in a row. On the next toss, which is true?',o:['Heads is more likely','Tails is more likely','Heads and tails are equally likely']},
+ {id:'six10',q:'An ordinary die has not shown a six for ten rolls. On the next roll, which is true?',o:['A six is more likely now','A six is less likely now','A six is as likely as before']},
+ {id:'half',q:'An ordinary die is rolled once. What is the chance of a six?',o:['1 in 3','1 in 2','1 in 6']},
+ {id:'bigger',q:'Which is the bigger chance?',o:['1 in 12','1 in 6','They are the same']}];
+function cqBeforeHTML(q){var b=CQ_BEFORE[q.bi];return '<div class="qzbox"><div class="cqqt">FOUR QUICK QUESTIONS</div><div class="cqsmall">Before you start. No marks for these: just say what you think. ('+(q.bi+1)+' of 4)</div><div class="qzq"><span>'+esc(b.q)+'</span></div><div class="cqmyth">'+b.o.map(function(t,i){return '<button class="btn cqtxt" data-cq="b'+i+'">'+esc(t)+'</button>'}).join('')+'</div></div>'}
 /* ---- the record kept on this device (SK grades): per step and pattern the last answers that count, the day 4 of 5 were reached, Learnt, Secure ---- */
 function cqOldRaw(){try{return JSON.parse(lsGet(SK('chance'))||'null')}catch(e){return null}}
 function cqConvert(o){var s={v:1,k:{},lv:'std',log:[],ex:{},openOld:1,from:null};if(!o||typeof o!=='object')return s;
@@ -6105,64 +6164,72 @@ function cqLoad(){var s=null;try{s=JSON.parse(lsGet(SK('grades'))||'null')}catch
 function cqSave(){var s=ui.cqd;if(s.log.length>400)s.log=s.log.slice(-400);lsSet(SK('grades'),JSON.stringify(s))}
 function cqDay(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function cqDays(a,b){var p=function(x){x=String(x).split('-');return Date.UTC(+x[0],+x[1]-1,+x[2])};return Math.round((p(b)-p(a))/864e5)}
-function cqRec(st,t){var s=ui.cqd,k='3'+st+':'+t;if(!s.k[k])s.k[k]={h:[],pend:null,learnt:null,secure:null,c:0};return s.k[k]}
+function cqRec(st,t){var s=ui.cqd,k=st+':'+t;if(!s.k[k])s.k[k]={h:[],pend:null,learnt:null,secure:null,c:0};return s.k[k]}
 /* clean = right, no hint, not a fast tap. Fast taps never count. A later day means a later calendar date: a clock moved back never counts. */
 function cqMark(st,t,ok,hint,fast){if(fast)return;var r=cqRec(st,t),day=cqDay(),clean=ok&&!hint;r.h.push(clean?1:0);if(r.h.length>5)r.h=r.h.slice(-5);if(clean)r.c=(r.c||0)+1;r.last=day;
  if(!r.learnt){if(r.pend&&day>r.pend&&clean)r.learnt=day;else if(!r.pend&&r.h.length>=5&&r.h.reduce(function(a,b){return a+b},0)>=4)r.pend=day}
  else if(!r.secure&&clean&&cqDays(r.learnt,day)>=10)r.secure=day}
-function cqState(st,t){var r=ui.cqd.k['3'+st+':'+t];if(!r)return '';if(r.secure)return 'secure';if(r.learnt)return 'learnt';return r.h.length||r.pend?'practising':''}
-function cqFour(st,t){var r=ui.cqd.k['3'+st+':'+t];return !!(r&&(r.pend||r.learnt))}
-function cqDue(st,t){var r=ui.cqd.k['3'+st+':'+t],d=cqDay();if(!r)return false;return (!!r.pend&&!r.learnt&&d>r.pend)||(!!r.learnt&&!r.secure&&cqDays(r.learnt,d)>=10)}
-function cqPats(st,lvk){var lv=CQ_LV[lvk||ui.cqd.lv]||CQ_LV.std,p=CQ_ST[st].pats;if(lv.top&&'cde'.indexOf(st)>=0)p=p.filter(function(t){return lv.top.indexOf(t)>=0});return p}
-/* steps 3a, 3b and 3c are always open (nothing open before 16.45 is locked); 3d and 3e open when every pattern of the step before has 4 of its last 5 clean, or were open before */
-function cqStepOpen(st){var s=ui.cqd;if(st==='a'||st==='b'||st==='c')return true;
- if(st==='d')return s.openOld>=2||CQ_ST.c.pats.every(function(t){return cqFour('c',t)});
- return s.openOld>=3||(cqStepOpen('d')&&CQ_ST.d.pats.every(function(t){return cqFour('d',t)}))}
-function cqStepMark(st){var m=3;CQ_ST[st].pats.forEach(function(t){m=Math.min(m,CQ_MO.indexOf(cqState(st,t)))});return CQ_MO[m]}
-function cqGradeMark(){var m=3;CQ_SO.forEach(function(st){m=Math.min(m,CQ_MO.indexOf(cqStepMark(st)))});return CQ_MO[m]}
-function cqOpenSet(){return CQ_SO.filter(cqStepOpen).join('')}
+function cqState(st,t){var r=ui.cqd.k[st+':'+t];if(!r)return '';if(r.secure)return 'secure';if(r.learnt)return 'learnt';return r.h.length||r.pend?'practising':''}
+function cqFour(st,t){var r=ui.cqd.k[st+':'+t];return !!(r&&(r.pend||r.learnt))}
+function cqDue(st,t){var r=ui.cqd.k[st+':'+t],d=cqDay();if(!r)return false;return (!!r.pend&&!r.learnt&&d>r.pend)||(!!r.learnt&&!r.secure&&cqDays(r.learnt,d)>=10)}
+function cqPats(st,lvk){var lv=CQ_LV[lvk||ui.cqd.lv]||CQ_LV.std,p=CQ_ST[st].pats;if(lv.top&&(st==='3c'||st==='3d'||st==='3e'))p=p.filter(function(t){return lv.top.indexOf(t)>=0});return p}
+/* steps 3a, 3b and 3c are always open (nothing open before 16.45 is locked); 3d and 3e open when every pattern of the step before has 4 of its last 5 clean, or were open before.
+   Grade 2: 2a is open; 2b opens when 2a has 4 of its last 5 clean (the step's own record), 2c when 2b has. */
+function cqStepOpen(st){var s=ui.cqd;if(st==='3a'||st==='3b'||st==='3c'||st==='2a')return true;
+ if(st==='2b')return cqFour('2a','step');if(st==='2c')return cqStepOpen('2b')&&cqFour('2b','step');
+ if(st==='3d')return s.openOld>=2||CQ_ST['3c'].pats.every(function(t){return cqFour('3c',t)});
+ return s.openOld>=3||(cqStepOpen('3d')&&CQ_ST['3d'].pats.every(function(t){return cqFour('3d',t)}))}
+function cqStepMark(st){var m=3;cqMkKeys(st).forEach(function(t){m=Math.min(m,CQ_MO.indexOf(cqState(st,t)))});return CQ_MO[m]}
+function cqGradeMark(g){var m=3;CQ_GR[g].steps.forEach(function(st){m=Math.min(m,CQ_MO.indexOf(cqStepMark(st)))});return CQ_MO[m]}
+function cqOpenSet(){var o=[];CQ_GO.forEach(function(g){CQ_GR[g].steps.forEach(function(st){if(cqStepOpen(st))o.push(st)})});return o}
 /* ---- counts: GoatCounter on the live page only, no names. From 16.45 only round start and round end are sent; answers stay in the record (plan, FNF-223) ---- */
 function pkCount(p){try{if(window.PK_EDITION!=='main')return;var g=window.goatcounter;if(g&&g.count)g.count({path:'poker/'+p,title:p,event:true})}catch(e){}}
 function cqBand(ms){return ms<2000?'under-2s':ms<5000?'2-5s':ms<15000?'5-15s':'over-15s'}
 /* ---- speech: started inside the tap (iPhone Safari), the quiz's own voice; nothing when sound is off ---- */
 function cqSay(t){if(ui.sound===false)return;qzSay(t)}
-function cqSpeakQ(it){if(it.t==='deck'){var pre=it.hole.length?'Your cards: '+it.hole.map(cardName).join(' and ')+'. ':'';pre+=it.board.length?'The flop: '+it.board.map(cardName).join(', ')+'. ':'';cqSay(pre+cqQText(it));return}
+function cqSpeakQ(it){if(it.dice){cqSay(cqDiceQ(it));return}if(it.t==='deck'){var pre=it.hole.length?'Your cards: '+it.hole.map(cardName).join(' and ')+'. ':'';pre+=it.board.length?'The flop: '+it.board.map(cardName).join(', ')+'. ':'';cqSay(pre+cqQText(it));return}
  var nm=function(c){return cardName(c)},s='Your cards: '+it.hole.map(nm).join(' and ')+'. '+(it.board.length?'The flop: '+it.board.slice(0,3).map(nm).join(', ')+'. ':'')+(it.board.length>3?'The turn: '+nm(it.board[3])+'. ':'');cqSay(s+cqQText(it))}
-function cqQText(it){if(it.t==='deck')return cqDeckQ(it);var w=CQ_TOP[it.t].want;if(it.t==='unseen')return 'How many cards can\'t you see?';
+function cqQText(it){if(it.dice)return cqDiceQ(it);if(it.t==='deck')return cqDeckQ(it);var w=CQ_TOP[it.t].want;if(it.t==='unseen')return 'How many cards can\'t you see?';
  if(it.g===1)return 'Tap every card that would give you '+w+'.';
  if(it.g===2)return it.t==='pre'?'How many times in 10 will the flop bring two more '+CQ_SUITW[sd(it.hole[0])]+'?':'How many times in 10 will the next card give you '+w+'?';
  return it.t==='pre'?'Your chance of a flush by the river, all five cards to come?':'Your chance of '+w+' by the river, with two cards to come?'}
-function cqLine(it){if(it.t==='deck')return cqDeckLine(it);var x=it.x,o=x.outs.length,u=x.unseen,w=CQ_TOP[it.t].want;if(it.t==='unseen')return 'You can see '+(52-u)+' cards, so '+u+' are hidden.';
+function cqLine(it){if(it.dice)return cqDiceLine(it);if(it.t==='deck')return cqDeckLine(it);var x=it.x,o=x.outs.length,u=x.unseen,w=CQ_TOP[it.t].want;if(it.t==='unseen')return 'You can see '+(52-u)+' cards, so '+u+' are hidden.';
  if(it.t==='pre'){var sw=CQ_SUITW[sd(it.hole[0])];if(it.g===2)return 'You can\'t see 50 cards. 11 of them are '+sw+'. The flop brings you two of them about 1 time in 10: about 1 in '+cqOneIn(x.two)+'.';
   return 'You need three more '+sw+' in the five cards to come. You get them about 1 time in '+cqOneIn(x.river)+'.'}
  if(it.g===1)return 'You can\'t see '+u+' cards. '+o+' of them give you '+w+'.';
  if(it.g===2)return 'You can\'t see '+u+' cards. '+o+' of them give you '+w+'. The next card gives you '+w+' about '+Math.round(x.next*10)+' times in 10: about 1 in '+cqOneIn(x.next)+'.';
  return o+' cards give you '+w+'. By the river, you get it about 1 time in '+cqOneIn(x.river)+', '+Math.round(x.river*100)+' in 100. Quick way: '+o+' times 4 is '+(4*o)+'.'+(4*o-Math.round(x.river*100)>3?' The quick way runs high when lots of cards help you.':'')}
 /* 16.39 (FNF-196): what the screen shows after an answer: the figure only; the sentence is spoken */
-function cqFig(it){if(it.t==='deck')return cqDeckFig(it);var x=it.x,o=x.outs.length,u=x.unseen;if(it.t==='unseen')return (52-u)+' seen · '+u+' hidden';
+function cqFig(it){if(it.dice)return cqDiceFig(it);if(it.t==='deck')return cqDeckFig(it);var x=it.x,o=x.outs.length,u=x.unseen;if(it.t==='unseen')return (52-u)+' seen · '+u+' hidden';
  if(it.t==='pre')return it.g===2?'11 of 50 · about 1 in '+cqOneIn(x.two):'about 1 in '+cqOneIn(x.river);
  if(it.g===1)return o+' of '+u+' help';
  if(it.g===2)return o+' of '+u+' · about '+Math.round(x.next*10)+' in 10 · 1 in '+cqOneIn(x.next);
  return 'about 1 in '+cqOneIn(x.river)+' · '+Math.round(x.river*100)+' in 100 · quick way '+o+' × 4 = '+(4*o)}
 /* ---- the round ---- */
-function cqItemSt(st,t,lvk){var it=t==='deck'?cqDeckItem(lvk):cqItem(t,CQ_ST[st].form,lvk);if(it)it.st=st;return it}
-function cqWeighted(st,pats){var w=pats.map(function(t){var m=cqState(st,t);return m==='secure'||m==='learnt'?1:m==='practising'?2:3}),tot=w.reduce(function(a,b){return a+b},0),r=CQ_RNG()*tot,k=0;while(k<w.length-1&&r>w[k]){r-=w[k];k++}return pats[k]}
-/* a round of one step */
-function cqRoundStep(st,n){var p=cqPats(st),L=[],i,last=null,guard=0;for(i=0;i<n&&guard<200;guard++){var t=cqWeighted(st,p);if(t===last&&p.length>1)continue;var it=cqItemSt(st,t,ui.cqd.lv);if(it){L.push(it);last=t;i++}}return L}
-/* TODAY: first any check that is due (a later-day check, or the ten-day Secure check); then the earliest open step not yet Learnt; one or two Learnt questions mixed in */
-function cqPlan(){var due=[],learnt=[],target=null;
- CQ_SO.forEach(function(st){if(!cqStepOpen(st))return;cqPats(st).forEach(function(t){if(cqDue(st,t))due.push([st,t]);var m=cqState(st,t);if(m==='learnt'||m==='secure')learnt.push([st,t]);else if(!target)target=st})});
+function cqItemSt(st,t,lvk){var f=CQ_ST[st].form,it=f==='dice'?cqDiceItem(st,t,lvk):t==='deck'?cqDeckItem(lvk):cqItem(t,f,lvk);if(it)it.st=st;return it}
+function cqRk(it){return it.rk||it.t}
+function cqWeighted(st,pats){if(CQ_ST[st].mk)return cqPick(pats);var w=pats.map(function(t){var m=cqState(st,t);return m==='secure'||m==='learnt'?1:m==='practising'?2:3}),tot=w.reduce(function(a,b){return a+b},0),r=CQ_RNG()*tot,k=0;while(k<w.length-1&&r>w[k]){r-=w[k];k++}return pats[k]}
+/* a round of one step. Grade 2: at most three objects he has not met before in one round (design 5) */
+function cqRoundStep(st,n){var p=cqPats(st),L=[],i,last=null,guard=0,seen=ui.cqd.seenObj||{},neu={};for(i=0;i<n&&guard<300;guard++){var t=cqWeighted(st,p);if(t===last&&p.length>1)continue;var it=cqItemSt(st,t,ui.cqd.lv);if(!it)continue;
+  if(it.dice&&!seen[it.obj]&&!neu[it.obj]&&Object.keys(neu).length>=3)continue;if(it.dice&&!seen[it.obj])neu[it.obj]=1;L.push(it);last=t;i++}return L}
+/* TODAY: first any check that is due (a later-day check, or the ten-day Secure check); then the earliest open step not yet Learnt, in the grade asked for
+   (from the GRADES list: the grade last practised, grade 2 the first time); one or two Learnt questions mixed in */
+function cqPlan(g){var due=[],learnt=[],target=null,gs=g?[g]:CQ_GO,first=g||ui.cqd.lastGr||'2';
+ gs.forEach(function(gr){CQ_GR[gr].steps.forEach(function(st){if(!cqStepOpen(st))return;cqMkKeys(st).forEach(function(t){if(cqDue(st,t))due.push([st,t]);var m=cqState(st,t);if(m==='learnt'||m==='secure')learnt.push([st,t])})})});
+ [first].concat(gs.filter(function(x){return x!==first})).forEach(function(gr){if(target)return;CQ_GR[gr].steps.forEach(function(st){if(target||!cqStepOpen(st))return;if(cqMkKeys(st).some(function(t){var m=cqState(st,t);return m!=='learnt'&&m!=='secure'}))target=st})});
  return {due:due,learnt:learnt,target:target}}
-function cqToday(n){var P=cqPlan(),due=P.due,learnt=P.learnt,target=P.target,L=[];
- cqShuf(due).slice(0,n).forEach(function(p){var it=cqItemSt(p[0],p[1],ui.cqd.lv);if(it){it.due=1;L.push(it)}});
+function cqPatFor(st,t){return CQ_ST[st].mk?cqPick(cqPats(st)):t}
+function cqToday(n,g){var P=cqPlan(g),due=P.due,learnt=P.learnt,target=P.target,L=[];
+ cqShuf(due).slice(0,n).forEach(function(p){var it=cqItemSt(p[0],cqPatFor(p[0],p[1]),ui.cqd.lv);if(it){it.due=1;L.push(it)}});
  var mix=n>=6&&learnt.length?Math.min(2,learnt.length,Math.max(0,n-L.length-1)):0,fill=n-L.length-mix;
  if(target&&fill>0)L=L.concat(cqRoundStep(target,fill));else if(fill>0)mix+=fill;
- for(var i=0;i<mix&&learnt.length;i++){var p=cqPick(learnt),it2=cqItemSt(p[0],p[1],ui.cqd.lv);if(it2){var at=L.length?1+Math.floor(CQ_RNG()*L.length):0;L.splice(at,0,it2)}}
+ for(var i=0;i<mix&&learnt.length;i++){var p=cqPick(learnt),it2=cqItemSt(p[0],cqPatFor(p[0],p[1]),ui.cqd.lv);if(it2){var at=L.length?1+Math.floor(CQ_RNG()*L.length):0;L.splice(at,0,it2)}}
  return {items:L.slice(0,n),target:target,due:due.length}}
-function cqStart(mode,st){var s=ui.cqd,lv=CQ_LV[s.lv]||CQ_LV.std,L,tg=null;
- if(mode==='today'){var T=cqToday(lv.n);L=T.items;tg=T.target}else L=cqRoundStep(st,lv.n);
- var quick=L.some(function(it){return it.g===3&&it.t!=='deck'})&&cqStepMark('e')!=='secure'&&cqStepMark('e')!=='learnt';
- ui.cq={ph:quick?'quick':'ask',mode:mode,st:mode==='today'?tg:st,lv:s.lv,items:L,i:0,res:[],miss:0,seen:{},open0:cqOpenSet()};pkCount('quiz/round-start');s.rounds=(s.rounds||0)+1;cqSave()}
+function cqStart(mode,st,g){var s=ui.cqd,lv=CQ_LV[s.lv]||CQ_LV.std,L,tg=null;
+ if(mode==='today'){var T=cqToday(lv.n,g);L=T.items;tg=T.target}else L=cqRoundStep(st,lv.n);
+ var quick=L.some(function(it){return it.g===3&&it.t!=='deck'})&&cqStepMark('3e')!=='secure'&&cqStepMark('3e')!=='learnt';
+ var gr=g||(st?cqGrOf(st):tg?cqGrOf(tg):'3');
+ ui.cq={ph:quick?'quick':'ask',mode:mode,st:mode==='today'?tg:st,gr:gr,gAsk:g||null,lv:s.lv,items:L,i:0,res:[],miss:0,seen:{},open0:cqOpenSet()};if(L.length)s.lastGr=L[0].st?cqGrOf(L[0].st):gr;pkCount('quiz/round-start');s.rounds=(s.rounds||0)+1;cqSave()}
 function cqBegin(){var q=ui.cq,it=q.items[q.i];q.ph='ask';q.sel={};q.sl=null;q.tries=0;q.hint=false;q.gone={};q.fastLine=false;q.awake=false;q.dealt=false;q.anim=false;q.wake=0;q.pick=null;
  clearTimeout(ui.cqT);var me=q;ui.cqT=setTimeout(function(){if(ui.cq!==me||me.ph!=='ask')return;me.awake=true;me.dealt=true;me.wake=Date.now();var a=document.querySelector('.cqans');if(a){a.classList.remove('sleep');a.removeAttribute('aria-disabled')}},ui.fast?50:1700);
  if(it)cqSpeakQ(it)}
@@ -6170,31 +6237,37 @@ function cqAnswer(ok,extra){var q=ui.cq,it=q.items[q.i],ms=q.wake?Date.now()-q.w
  if(!ok&&it.g===3&&(it.opts||[]).length>=4&&!q.tries){q.tries=1;q.hint=true;q.gone[extra]=1;if(fast)q.fastLine=true;render();return}/* one hint, one second try, on a 4-option item */
  q.ph='fb';q.ok=ok;q.fast=fast;q.ms=ms;if(fast&&!ok)q.fastLine=true;
  q.res.push({t:it.t,st:it.st,g:it.g,ok:ok,hint:q.tries>0,fast:fast,ms:ms});
- cqMark(it.st,it.t,ok,q.tries>0,fast);var s=ui.cqd;s.log.push({d:cqDay(),at:Date.now(),st:it.st,g:it.g,t:it.t,ok:ok?1:0,h:q.tries?1:0,f:fast?1:0,ms:ms,b:cqBand(ms),id:it.id});
+ cqMark(it.st,cqRk(it),ok,q.tries>0,fast);var s=ui.cqd;if(it.dice){if(!s.seenObj)s.seenObj={};s.seenObj[it.obj]=1}
+ s.log.push({d:cqDay(),at:Date.now(),st:it.st,g:it.g,t:it.t,ok:ok?1:0,h:q.tries?1:0,f:fast?1:0,ms:ms,b:cqBand(ms),id:it.id});
  q.miss=ok?0:q.miss+1;q.worked=!ok&&q.miss>=2&&!q.workedShown;if(ok)q.workedShown=false;
- var pic=it.t!=='deck'&&(!ok||it.t==='unseen');
+ var pic=!it.dice&&it.t!=='deck'&&(!ok||it.t==='unseen');
  cqSave();q.anim=pic&&!ui.reduce;q.animAt=Date.now();render();
  if(pic){var me=q,line=cqLine(it);if(ui.reduce)cqSay(line);else{clearTimeout(ui.cqS);ui.cqS=setTimeout(function(){if(ui.cq===me&&me.ph==='fb'){me.anim=false;cqSay(line)}},cqAnimMs(it))}}
- else if(it.t==='deck'&&(!ok||it.kind==='new'||it.kind==='myth'))cqSay(cqLine(it));
+ else if((it.t==='deck'&&(!ok||it.kind==='new'||it.kind==='myth'))||(it.dice&&!ok))cqSay(cqLine(it));
  if(ok){try{SFX.play&&SFX.play('chips')}catch(e){}}}
-/* 16.39 (FNF-196): new = no example shown for it on this device and no answer to it in any step */
-function cqIsNew(t){var s=ui.cqd;if(!s.ex)s.ex={};if(s.ex[t])return false;for(var k in s.k)if(k.split(':')[1]===t&&s.k[k].h.length)return false;return true}
-function cqLike(it){var e=it.t==='deck'?cqDeckItem(ui.cqd.lv,'flop'):cqItem(it.t,it.g,ui.cqd.lv);if(e){e.st=it.st;if(it.t==='deck'&&e.k+e.m===0){e=cqDeckItem(ui.cqd.lv,'flop');e.st=it.st}}return e||it}
-function cqGo(){var q=ui.cq,it=q.items[q.i];if(it&&cqIsNew(it.t)){ui.cqd.ex[it.t]=cqDay();cqSave();q.pre=true;q.full=true;q.ex=cqLike(it);q.ph='worked';cqSay('First, an example. '+cqExLine(q.ex));return}cqBegin()}
+/* 16.39 (FNF-196): new = no example shown for it on this device and no answer to it in any step. Grade 2 keys its example by step. */
+function cqIsNew(it){var s=ui.cqd,key=it.exk||it.t;if(!s.ex)s.ex={};if(s.ex[key])return false;
+ if(it.exk){var r=s.k[it.st+':step'];return !(r&&r.h.length)}
+ for(var k in s.k)if(k.split(':')[1]===key&&s.k[k].h.length)return false;return true}
+function cqLike(it){if(it.dice){var d=cqDiceItem(it.st,it.t,ui.cqd.lv);return d}
+ var e=it.t==='deck'?cqDeckItem(ui.cqd.lv,'flop'):cqItem(it.t,it.g,ui.cqd.lv);if(e){e.st=it.st;if(it.t==='deck'&&e.k+e.m===0){e=cqDeckItem(ui.cqd.lv,'flop');e.st=it.st}}return e||it}
+function cqGo(){var q=ui.cq,it=q.items[q.i],s=ui.cqd;
+ if(it&&it.dice&&!s.myth0){q.ph='before';q.bi=0;q.ba=[];cqSay('Four quick questions first. No marks: just say what you think. '+CQ_BEFORE[0].q);return}
+ if(it&&cqIsNew(it)){s.ex[it.exk||it.t]=cqDay();cqSave();q.pre=true;q.full=true;q.ex=cqLike(it);q.ph='worked';cqSay('First, an example. '+cqExLine(q.ex));return}cqBegin()}
 function cqNext(){var q=ui.cq;clearTimeout(ui.cqS);try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
  if(q.pre){q.pre=false;cqBegin();render();return}
  if(q.worked){q.worked=false;q.workedShown=true;q.miss=0;q.full=false;q.ex=cqLike(q.items[q.i]);q.ph='worked';render();cqSay('A worked example. '+cqExLine(q.ex));return}
  if(q.i+1<q.items.length){q.i++;cqGo();render();return}
- q.ph='end';var o1=cqOpenSet();q.newSteps=o1.split('').filter(function(x){return q.open0.indexOf(x)<0});pkCount('quiz/round-end');ui.cqd.done=(ui.cqd.done||0)+1;cqSave();render();cqSay('Round done.')}
-function cqExampleAs(it){return it.t==='deck'||it.t==='unseen'?it:{t:it.t,st:it.st,g:3,x:it.x,hole:it.hole,board:it.board}}
-/* the worked example's steps; from his third clean answer on that pattern only the last step shows (fading, method A), with ALL STEPS to see them again */
-function cqExSteps(ex){var x=ex.x,sw;
+ q.ph='end';var o1=cqOpenSet();q.newSteps=o1.filter(function(x){return q.open0.indexOf(x)<0});pkCount('quiz/round-end');ui.cqd.done=(ui.cqd.done||0)+1;cqSave();render();cqSay('Round done.')}
+function cqExampleAs(it){return it.dice||it.t==='deck'||it.t==='unseen'?it:{t:it.t,st:it.st,g:3,x:it.x,hole:it.hole,board:it.board}}
+/* the worked example's steps; from his third clean answer (on that pattern, or that step in grade 2) only the last step shows (fading, method A), with ALL STEPS to see them again */
+function cqExSteps(ex){var x=ex.x,sw;if(ex.dice)return cqDiceExSteps(ex);
  if(ex.t==='deck'){sw=CQ_SUITW[ex.S];return ['A pack has 52 cards, 13 of each suit: 13 '+sw+' in 52, exactly 25 in 100.','You can see '+cqSeeS(ex.k+ex.m,ex.S)+': '+ex.k+' in your cards'+(ex.board.length?', '+ex.m+' on the flop':'')+'. 13 take away '+(ex.k+ex.m)+' is '+ex.r+'.',ex.r+' of the '+ex.u+' cards you can\'t see: '+cqAbout(ex.r,ex.u)+'. A new deal starts again at 13 in 52.']}
  if(ex.t==='unseen')return ['The pack has 52 cards.','You can see '+(52-x.unseen)+': '+(ex.board.length?'your 2 and the '+ex.board.length+' on the table':'your 2 cards')+'.','So you can\'t see '+x.unseen+'.'];
  if(ex.t==='pre')return ['11 cards of your suit are left, in 50.','The flop brings two of them: about 1 in '+cqOneIn(x.two)+'.','A flush by the river: about 1 in '+cqOneIn(x.river)+'.'];
  return ['Count: '+x.outs.length+' cards help, of '+x.unseen+'.','Next card: '+x.outs.length+' times 2 is '+(2*x.outs.length)+'. Real: about 1 in '+cqOneIn(x.next)+'.','By the river: '+x.outs.length+' times 4 is '+(4*x.outs.length)+'. Real: about 1 in '+cqOneIn(x.river)+'.']}
-function cqExLine(ex){return ex.t==='deck'?cqExSteps(ex).join(' '):cqLine(cqExampleAs(ex))}
-function cqFaded(ex){var r=ui.cqd.k['3'+ex.st+':'+ex.t];return !!(r&&(r.c||0)>=3)&&!ui.cq.full}
+function cqExLine(ex){return ex.t==='deck'||ex.dice?cqExSteps(ex).join(' '):cqLine(cqExampleAs(ex))}
+function cqFaded(ex){var r=ui.cqd.k[ex.st+':'+cqRk(ex)];return !!(r&&(r.c||0)>=3)&&!ui.cq.full}
 /* ---- drawing ---- */
 function cqMini(c,cls,tag){return '<span class="cqm '+(isRed(c)?'red ':'')+(cls||'')+'"'+(tag||'')+'><b>'+rn(c)+'</b>'+su(sd(c))+'</span>'}
 function cqHandHTML(it){return '<div class="cqdeal'+(ui.cq.dealt||ui.cq.ph!=='ask'?' done':'')+'"><div class="cqgrp"><div class="cqlab">YOUR CARDS</div><div class="cqrow">'+it.hole.map(function(c,i){return '<span class="cqdc" style="--d:'+(i*0.18)+'s">'+cardHTML(c,'')+'</span>'}).join('')+'</div></div>'
@@ -6235,37 +6308,44 @@ function cqNumHTML(it,fb){var q=ui.cq;return '<div class="cqnums">'+it.opts.map(
   return '<button class="btn cqnb '+cls+'" data-cq="n'+n+'"'+(fb?' disabled':'')+' aria-label="'+n+' cards">'+n+'</button>'}).join('')+'</div>'}
 /* 16.45: marks have a shape as well as a colour (Learner rule 8) */
 function cqMarkHTML(m,lab){var k=CQ_MK[m||''];return '<span class="cqmk '+(m||'none')+'" data-mk="'+(m||'none')+'"><i aria-hidden="true">'+k[0]+'</i>'+esc(lab||k[1])+'</span>'}
-function cqStatusHTML(st){var p=CQ_ST[st].pats;if(p.length<2)return '';return '<div class="cqtopics">'+p.map(function(t){return cqMarkHTML(cqState(st,t),CQ_TOP[t].nm)}).join('')+'</div>'}
+function cqStatusHTML(st){if(CQ_ST[st].mk)return '';var p=CQ_ST[st].pats;if(p.length<2)return '';return '<div class="cqtopics">'+p.map(function(t){return cqMarkHTML(cqState(st,t),CQ_TOP[t].nm)}).join('')+'</div>'}
 function cqNew(){return Date.now()<Date.UTC(2026,11,18)?'<span class="newt" data-new="1">New!</span>':''}
-function learnMenuHTML(){if(!ui.cqd)ui.cqd=cqLoad();var gm=cqGradeMark();return '<div class="intro quiz"><div class="qztop"><button class="btn qzback" data-in="back" aria-label="back">'+I('back')+'</button><div class="qzt">POKER TUITION<small>Pick one</small></div><span style="width:48px"></span></div>'
- +'<div class="setlab">GRADES</div><div class="cqmenu"><button class="btn ch" data-in="chance">'+cqNew()+'<span class="cqgn">3</span>CHANCE ON THE CARDS<small>'+CQ_SO.length+' steps · '+esc(CQ_MK[gm][1])+'</small></button><button class="btn tq" data-in="learnq"><span class="cqgn">?</span>TABLE QUIZ<small>'+QZ.length+' table questions</small></button></div></div>'}
+function cqNew2(){return Date.now()<Date.UTC(2026,11,26)?'<span class="newt" data-new="1">New!</span>':''}
+/* POKER TUITION: TODAY, then GRADES (only grades with a built step), then the table quiz */
+function learnMenuHTML(){if(!ui.cqd)ui.cqd=cqLoad();var P=cqPlan(null);return '<div class="intro quiz"><div class="qztop"><button class="btn qzback" data-in="back" aria-label="back">'+I('back')+'</button><div class="qzt">POKER TUITION<small>Pick one</small></div><span style="width:48px"></span></div>'
+ +'<button class="btn big qznext cqtoday" data-in="gtoday">TODAY<small>'+(P.due.length?P.due.length+' check'+(P.due.length===1?'':'s')+' due, then ':'')+(P.target?'step '+P.target+': '+esc(CQ_ST[P.target].nm.toLowerCase()):'mixed practice')+'</small></button>'
+ +'<div class="setlab">GRADES</div><div class="cqmenu">'+CQ_GO.map(function(g){var gm=cqGradeMark(g);return '<button class="btn ch" data-in="g'+g+'">'+(g==='2'?cqNew2():cqNew())+'<span class="cqgn">'+g+'</span>'+esc(CQ_GR[g].nm)+'<small>'+CQ_GR[g].steps.length+' steps · '+esc(CQ_MK[gm][1])+'</small></button>'}).join('')
+ +'<button class="btn tq" data-in="learnq"><span class="cqgn">?</span>TABLE QUIZ<small>'+QZ.length+' table questions</small></button></div></div>'}
 function cqDadRowHTML(){var n=hlCount();return '<button class="btn big cqdad" data-cq="dad">'+I('up')+'SUBMIT PROGRESS</button><div class="cqdadw">Submits this device\'s quiz record and hand log ('+n+' hand'+(n===1?'':'s')+'), with your player name '+esc(ui.me.name)+' and nothing else.'+(ui.dadMsg?'<br><b>'+esc(ui.dadMsg)+'</b>':'')+'</div>'}
-function cqHead(q){if(q.ph==='menu')return 'Pick a step, or TODAY';var t=q.mode==='today'?'Today':'Step 3'+q.st+': '+CQ_ST[q.st].nm.toLowerCase();
+function cqHead(q){if(q.ph==='menu')return 'Pick a step, or TODAY';if(q.ph==='before')return 'Four quick questions';var t=q.mode==='today'?'Today':'Step '+q.st+': '+CQ_ST[q.st].nm.toLowerCase();
  if(q.items&&q.ph!=='end'&&q.ph!=='quick')t+=' · '+(q.i+1)+' of '+q.items.length;return t}
-function chanceHTML(){if(!ui.cqd)ui.cqd=cqLoad();if(!ui.cq)ui.cq={ph:'menu'};var q=ui.cq,s=ui.cqd,h='';
- var top='<div class="qztop"><button class="btn qzback" data-cq="'+(q.ph==='menu'?'out':'menu')+'" aria-label="back">'+I('back')+'</button><div class="qzt">GRADE 3 · CHANCE ON THE CARDS<small>'+esc(cqHead(q))+'</small></div><span style="width:48px"></span></div>';
- if(q.ph==='menu'){var T=cqPlan(),due=T.due.length;
-  h+=top+'<button class="btn big qznext cqtoday" data-cq="today">TODAY<small>'+(due?due+' check'+(due===1?'':'s')+' due, then ':'')+(T.target?'step 3'+T.target+': '+esc(CQ_ST[T.target].nm.toLowerCase()):'mixed practice')+'</small></button>'
-   +'<div class="cqgrades">'+CQ_SO.map(function(st){var open=cqStepOpen(st),m=cqStepMark(st),prev=CQ_SO[CQ_SO.indexOf(st)-1];
-   return '<button class="btn cqgr'+(open?'':' locked')+'" data-cq="s'+st+'"'+(open?'':' disabled')+'><span class="cqgn">3'+st+'</span><span class="cqgt">'+esc(CQ_ST[st].nm)+'<small>'+(open?esc(CQ_ST[st].sub):'opens after step 3'+prev)+'</small></span>'+cqMarkHTML(m)+'</button>'+(open?cqStatusHTML(st):'')}).join('')+'</div>'
+function cqPicHTML(it,fb){return it.dice?cqFacesHTML(it):it.t==='deck'?cqDeckQHTML(it):cqHandHTML(it)}
+function chanceHTML(){if(!ui.cqd)ui.cqd=cqLoad();if(!ui.cq)ui.cq={ph:'menu',gr:'3'};var q=ui.cq,s=ui.cqd,h='',gr=q.gr||'3';
+ var top='<div class="qztop"><button class="btn qzback" data-cq="'+(q.ph==='menu'?'out':'menu')+'" aria-label="back">'+I('back')+'</button><div class="qzt">GRADE '+gr+' · '+esc(CQ_GR[gr].nm)+'<small>'+esc(cqHead(q))+'</small></div><span style="width:48px"></span></div>';
+ if(q.ph==='menu'){var T=cqPlan(gr),due=T.due.length;
+  h+=top+'<button class="btn big qznext cqtoday" data-cq="today">TODAY<small>'+(due?due+' check'+(due===1?'':'s')+' due, then ':'')+(T.target?'step '+T.target+': '+esc(CQ_ST[T.target].nm.toLowerCase()):'mixed practice')+'</small></button>'
+   +'<div class="cqgrades">'+CQ_GR[gr].steps.map(function(st){var open=cqStepOpen(st),m=cqStepMark(st),sts=CQ_GR[gr].steps,prev=sts[sts.indexOf(st)-1];
+   return '<button class="btn cqgr'+(open?'':' locked')+'" data-cq="s'+st+'"'+(open?'':' disabled')+'><span class="cqgn">'+st+'</span><span class="cqgt">'+esc(CQ_ST[st].nm)+'<small>'+(open?esc(CQ_ST[st].sub):'opens after step '+prev)+'</small></span>'+cqMarkHTML(m)+'</button>'+(open?cqStatusHTML(st):'')}).join('')+'</div>'
    +'<div class="setlab">How hard</div><div class="setrow" data-row="cqlv">'+['easy','std','stretch'].map(function(k){return '<button class="setb'+(s.lv===k?' sel':'')+'" data-cq="l'+k+'" aria-pressed="'+(s.lv===k)+'">'+CQ_LV[k].nm+'<small>'+CQ_LV[k].n+' questions</small></button>'}).join('')+'</div>'
    +'<div class="cqkey">'+['','practising','learnt','secure'].map(function(m){return cqMarkHTML(m)}).join('')+'</div><div class="cqsmall">Learnt: 4 of 5 right, then right again on another day. Secure: right again 10 days later.</div>';return '<div class="intro quiz cq">'+h+'</div>'}
+ if(q.ph==='before'){h+=top+cqBeforeHTML(q);return '<div class="intro quiz cq">'+h+'</div>'}
  if(q.ph==='quick'){h+=top+'<div class="qzbox cqquick"><div class="cqqt">THE QUICK WAY</div><div class="cqqr"><b>Count</b> the cards that help.</div><div class="cqqr"><b>Times 2</b> for the next card.</div><div class="cqqr"><b>Times 4</b> by the river.</div>'
    +'<div class="cqqe">A flush draw: 9 cards help. 9 times 4 is 36. The real chance is 35 in 100: about 1 in 3.</div></div><button class="btn big qznext" data-cq="go">START</button>';return '<div class="intro quiz cq">'+h+'</div>'}
  if(q.ph==='worked'){var ex=cqExampleAs(q.ex),steps=cqExSteps(ex),fd=cqFaded(ex),shown=fd?steps.slice(-1):steps;
-   h+=top+'<div class="qzbox"><div class="cqqt">'+(q.pre?'FIRST, AN EXAMPLE':'A WORKED EXAMPLE')+'</div>'+(ex.t==='deck'?cqDeckQHTML(ex):cqHandHTML(ex))+(ex.t==='deck'?cqDeckHTML(ex):ex.t==='unseen'?cqCountHTML(ex,false):cqWorkHTML(ex,false))
+   h+=top+'<div class="qzbox"><div class="cqqt">'+(q.pre?'FIRST, AN EXAMPLE':'A WORKED EXAMPLE')+'</div>'+cqPicHTML(ex)+(ex.dice?(ex.ans==='grid'?cqGridHTML(ex.lit.length,ex.n):''):ex.t==='deck'?cqDeckHTML(ex):ex.t==='unseen'?cqCountHTML(ex,false):cqWorkHTML(ex,false))
    +shown.map(function(t,i){return '<div class="cqstep"><b>'+(fd?steps.length:i+1)+'</b> '+esc(t)+'</div>'}).join('')+(fd?'<button class="btn cqrep" data-cq="allsteps">ALL STEPS</button>':'')
    +'</div><button class="btn big qznext" data-cq="next">'+(q.pre?'NOW YOU TRY':'GOT IT')+'</button>';return '<div class="intro quiz cq">'+h+'</div>'}
  if(q.ph==='end'){var R=q.res,cnt=R.filter(function(r){return !r.fast}),ok=cnt.filter(function(r){return r.ok}).length,fz=R.length-cnt.length,sts=[];R.forEach(function(r){if(sts.indexOf(r.st)<0)sts.push(r.st)});
    h+=top+'<div class="qzbox qzend cqend"><div class="cqcalm">Round done.</div><div class="qzbig">'+ok+' / '+cnt.length+'</div><div>right</div>'+(fz?'<div class="cqsmall">'+fz+' quick tap'+(fz===1?'':'s')+' not counted</div>':'')
-   +(q.newSteps&&q.newSteps.length?'<div class="cqnew">Step '+q.newSteps.map(function(x){return '3'+x}).join(' and ')+' is open.</div>':'')+sts.sort().map(function(st){return '<div class="cqendst">'+cqMarkHTML(cqStepMark(st),'3'+st+' '+CQ_ST[st].nm.toLowerCase())+'</div>'}).join('')+'</div>'
+   +(q.newSteps&&q.newSteps.length?'<div class="cqnew">Step '+q.newSteps.join(' and ')+' is open.</div>':'')+sts.sort().map(function(st){return '<div class="cqendst">'+cqMarkHTML(cqStepMark(st),st+' '+CQ_ST[st].nm.toLowerCase())+'</div>'}).join('')+'</div>'
    +'<button class="btn big qznext" data-cq="again">ANOTHER ROUND</button>'+cqDadRowHTML()+'<button class="btn big cqhome" data-cq="menu">'+I('back')+'STEPS</button>';return '<div class="intro quiz cq">'+h+'</div>'}
  var it=q.items[q.i];if(!it){q.ph='menu';return chanceHTML()}
- h+=top+(it.t==='deck'?cqDeckQHTML(it):cqHandHTML(it))+'<div class="qzq"><button class="btn qzsay" data-cq="say" aria-label="read it to me">🔊</button><span>'+esc(cqQText(it))+'</span></div>';
+ h+=top+cqPicHTML(it)+'<div class="qzq"><button class="btn qzsay" data-cq="say" aria-label="read it to me">🔊</button><span>'+esc(cqQText(it))+'</span></div>';
  if(q.ph==='ask'){h+='<div class="cqans'+(q.awake?'':' sleep')+'"'+(q.awake?'':' aria-disabled="true"')+'>';
   if(q.fastLine)h+='<div class="cqfast">No rush. Have a good look at the cards first.</div>';
   if(q.hint)h+='<div class="cqhint">'+I('bulb')+' '+esc(it.t==='pre'?'Hint: you need three more of your suit in five cards. That is rare.':'Hint: count the cards that help: '+it.x.outs.length+'. Times 4 is '+(4*it.x.outs.length)+' in 100. Which bar is closest?')+'</div>';
-  if(it.t==='deck')h+=it.mopts?cqMythHTML(it,false):cqNumHTML(it,false);
+  if(it.dice)h+=it.ans==='slider'?cqSliderHTML(it)+'<button class="btn big qznext" data-cq="slok"'+(q.sl==null?' disabled':'')+'>CHECK</button>':cqDiceOptsHTML(it,false);
+  else if(it.t==='deck')h+=it.mopts?cqMythHTML(it,false):cqNumHTML(it,false);
   else if(it.t==='unseen')h+=cqNumHTML(it,false);
   else if(it.g===1)h+=cqStripHTML(it,false)+'<button class="btn big qznext" data-cq="done">CHECK ('+Object.keys(q.sel).length+' tapped)</button>';
   else if(it.g===2)h+=cqSliderHTML(it)+'<button class="btn big qznext" data-cq="slok"'+(q.sl==null?' disabled':'')+'>CHECK</button>';
@@ -6273,7 +6353,9 @@ function chanceHTML(){if(!ui.cqd)ui.cqd=cqLoad();if(!ui.cq)ui.cq={ph:'menu'};var
   h+='</div>'}
  else{h+=q.fastLine?'<div class="cqfast">No rush. Have a good look at the cards first.</div>':'';
   h+='<div class="qzres '+(q.ok?'ok':'no')+'">'+(q.ok?I('tick')+(q.fast?' Right, but that was a quick tap: it does not count.':' Right!'):'Not this time.')+'</div>';
-  if(it.t==='deck'){h+=(it.mopts?cqMythHTML(it,true):cqNumHTML(it,true))+'<div class="cqpic">'+cqDeckHTML(it)+'</div>'}
+  if(it.dice){if(it.ans==='slider')h+='<div class="cqwhy">'+(q.ok?'':'You said '+q.sl+' in 10. ')+'</div>';else h+=cqDiceOptsHTML(it,true);
+   h+='<div class="qzwhy cqfig">'+esc(cqDiceFig(it))+'</div>'+(it.ans==='grid'?'<div class="cqpic">'+cqGridHTML(it.lit.length,it.n)+'</div>':'')+cqTwinHTML(it.twin)}
+  else if(it.t==='deck'){h+=(it.mopts?cqMythHTML(it,true):cqNumHTML(it,true))+'<div class="cqpic">'+cqDeckHTML(it)+'</div>'}
   else{if(it.t==='unseen')h+=cqNumHTML(it,true)+'<div class="cqpic">'+cqCountHTML(it,q.anim)+'<button class="btn cqrep" data-cq="replay">'+I('say')+' REPLAY</button></div>';
    else if(!q.ok)h+='<div class="cqpic">'+cqWorkHTML(it,q.anim)+'<button class="btn cqrep" data-cq="replay">'+I('say')+' REPLAY</button></div>';
    if(q.ok&&it.t!=='unseen')h+='<div class="qzwhy cqfig">'+esc(cqFig(it))+'</div>';
@@ -6285,15 +6367,19 @@ function chanceHTML(){if(!ui.cqd)ui.cqd=cqLoad();if(!ui.cq)ui.cq={ph:'menu'};var
  return '<div class="intro quiz cq">'+h+'</div>'}
 function cqClick(v){var q=ui.cq,it=q&&q.items?q.items[q.i]:null,m;buzz();
  if(v==='out'){ui.intro='learn';clearTimeout(ui.cqT);clearTimeout(ui.cqS);render();return}
- if(v==='menu'){clearTimeout(ui.cqT);clearTimeout(ui.cqS);try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}ui.cq={ph:'menu'};render();return}
+ if(v==='menu'){clearTimeout(ui.cqT);clearTimeout(ui.cqS);try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}ui.cq={ph:'menu',gr:(q&&q.gr)||'3'};render();return}
  if(v==='dad'){dadSend();return}
  if((m=/^l(easy|std|stretch)$/.exec(v))){ui.cqd.lv=m[1];cqSave();render();return}
- var go=function(mode,st){cqStart(mode,st);if(!ui.cq.items.length){ui.cq={ph:'menu'};render();return}if(ui.cq.ph==='ask')cqGo();render();var el=document.querySelector('.intro.quiz');if(el)el.scrollTop=0};
- if(v==='today'){go('today');return}
- if((m=/^s([a-e])$/.exec(v))){if(cqStepOpen(m[1]))go('step',m[1]);return}
- if(v==='again'){go(q.mode||'today',q.mode==='step'?q.st:null);return}
+ var go=function(mode,st,g){cqStart(mode,st,g);if(!ui.cq.items.length){ui.cq={ph:'menu',gr:g||'3'};render();return}if(ui.cq.ph==='ask')cqGo();render();var el=document.querySelector('.intro.quiz');if(el)el.scrollTop=0};
+ if(v==='today'){go('today',null,q&&q.ph==='menu'?q.gr:null);return}
+ if(v==='todayall'){go('today',null,null);return}
+ if((m=/^s([23][a-e])$/.exec(v))){if(cqStepOpen(m[1]))go('step',m[1],cqGrOf(m[1]));return}
+ if(v==='again'){go(q.mode||'today',q.mode==='step'?q.st:null,q.mode==='step'?q.gr:(q.gAsk||null));return}
  if(v==='go'){cqGo();render();return}
  if(v==='allsteps'){q.full=true;render();return}
+ if((m=/^b(\d)$/.exec(v))&&q.ph==='before'){q.ba.push({id:CQ_BEFORE[q.bi].id,pick:+m[1],said:CQ_BEFORE[q.bi].o[+m[1]]});q.bi++;
+  if(q.bi>=CQ_BEFORE.length){ui.cqd.myth0={d:cqDay(),at:Date.now(),a:q.ba};cqSave();q.ph='ask';cqGo();render();return}
+  render();cqSay(CQ_BEFORE[q.bi].q);return}
  if(v==='say'&&it){cqSpeakQ(it);return}
  if(v==='more'&&it&&q.ph==='fb'){clearTimeout(ui.cqS);try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}q.ex=cqLike(it);q.full=true;q.worked=false;q.workedShown=true;q.miss=0;q.ph='worked';render();cqSay('A worked example. '+cqExLine(q.ex));return}
  if(v==='replay'&&it){q.anim=!ui.reduce;clearTimeout(ui.cqS);var me=q;render();if(ui.reduce)cqSay(cqLine(it));else ui.cqS=setTimeout(function(){if(ui.cq===me&&me.ph==='fb'){me.anim=false;cqSay(cqLine(it))}},cqAnimMs(it));return}
@@ -6303,11 +6389,10 @@ function cqClick(v){var q=ui.cq,it=q&&q.items?q.items[q.i]:null,m;buzz();
  if(v==='done'){var S=Object.keys(q.sel).map(Number),O=it.x.outs,ok=S.length===O.length&&O.every(function(c){return q.sel[c]});cqAnswer(ok);return}
  if(v==='s-'||v==='s+'||(m=/^sv(\d+)$/.exec(v))){q.sl=m?+m[1]:Math.max(0,Math.min(10,(q.sl==null?5:q.sl)+(v==='s+'?1:-1)));render();return}
  if(v==='slok'&&q.sl!=null){cqAnswer(Math.abs(q.sl-it.p*10)<=0.6);return}
+ if((m=/^k(\d+)$/.exec(v))&&it.dice){q.pick=+m[1];cqAnswer(+m[1]===it.right,+m[1]);return}
  if((m=/^n(\d+)$/.exec(v))&&(it.t==='unseen'||it.t==='deck')){q.pick=+m[1];cqAnswer(+m[1]===it.right,+m[1]);return}
  if((m=/^m(\d)$/.exec(v))&&it.mopts){q.pick=+m[1];cqAnswer(+m[1]===it.right,+m[1]);return}
  if((m=/^c(\d+)$/.exec(v))&&it.opts){var n=+m[1];if(q.gone[n])return;q.pick=n;cqAnswer(n===it.right,n);return}}
-document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='cqsl'||!ui.cq||ui.cq.ph!=='ask')return;ui.cq.sl=+t.value;t.classList.remove('unset');var v=document.getElementById('cqslv');if(v)v.innerHTML=t.value+'<small> in 10</small>';
- [].forEach.call(document.querySelectorAll('.cqtk'),function(b){b.classList.toggle('sel',b.textContent===t.value)});[].forEach.call(document.querySelectorAll('.cqdots i'),function(d,i){d.classList.toggle('on',i<+t.value)});var k=document.querySelector('[data-cq=slok]');if(k)k.disabled=false});
 /* ---- SUBMIT PROGRESS (FNF-210; the old Dad button renamed): one tap sends this device's quiz record and hand log to PROGRESS_URL, Guy's collector (a Google Apps
    Script web app that saves each send as a file in his Drive folder "Poker progress"; the key must match there). If the send fails, the phone's share menu opens
    with the same file; where there is no share menu, the file is saved. ---- */
@@ -6328,7 +6413,7 @@ function dadSend(){var p=dadPayload(),txt=JSON.stringify(p),fn='poker-progress-'
 try{document.head.insertAdjacentHTML('beforeend','<style>'
 +'.cqmenu{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cqmenu .btn{min-height:120px;flex-direction:column;gap:6px;font-size:calc(20px*var(--ts));font-weight:900;position:relative;background:#2b4c6b;color:#fff}.cqmenu .btn small{font-size:calc(14px*var(--ts));font-weight:700;opacity:.9}.cqmenu .btn.tq{background:#3a2a20}.cqmenu .newt{position:absolute;top:8px;right:8px}'
 +'.cqgrades{display:flex;flex-direction:column;gap:8px}.cqgr{display:flex;align-items:center;gap:12px;justify-content:flex-start;min-height:60px;background:rgba(0,0,0,.3);color:#fff;border:3px solid transparent;text-align:left}.cqgr.sel{border-color:#ffd23c}.cqgr.locked{opacity:.5}.cqgn{flex:none;width:40px;height:40px;border-radius:50%;background:#ffd23c;color:#1d1400;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center}.cqgt{font-weight:900;font-size:calc(17px*var(--ts))}.cqgt small{display:block;font-weight:700;opacity:.8;font-size:calc(13px*var(--ts))}'
-+'.cqtopics,.cqkey{display:flex;flex-wrap:wrap;gap:6px}.cqmk{display:inline-flex;align-items:center;gap:4px;font-size:calc(13px*var(--ts));font-weight:800;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,.08);color:#dfe6ee;margin-left:auto;white-space:nowrap}.cqmk i{font-style:normal;font-size:1.15em}.cqmk.practising{box-shadow:inset 0 0 0 2px #1f6fe0;color:#fff}.cqmk.learnt{background:#1f6fe0;color:#fff}.cqmk.secure{background:#ffd23c;color:#1d1400}.cqtopics .cqmk,.cqkey .cqmk,.cqendst .cqmk{margin-left:0}.cqtoday{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.cqtoday small{font-size:calc(13px*var(--ts));font-weight:700;opacity:.85}.cqpack{position:relative;width:64px;height:88px;margin:6px 6px 0 0}.cqpack span{position:absolute;inset:0;border-radius:8px;background:#7a2b2b;border:2px solid rgba(255,255,255,.25)}.cqpack span:nth-child(2){transform:translate(3px,-3px)}.cqpack span:nth-child(3){transform:translate(6px,-6px)}.cqpack b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:900;transform:translate(6px,-6px)}.cqmyth{display:flex;flex-direction:column;gap:8px}.cqtxt{min-height:56px;justify-content:flex-start;text-align:left;background:#3a2a20;color:#fff;border:3px solid rgba(255,255,255,.25);font-weight:800;font-size:calc(16px*var(--ts));padding:8px 12px}.cqtxt.right,.cqtxt.right[disabled]{border-color:#1f6fe0;background:#1d3d66;opacity:1;filter:none}.cqtxt.bad{border-color:#e0533d}.cqtxt.dim{opacity:.5}.cqmore{margin:8px auto 0;display:flex;background:rgba(0,0,0,.35);color:#ffd23c;font-weight:900}.cqlast .cqrow{gap:3px;flex-wrap:wrap;justify-content:center}.cqendst{margin-top:6px}.cqtp{font-size:calc(13px*var(--ts));font-weight:800;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,.08);color:#dfe6ee}.cqtp.learnt{background:#1f6fe0;color:#fff}.cqtp.nearly{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #1f6fe0}'
++'.cqtopics,.cqkey{display:flex;flex-wrap:wrap;gap:6px}.cqmk{display:inline-flex;align-items:center;gap:4px;font-size:calc(13px*var(--ts));font-weight:800;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,.08);color:#dfe6ee;margin-left:auto;white-space:nowrap}.cqmk i{font-style:normal;font-size:1.15em}.cqmk.practising{box-shadow:inset 0 0 0 2px #1f6fe0;color:#fff}.cqmk.learnt{background:#1f6fe0;color:#fff}.cqmk.secure{background:#ffd23c;color:#1d1400}.cqtopics .cqmk,.cqkey .cqmk,.cqendst .cqmk{margin-left:0}.cqtoday{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}.cqtoday small{font-size:calc(13px*var(--ts));font-weight:700;opacity:.85}.cqpack{position:relative;width:64px;height:88px;margin:6px 6px 0 0}.cqpack span{position:absolute;inset:0;border-radius:8px;background:#7a2b2b;border:2px solid rgba(255,255,255,.25)}.cqpack span:nth-child(2){transform:translate(3px,-3px)}.cqpack span:nth-child(3){transform:translate(6px,-6px)}.cqpack b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:900;transform:translate(6px,-6px)}.cqmyth{display:flex;flex-direction:column;gap:8px}.cqtxt{min-height:56px;justify-content:flex-start;text-align:left;background:#3a2a20;color:#fff;border:3px solid rgba(255,255,255,.25);font-weight:800;font-size:calc(16px*var(--ts));padding:8px 12px}.cqtxt.right,.cqtxt.right[disabled]{border-color:#1f6fe0;background:#1d3d66;opacity:1;filter:none}.cqtxt.bad{border-color:#e0533d}.cqtxt.dim{opacity:.5}.cqmore{margin:8px auto 0;display:flex;background:rgba(0,0,0,.35);color:#ffd23c;font-weight:900}.cqlast .cqrow{gap:3px;flex-wrap:wrap;justify-content:center}.cqendst{margin-top:6px}.cqobj{margin:6px 0 4px}.cqfaces{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.cqf{min-width:34px;height:34px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;background:#f4efe2;color:#2a1d12;font-weight:900;font-size:16px;box-shadow:inset 0 0 0 2px #8a7a5a}.cqf.coin{border-radius:50%;width:44px;height:44px;font-size:18px}.cqf.lit{background:#ffd23c;color:#1d1400;box-shadow:inset 0 0 0 3px #b8860b}.cqfaces.many .cqf{min-width:28px;height:30px;font-size:14px}.cqpairgap{width:10px;display:inline-block}.cqg100{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:min(220px,70vw);margin:6px auto}.cqg100 i{aspect-ratio:1;background:rgba(255,255,255,.12);border-radius:2px}.cqg100 i.on{background:#ffd23c}.cqtwin{margin:10px 0 4px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.28);border:2px dashed rgba(255,210,60,.5);text-align:center}.cqtwc{display:flex;justify-content:center;gap:3px;flex-wrap:wrap;margin:4px 0}.cqgap{width:10px;display:inline-block}.cqtwt{font-weight:800}.cqtwl{font-size:calc(14px*var(--ts));color:#ffd23c;font-weight:800}.cqpack.sm{width:44px;height:60px}.cqpack.sm b{font-size:16px}.cqnums.cqnw2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cqnw{min-width:0;width:auto;font-size:calc(22px*var(--ts));line-height:1.15;padding:10px 6px;white-space:normal}.cqtp{font-size:calc(13px*var(--ts));font-weight:800;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,.08);color:#dfe6ee}.cqtp.learnt{background:#1f6fe0;color:#fff}.cqtp.nearly{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #1f6fe0}'
 +'.cqdeal{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;--cw:clamp(50px,13vw,72px)}.cqgrp{display:flex;flex-direction:column;align-items:center;gap:4px}.cqlab{font-size:calc(12px*var(--ts));font-weight:900;letter-spacing:1px;opacity:.8}.cqrow{display:flex;gap:6px}.cqnone{opacity:.6;font-weight:800;min-height:calc(var(--cw)*1.4);align-items:center}'
 +'.cqdeal .cqdc{display:block;animation:cqin .45s both;animation-delay:var(--d)}.cqdeal.done .cqdc{animation:none}@keyframes cqin{from{opacity:0;transform:translateY(-14px) rotate(-6deg)}to{opacity:1;transform:none}}'
 +'.cqans{display:flex;flex-direction:column;gap:10px;transition:opacity .3s}.cqans.sleep{opacity:.45;pointer-events:none}'
@@ -6382,7 +6467,7 @@ function introClick(x){
  else if(x==='ok'){var el=document.getElementById('nm');ui.me.name=cleanName(el?el.value:(ui.nmDraft||''))||'You';ui.meSaved=true;saveMe();ui.nmDraft=null;ui.intro=ui.whoBack==='entry'?'entry':null}
  else if(x==='learn')ui.intro='learn';
  else if(x==='learnq')ui.intro='learnq';
- else if(x==='chance'){ui.intro='chance';if(!ui.cqd)ui.cqd=cqLoad();if(!ui.cq||ui.cq.ph==='end')ui.cq={ph:'menu',g:ui.cqd.open}}
+ else if(x==='chance'||x==='g2'||x==='g3'||x==='gtoday'){ui.intro='chance';if(!ui.cqd)ui.cqd=cqLoad();var gg=x==='g2'?'2':'3';if(x==='gtoday'){ui.cq={ph:'menu',gr:ui.cqd.lastGr||'2'};cqClick('todayall');return}if(!ui.cq||ui.cq.ph==='end'||ui.cq.gr!==gg)ui.cq={ph:'menu',gr:gg}}
  else if(x==='party'){location.href='party/';return}
  else if(x==='back')ui.intro=ui.intro==='learnq'?'learn':'entry';
  else if(x==='guided'||x==='plain'){ui.coach=x==='guided';save();ui.intro=null}
@@ -6454,7 +6539,7 @@ function upOne(){
  if(ui.screen==='make'){ui.screen='table';render();return true}
  if(inGame()){ui.leaveAsk=true;stopVoice();render();return true}
  if(ui.intro==='learnq'){if(ui.qz&&ui.qz.flag){ui.qz.flag=false;render();return true}ui.intro='learn';render();return true}
- if(ui.intro==='chance'){clearTimeout(ui.cqT);clearTimeout(ui.cqS);if(ui.cq&&ui.cq.ph!=='menu')ui.cq={ph:'menu',g:ui.cq.g||1};else ui.intro='learn';render();return true}
+ if(ui.intro==='chance'){clearTimeout(ui.cqT);clearTimeout(ui.cqS);if(ui.cq&&ui.cq.ph!=='menu')ui.cq={ph:'menu',gr:ui.cq.gr||'3'};else ui.intro='learn';render();return true}
  if(ui.intro==='learn'){ui.intro='entry';render();return true}
  if(ui.intro==='who'){ui.intro=ui.whoBack==='entry'?(ui.meSaved?'entry':'splash'):null;ui.nmDraft=null;render();return true}
  if(ui.onl&&!ui.multi){onlStop();render();return true}
