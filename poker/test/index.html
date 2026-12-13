@@ -326,7 +326,7 @@ body[data-skin=war]{--fa:#4a6690;--fb:#202f4b;--rail1:#8a95a1;--rail2:#4a525b;--
 .seatsrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sp1{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:calc(14px*var(--ts));min-width:0}.sp1 span{white-space:nowrap;display:flex;align-items:center;min-height:18px}.sp1 .avatar{width:clamp(48px,5vw,70px);height:clamp(48px,5vw,70px)}
 .sp1.empty .avatar{opacity:.3;border-style:dashed}
-.avatar.other{border-color:#e03a3a;box-shadow:0 0 0 2px #e03a3a,0 3px 8px rgba(0,0,0,.4)}
+.avatar.other{border-color:#e03a3a;box-shadow:0 0 0 2px #e03a3a,0 3px 8px rgba(0,0,0,.4)}.avatar.other.lrn{border-color:#2fbf5a;box-shadow:0 0 0 2px #2fbf5a,0 3px 8px rgba(0,0,0,.4)}
 .botsel{display:flex;gap:6px}.botsel button{flex:1;min-height:52px;border:3px solid transparent;border-radius:12px;background:rgba(0,0,0,.3);color:#fff;font-weight:900;font-size:calc(22px*var(--ts));display:flex;align-items:center;justify-content:center;gap:3px}.botsel button .ic{font-size:26px}.botsel .sel{border-color:#ffd23c;background:rgba(255,210,60,.22)}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{min-height:62px;font-size:calc(34px*var(--ts));font-weight:900;border-radius:14px;background:#2d3640;color:#fff;border:2px solid rgba(255,255,255,.2);box-shadow:0 4px 0 rgba(0,0,0,.4)}.pad .bk{background:#b23a3a}.pad .ok{background:#1c9a46}.pad button:disabled{opacity:.35}.pad .ic{font-size:34px}
 .digs{display:flex;gap:6px;justify-content:center}.digs b{width:clamp(44px,12vw,62px);height:clamp(56px,15vw,74px);border-radius:12px;background:rgba(0,0,0,.4);border:3px solid rgba(255,255,255,.3);font-size:calc(40px*var(--ts));display:flex;align-items:center;justify-content:center;color:#ffd23c}
@@ -4571,7 +4571,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.54';
+var VERSION='16.55';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -5853,9 +5853,9 @@ function onlClick(x){var o=ui.onl,c;
  if(x==='deal'){c=ui.octl;if(c&&c.deal)c.deal()&&enterOnline(c);return}
  if(x.indexOf('bots:')===0){c=ui.octl||ui.ctl;if(c&&c.setBots){c.setBots(+x.slice(5));render()}}}
 function portrait(s,i,red){var sk=SKINS[ui.skin].images,im=s.kind==='human'?(sk.me?AVP[okAv(s.av)?s.av:'helm']:null):(chPic(s)||sk.portraits[s.lvl-1]);
- return '<div class="avatar'+(red?' other':'')+'">'+(im?'<img alt="" src="'+im+'">':s.kind==='human'?ME:AV[s.lvl-1])+'</div>'}
+ return '<div class="avatar'+(red?' other':'')+(red&&s.learn?' lrn':'')+'">'+(im?'<img alt="" src="'+im+'">':s.kind==='human'?ME:AV[s.lvl-1])+'</div>'}
 function lobbySeatsHTML(list,redFrom){var h='<div class="seatsrow">',i;
- for(i=0;i<6;i++){var s=list[i];h+=s?'<div class="sp1" data-seat="'+i+'">'+portrait(s,i,i>=redFrom&&s.kind==='human')+(s.learn?'<span class="lrnb" role="img" aria-label="learning mode: coach on">'+I('bulb')+'</span>':'')+'<span>'+(s.wait?I('hourglass'):esc(s.name))+'</span></div>':'<div class="sp1 empty"><div class="avatar"></div><span>&nbsp;</span></div>'}
+ for(i=0;i<6;i++){var s=list[i];h+=s?'<div class="sp1" data-seat="'+i+'">'+portrait(s,i,s.kind==='human')+(s.learn?'<span class="lrnb" role="img" aria-label="learning mode: coach on">'+I('bulb')+'</span>':'')+'<span>'+(s.wait?I('hourglass'):esc(s.name))+'</span></div>':'<div class="sp1 empty"><div class="avatar"></div><span>&nbsp;</span></div>'}
  return h+'</div>'}
 function botsRowHTML(c){var h='<div class="botsel">',k,mn=c.minBots?c.minBots():0;for(k=0;k<=Math.max(c.maxBots(),mn);k++)h+='<button class="'+(c.bots()===k?'sel':'')+'" data-on="bots:'+k+'" aria-label="'+k+' computer players"'+(k<mn?' disabled':'')+'>'+I('robot')+k+'</button>';return h+'</div>'}
 function onlHTML(){var o=ui.onl,c=ui.octl,back='<button class="btn gold obk" data-on="cancel" aria-label="back">'+I('home')+'</button>',i;
@@ -5942,7 +5942,7 @@ function nextBtnHTML(){var c=ui.ctl,v=ui.mv;
 /* == 16.49 (C1 of SUB Poker/FNF_Poker_Plan_Rooms_Guided.pdf; Guy 13 Dec 2026 16:19 "224 go") ==
    pubHand: the public record of a finished hand (what the whole table saw: board, actions, pots, hands shown at the showdown; never a folded hand), made by the
    host or this device, sent with the table to every phone and kept until the next hand ends. resLinesHTML: one line per pot from that record. LAST HAND opens it. */
-function pubHand(t,vs){var h=t.h,r=t.result;if(!h||!r)return null;var sh={},names=vs.map(function(s){return s.name}),seats=vs.map(function(s){var o={};['name','kind','av','lvl','ch','bot','id'].forEach(function(k){if(s[k]!=null)o[k]=s[k]});return o});
+function pubHand(t,vs){var h=t.h,r=t.result;if(!h||!r)return null;var sh={},names=vs.map(function(s){return s.name}),seats=vs.map(function(s){var o={};['name','kind','av','lvl','ch','bot','id','learn'].forEach(function(k){if(s[k]!=null)o[k]=s[k]});return o});
  if(!r.fold&&r.shown)Object.keys(r.shown).forEach(function(k){var x=r.shown[k];sh[k]={cat:x.cat,hole:(x.hole||[]).slice(),cards:(x.cards||[]).slice()}});
  return {no:t.handNo,names:names,seats:seats,dealt:(h.hole||[]).map(function(x){return !!(x&&x.length)}),board:h.board.slice(),fold:!!r.fold,pots:(r.pots||[]).map(function(p){return {a:p.amount,w:p.winners.slice(),c:p.contested!==false}}),
   shown:sh,net:(r.netBySeat||[]).slice(),acts:h.log.map(function(e){return [e.seat,e.street,e.type,e.to||0,e.allin?1:0]})}}
@@ -6028,7 +6028,7 @@ function splashMaybe(){var c=ui.ctl,v=ui.mv;if(!ui.multi||!c||!v||!v.started||c.
 var TOUR_NM={slow:'Slow',normal:'Normal',turbo:'Turbo',blitz:'Blitz'};
 /* 16.54: the players as pictures only (other people with the red ring, as in the waiting room; the coach's bulb on anyone with it on), then three short lines */
 function splashPics(v){return '<div class="splpics">'+(v.seats||[]).map(function(s,i){var x=Object.assign({},s);if(i===v.you)x.learn=!!ui.coach;
- return '<div class="sp1">'+portrait(x,i,x.kind==='human'&&i!==v.you)+(x.learn?'<span class="lrnb" role="img" aria-label="coach on">'+I('bulb')+'</span>':'')+'</div>'}).join('')+'</div>'}
+ return '<div class="sp1">'+portrait(x,i,x.kind==='human')+(x.learn?'<span class="lrnb" role="img" aria-label="coach on">'+I('bulb')+'</span>':'')+'</div>'}).join('')+'</div>'}
 function splashLines(v){var L=[],S=v.seats||[];
  if(v.handNo<=1&&S[0]){var st=(S[0].stack||0)+((S[0].bet)||0);if(st>0)L.push([I('chips'),st+' chips'])}
  L.push([I('up'),v.tour?(TOUR_NM[v.tour]||'')+' tournament blinds':'Blinds '+v.sb+'/'+v.bb]);
@@ -6193,7 +6193,7 @@ function endT(v){var r=v.result,s=ui.stats,me=v.you,mine=0,top=null;
  speak(v.tableOver?(v.winner===me?'You win the table.':v.winner>=0?v.seats[v.winner].name+' wins the table.':'You are out.'):mine>0?'You win '+netMine+'.':netMine<0&&!v.seats[me].folded?'You lose.':top?v.seats[top.seat].name+' wins '+top.nw+'.':'')}
 
 function avT(i,v){var s=v.seats[i],sk=SKINS[ui.skin].images,im;
- if(s.kind==='human'){im=sk.me?AVP[i===v.you?ui.me.av:(okAv(s.av)?s.av:'helm')]:null;return '<div class="avatar'+(i!==v.you&&ui.ctl&&ui.ctl.kind!=='local'?' other':'')+'">'+(im?'<img alt="" src="'+im+'">':ME)+'</div>'}
+ if(s.kind==='human'){im=sk.me?AVP[i===v.you?ui.me.av:(okAv(s.av)?s.av:'helm')]:null;var lrn=i===v.you?!!ui.coach:!!s.learn;return '<div class="avatar other'+(lrn?' lrn':'')+'">'+(im?'<img alt="" src="'+im+'">':ME)+'</div>'}
  im=(chPic(s)||sk.portraits[s.lvl-1]);return '<div class="avatar'+(s.lvl===1?' wob':'')+'">'+(im?'<img alt="" src="'+im+'">':AV[s.lvl-1])+'</div>'}
 function dangerAv(){if(!ui.multi||!ui.mv)return avatarHTML(1);if(ui.nOpp>1||ui.dseat<0)return '<div class="avatar"><b style="font-size:calc(26px*var(--ts))">?</b></div>';return avT(ui.dseat,ui.mv)}
 function mstack(a){var d=0,i;for(i=0;i<DEN.length;i++)if(a>=DEN[i]){d=DEN[i];break}
