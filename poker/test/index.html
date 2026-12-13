@@ -4571,7 +4571,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.51';
+var VERSION='16.52';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -5969,7 +5969,8 @@ function lhCard(c){return mini(c)}
    and the winning five with where each card came from: on opening, each flies in from the board or the winner's own cards, labelled "board" or "own".
    Tap the winning five to see it again. Nothing moves for anyone who has asked their phone to reduce motion. */
 /* 16.51: the arrow button, one style for every "open / go back / fold away" option in the game: a raised square button with a chevron like ">" and no word
-   (Guy, 13 Dec 2026 19:44). dir: 'r' right (as drawn), 'l' left, 'u' up, 'd' down. cls: extra classes. attrs: extra attributes (data-*). label: what a screen reader says. */
+   (Guy, 13 Dec 2026 19:44). dir: 'r' right (as drawn), 'l' left, 'u' up, 'd' down. The rule (Guy's yes, 20:34): one chevron, never a double;
+   "<" looks back (LAST); a fold-away tab points the way its panel will move when tapped. cls: extra classes. attrs: extra attributes (data-*). label: what a screen reader says. */
 var ARROW_SVG='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5L16.5 12 9 19.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function arrowBtn(dir,cls,attrs,label){return '<button type="button" class="abtn '+(dir||'r')+(cls?' '+cls:'')+'" '+(attrs||'')+' aria-label="'+esc(label||'')+'">'+ARROW_SVG+'</button>'}
 function lhWin(lh){var P=lh.pots||[];if(lh.fold||!P.length)return -1;var w=P[0].w[0];return lh.shown[w]?w:-1}
@@ -6198,7 +6199,7 @@ function tableTHTML(){var pv=!ui.multi||!ui.mv,v=pv?previewView():ui.mv,n=v.seat
  for(i=0;i<n;i++)h+=betAt(i);
  h+=(v.watching&&!pv?'<div class="watchb" data-watching="1">'+I('cards')+'WATCHING</div>':'')+'<div class="cboard"><div class="board">'+bd+'</div></div>';
  h+='<div class="cpot">'+(v.pot>0&&!v.over?pile(v.pot,{}):'')+'</div>';
- if(!pv&&v.lh)h+=arrowBtn('r','lhb','data-go="lh"','last hand');
+ if(!pv&&v.lh)h+=arrowBtn('l','lhb','data-go="lh"','last hand');
  h+='<div class="tray" id="tray"><span class="tcrown">'+I('crown')+'</span><span class="tav"></span><div class="trow"></div></div>'+(ui.multi&&ui.ctl&&ui.ctl.kind==='guest'&&(!ui.mv||ui.ctl.stale)?'<div class="cover" data-cover="'+(ui.mv?'stale':'wait')+'">'+(ui.mv?I('nocon')+'<span>CONNECTING</span>':I('hourglass')+'<span>WAIT</span>')+'</div>':'')+'</div>';
  if(mc&&played)ui.lastShown=v.handNo;
  return tableWrap(ui.phase==='menu'&&ui.onl?' onlm':'',ladderHTML(madeCat,bestCat),h)}
