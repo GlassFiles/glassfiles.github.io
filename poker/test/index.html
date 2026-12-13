@@ -4571,7 +4571,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.48';
+var VERSION='16.49';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -5441,7 +5441,7 @@ function tableWrap(cls,lad,felt){ui.dockH=null;ui._wm=ui.wasMine;ui.wasMine=fals
  /* 16.21 (FNF-185; Gemini GH-FNF-261209-145810, rule 3: 'Place "Next hand" in a separate, non-overlapping zone'): at the end of a hand NEXT, rebuy and new game sit on the felt, never in the
     action dock. The dock goes, and the result rows (no buttons) take its place, so nothing new to press lands where FOLD, CALL or RAISE was. For 0.5 s after they appear they ignore presses (ui.endAt). */
  var isEnd=ui.phase==='end'&&d!=null;if(isEnd&&!ui.wasEnd)ui.endAt=Date.now();ui.wasEnd=isEnd;
- if(isEnd){felt=felt.replace(/<\/div>$/,'<div class="endctl" id="endctl">'+d+'</div></div>');d=null}
+ if(isEnd){felt=felt.replace(/<\/div>$/,'<div class="endctl'+(ui.multi?' endx':'')+'" id="endctl">'+d+'</div></div>');d=null}
  return '<section class="table'+(d!=null?' hasdock':'')+cls+'">'+lad+felt+'<div class="side">'+(d!=null?'<div class="crows">'+s+'</div><div class="dock" id="dock">'+d+'</div>':s)+'</div></section>'}
 function actSettle(){try{document.body.classList.add('actsettle');clearTimeout(ui.asT);ui.asT=setTimeout(function(){document.body.classList.remove('actsettle')},500)}catch(e){}}
 /* 16.21 (report rule 4): when the device turns (the width changes) the buttons move, so they ignore presses for 0.5 s again. A height-only change (the browser bar) does not count. */
@@ -5595,7 +5595,8 @@ function makeLocalCtl(nb){
   seats=[{name:ui.me.name,kind:'human',lvl:1,id:'me'}],bl0=botList(nb);rotSeat(bl0.map(function(b){return b.name}));
  bl0.forEach(function(b,i){seats.push({name:b.name,kind:'bot',lvl:b.lvl,id:'bot'+(i+1)})});
  var t=TB.newTable({seats:seats,sb:10,bb:20,start:1000,rng:rng,rebuys:ui.rebuys<0?Infinity:ui.rebuys,tour:tourOpt()}),subs=[],timer=0,dead=false,ctl={kind:'local',mySeat:0,view:TB.view(t,0)};t.seats[0].av=ui.me.av;ctl.view=TB.view(t,0);
- function emit(){ctl.view=TB.watchView(t,0);subs.forEach(function(f){f()})}
+ var lastH=null,lastNo=-1;
+ function emit(){ctl.view=TB.watchView(t,0);if(t.over&&t.h&&lastNo!==t.handNo){lastNo=t.handNo;lastH=pubHand(t,ctl.view.seats.map(function(s){return s.name}))}ctl.view.lh=lastH;subs.forEach(function(f){f()})}
  function pump(){clearTimeout(timer);if(dead||t.over||!t.h)return;var s=t.h.toAct;if(s<0||t.seats[s].kind!=='bot')return;
   /* 16.36 (Guy 10 Dec 2026 14:42: when you are folded "it's not finished talking until it goes to the next one ... slow it down a little ... this is a teaching tool"): in guided play, while you are out, the computer players wait for the coach to finish speaking, plus a short pause */
   if(ui.coach&&!ui.fast&&t.h.folded&&t.h.folded[0]&&coachTalking()){timer=setTimeout(pump,300);ui.talkGap=Date.now();return}if(ui.coach&&!ui.fast&&ui.talkGap&&Date.now()-ui.talkGap<700){timer=setTimeout(pump,700-(Date.now()-ui.talkGap));ui.talkGap=0;return}
@@ -5675,7 +5676,7 @@ function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.
 function uniqNames(avs){var seen={},out=[];avs.forEach(function(a){var n=avName(a);seen[n]=(seen[n]||0)+1;out.push(seen[n]>1?n+' '+seen[n]:n)});return out}
 function makeHostCtl(){
  var code=Net.newCode(),link=Net.open(code),nonce=Net.rid(8),seed=(Date.now()^(Math.random()*1e9))>>>0,rng=PK.rng32(seed),brng=PK.rng32(seed^0x51ed270b),
-  humans=[{id:'host',seen:Date.now(),av:ui.me.av}],pend=[],asks=[],nbots=2,t=null,seq=0,subs=[],lsubs=[],timer=0,tick=0,dead=false,started=false,dirty=false,clash=false,claimed=false,
+  humans=[{id:'host',seen:Date.now(),av:ui.me.av}],pend=[],asks=[],nbots=2,t=null,seq=0,subs=[],lsubs=[],timer=0,tick=0,dead=false,started=false,dirty=false,clash=false,claimed=false,rdy={},nxAt=0,nxHand=-1,nxT=0,lastH=null,lastNo=-1,
   ctl={kind:'host',mySeat:0,room:code,ready:false,view:null,link:link};
  function maxBots(){return Math.max(0,Math.min(4,6-humans.length-pend.length))}
  /* v15.6 (Guy, 27 Nov 2026: a computer player who had won "dropped out the table"): reproduced: during play the host could tap fewer computer players
@@ -5688,12 +5689,26 @@ function makeHostCtl(){
  function idxOf(id){if(!t)return -1;for(var i=0;i<t.seats.length;i++)if(t.seats[i].id===id)return i;return -1}
  function nameMap(){var all=humans.concat(pend),u=uniqNames(all.map(function(h){return h.av})),m={};all.forEach(function(h,i){m[h.id]=u[i]});return m}
  function avs(){return humans.concat(pend).map(function(h){return h.av})}
- function mk(seat){var v=TB.watchView(t,seat),nm=nameMap();
-  v.seats.forEach(function(s,i){var o=t.seats[i];if(o.kind==='human'){var hu=hOf(o.id);s.name=nm[o.id]||'Helm';s.av=hu?hu.av:'helm';s.away=!!(hu&&i!==0&&Date.now()-hu.seen>10000)}});
+ /* 16.49 (D): a seat that is out sees every hand only when no other real player is still in; with one, it sees what the table was shown, like everyone */
+ function mk(seat){var other=t.seats.some(function(s,j){return j!==seat&&s.kind==='human'&&!s.out}),v=(other?TB.view:TB.watchView)(t,seat),nm=nameMap();
+  v.seats.forEach(function(s,i){var o=t.seats[i];if(o.kind==='human'){var hu=hOf(o.id);s.name=nm[o.id]||'Helm';s.av=hu?hu.av:'helm';s.away=!!(hu&&i!==0&&Date.now()-hu.seen>10000);s.learn=o.id==='host'?!!ui.coach:!!(hu&&hu.co)}});
+  if(nxAt&&t.over){var need=actH();v.nx={ms:Math.max(0,nxAt-Date.now()),need:need,ready:need.filter(function(i){return rdy[t.seats[i].id]})}}
+  if(t.over&&t.h&&lastNo!==t.handNo){lastNo=t.handNo;lastH=pubHand(t,v.seats.map(function(s){return s.name}))}v.lh=lastH;
   v.seq=seq;return v}
+ /* 16.49 (C): with two or more real players still in, the next hand starts after 5 s, or at once when every real player still in (not away, out or bust) has tapped READY.
+    The host runs the clock and sends what is left of it; no clock over the host's rebuy question, the end of the table, or someone knocking to join. */
+ function actH(){if(!t||!started)return [];var now=Date.now();return t.seats.map(function(s,i){return i}).filter(function(i){var s=t.seats[i];if(s.kind!=='human'||s.out||s.stack<=0)return false;var h=hOf(s.id);return !!h&&(s.id==='host'||now-h.seen<=10000)})}
+ function hostBust(){var s=t&&t.seats[0];return !!(s&&s.stack<=0&&!s.out&&TB.canRebuy(t,s)&&(t.rebuyMax===Infinity||s.rebuys<t.rebuyMax))}
+ function nxHold(){return !t||!started||!t.over||t.tableOver||t.humansOut||asks.length>0||hostBust()||t.seats.filter(function(s){return s.kind==='human'&&!s.out}).length<2}
+ function nxPrep(){if(nxHold()){nxAt=0;nxHand=-1;return}if(nxHand!==t.handNo){nxHand=t.handNo;rdy={};nxAt=Date.now()+5000}}
+ function nxCheck(){clearTimeout(nxT);if(dead||!nxAt)return;if(nxHold()){nxAt=0;nxHand=-1;seq++;emit();sendAll();return}var now=Date.now(),need=actH(),all=need.length>0&&need.every(function(i){return rdy[t.seats[i].id]});
+  if(all||now>=nxAt){nxAt=0;ctl.next();return}nxT=setTimeout(nxCheck,Math.min(1000,Math.max(50,nxAt-now)))}
+ ctl.nxLeft=function(){return nxAt?Math.max(0,nxAt-Date.now()):0};
+ ctl.rdyTap=function(){if(dead||!t||!t.over||!nxAt)return;rdy.host=1;seq++;emit();sendAll();nxCheck()};
+ /*TEST-HOOKS-BEGIN*/ctl._t=function(){return t};ctl._mk=function(s){return mk(s)};/*TEST-HOOKS-END*/
  function lobbyMsg(){var a=[],nm=nameMap();
-  if(t&&started)t.seats.forEach(function(s){if(s.kind==='human'){var h=hOf(s.id);a.push({name:nm[s.id]||'Helm',kind:'human',lvl:1,av:h?h.av:'helm'})}else a.push({name:s.name,kind:'bot',lvl:s.lvl})});
-  else humans.forEach(function(h){a.push({name:nm[h.id],kind:'human',lvl:1,av:h.av})});
+  if(t&&started)t.seats.forEach(function(s){if(s.kind==='human'){var h=hOf(s.id);a.push({name:nm[s.id]||'Helm',kind:'human',lvl:1,av:h?h.av:'helm',learn:s.id==='host'?!!ui.coach:!!(h&&h.co)})}else a.push({name:s.name,kind:'bot',lvl:s.lvl})});
+  else humans.forEach(function(h){a.push({name:nm[h.id],kind:'human',lvl:1,av:h.av,learn:h.id==='host'?!!ui.coach:!!h.co})});
   pend.forEach(function(h){a.push({name:nm[h.id],kind:'human',lvl:1,wait:1,av:h.av})});
   if(!started)botList2(nbots,avs()).forEach(function(b){a.push({name:b.name,kind:'bot',lvl:b.lvl})});
   return {seats:a,started:started,h:nonce}}
@@ -5703,7 +5718,7 @@ function makeHostCtl(){
  function sendTo(h){if(!ctl.ready||!started||!h.gk)return;var s=idxOf(h.id);link.pub('to/'+h.id,s<0||!t?{seq:seq,wait:1}:{seq:seq,view:mk(s)},h.gk)}
  function sendAll(){humans.slice(1).forEach(sendTo);pend.forEach(sendTo)}
  function emit(){ctl.view=t&&started?mk(0):null;subs.forEach(function(f){f()})}
- function changed(){seq++;emit();sendAll();pubLobby();pump()}
+ function changed(){seq++;nxPrep();emit();sendAll();pubLobby();pump();nxCheck()}
  function pump(){clearTimeout(timer);if(dead||!t||t.over||!t.h)return;var s=t.h.toAct;if(s<0||t.seats[s].kind!=='bot')return;
   timer=setTimeout(function(){if(dead||t.over||t.h.toAct!==s)return;TB.act(t,s,TB.botAct(t,s,brng));changed()},ui.fast?30:900)}
  function build(old){clamp();var seats=[],byId={},i;
@@ -5719,14 +5734,14 @@ function makeHostCtl(){
    nt.button=nt.seats.map(function(s){return s.id}).indexOf(bid)}
   t=nt;dirty=false}
  ctl.deal=function(){if(started||humans.length+nbots<2)return false;build(null);started=true;TB.startHand(t);changed();return true};
- ctl.next=function(){if(dead||!t||!t.over||t.tableOver||t.humansOut)return;if(pend.length||dirty)build(t);TB.startHand(t);changed()};
+ ctl.next=function(){if(dead||!t||!t.over||t.tableOver||t.humansOut)return;clearTimeout(nxT);nxAt=0;if(pend.length||dirty)build(t);TB.startHand(t);changed()};
  ctl.act=function(a){if(dead||!t||t.over||!t.h||t.h.toAct!==0)return;TB.act(t,0,a);changed()};
  ctl.setBots=function(k){nbots=k;clamp();if(started)dirty=true;pubLobby()};
  ctl.bots=function(){return nbots};ctl.maxBots=maxBots;ctl.minBots=minBots;ctl.pendN=function(){return pend.length};ctl.started=function(){return started};
  ctl.seatsN=function(){return humans.length+nbots};
  ctl.onChange=function(f){subs.push(f)};ctl.onLobby=function(f){lsubs.push(f)};
  ctl.stop=function(){dead=true;clearTimeout(timer);clearInterval(ctl._iv);subs=[];lsubs=[];link.close()};
- function asksChanged(){lsubs.forEach(function(f){f()});if(started)subs.forEach(function(f){f()})}
+ function asksChanged(){lsubs.forEach(function(f){f()});if(started&&t&&t.over){seq++;nxPrep();emit();sendAll();nxCheck()}else if(started)subs.forEach(function(f){f()})}
  /* the host taps LET IN: only then does the joiner get a key of their own and a seat */
  ctl.letIn=function(id){var a=askOf(id);if(!a||dead)return;asks=asks.filter(function(x){return x!==a});
   if(humans.length+pend.length>=6){link.pub('ok/'+id,{no:1});asksChanged();return}
@@ -5746,6 +5761,8 @@ function makeHostCtl(){
   if(asks.length>=8)return;
   asks.push({id:m.id,av:ja,pk:m.pk,at:now});asksChanged()}
  function onA(id,m){var h=hOf(id);if(!m||!h)return;var was=Date.now()-h.seen>10000;h.seen=Date.now();
+  if(m.co===0||m.co===1){var co=!!m.co;if(h.co!==co){h.co=co;pubLobby();if(started){seq++;emit();sendAll()}}}
+  if(m.t==='ready'){if(t&&started&&t.over&&nxAt&&m.hand===t.handNo&&!rdy[id]){rdy[id]=1;seq++;emit();sendAll();nxCheck()}return}
   if(m.t==='sync')sendTo(h);
   else if(m.t==='ping'){if(was){emit();pubLobby()}}
   else if(m.t==='act'&&t&&started&&!t.over&&t.h){var s=idxOf(id),a=m.a;
@@ -5776,13 +5793,13 @@ function makeGuestCtl(room){
  function emit(){subs.forEach(function(f){f()})}
  function lob(){lsubs.forEach(function(f){f()})}
  function joinMsg(){if(!ec||ctl.approved||ctl.declined||dead)return;link.pub('up',{t:'join',id:gid,av:ui.me.av,pk:ec.pub})}
- function aUp(o){if(!gk)return 0;o.id=gid;return link.pub('a/'+gid,o,gk)}
+ function aUp(o){if(!gk)return 0;o.id=gid;if(o.t==='ping'||o.t==='sync')o.co=ui.coach?1:0;return link.pub('a/'+gid,o,gk)}
  function useKey(k,fresh){gk=k;link.sub('to/'+gid,onTo,function(){return [gk]});if(fresh)Net.keyOut(k).then(function(raw){lsSet(SK('gk'),JSON.stringify({room:room,gid:gid,gk:raw,at:Date.now()}))})}
  function onTo(m){if(!m||typeof m.seq!=='number')return;last=Date.now();ctl.stale=false;
   if(!ctl.approved){ctl.approved=true}
   if(m.seq<seq)return;
   if(m.wait){seq=m.seq;ctl.wait=true;ctl.view=null;lob();emit();return}
-  if(m.view){if(pend&&m.seq>pend.seq)pend=null;seq=m.seq;ctl.wait=false;ctl.view=m.view;ctl.mySeat=m.view.you;lob();emit()}}
+  if(m.view){if(pend&&m.seq>pend.seq)pend=null;seq=m.seq;ctl.wait=false;ctl.view=m.view;ctl.nxAt=m.view.nx?Date.now()+m.view.nx.ms:0;ctl.mySeat=m.view.you;lob();emit()}}
  link.sub('pub',function(m){if(!m||!Array.isArray(m.seats))return;last=Date.now();var first=!ctl.lobby;ctl.lobby=m;ctl.stale=false;lob();if(!first&&ctl.view)emit()});
  link.sub('ok/'+gid,function(m){if(!m||dead)return;
   if(m.no){if(!ctl.approved){ctl.declined=true;lob()}return}
@@ -5793,9 +5810,12 @@ function makeGuestCtl(room){
  ctl.join=function(){joinMsg()};
  ctl.act=function(a){var v=ctl.view;if(dead||!v||v.over||v.toAct!==v.you||pend)return;pend={seq:seq,a:a,at:Date.now()};aUp({t:'act',hand:v.handNo,s:seq,a:a})};
  ctl.next=function(){};
+ ctl.nxLeft=function(){return ctl.nxAt?Math.max(0,ctl.nxAt-Date.now()):0};
+ ctl.rdyTap=function(){var v=ctl.view;if(dead||!v||!v.over||!v.nx)return;ctl.rdyNo=v.handNo;aUp({t:'ready',hand:v.handNo})};
  ctl.onChange=function(f){subs.push(f)};ctl.onLobby=function(f){lsubs.push(f)};
  ctl.stop=function(){dead=true;clearInterval(ctl._iv);subs=[];lsubs=[];link.close()};
  ctl._iv=setInterval(function(){if(dead)return;tick++;var now=Date.now();
+  if(ctl.rdyNo!=null&&ctl.view&&ctl.view.over&&ctl.view.handNo===ctl.rdyNo&&ctl.view.nx&&ctl.view.nx.ready.indexOf(ctl.view.you)<0&&tick%2===0)aUp({t:'ready',hand:ctl.rdyNo});
   if(!ctl.approved&&!ctl.declined&&tick>=joinAfter&&tick%2===0)joinMsg();
   if(gk&&!ctl.approved&&tick%2===0)aUp({t:'sync'});
   if(ctl.approved&&tick%3===0)aUp({t:'ping'});
@@ -5835,7 +5855,7 @@ function onlClick(x){var o=ui.onl,c;
 function portrait(s,i,red){var sk=SKINS[ui.skin].images,im=s.kind==='human'?(sk.me?AVP[okAv(s.av)?s.av:'helm']:null):(chPic(s)||sk.portraits[s.lvl-1]);
  return '<div class="avatar'+(red?' other':'')+'">'+(im?'<img alt="" src="'+im+'">':s.kind==='human'?ME:AV[s.lvl-1])+'</div>'}
 function lobbySeatsHTML(list,redFrom){var h='<div class="seatsrow">',i;
- for(i=0;i<6;i++){var s=list[i];h+=s?'<div class="sp1" data-seat="'+i+'">'+portrait(s,i,i>=redFrom&&s.kind==='human')+'<span>'+(s.wait?I('hourglass'):esc(s.name))+'</span></div>':'<div class="sp1 empty"><div class="avatar"></div><span>&nbsp;</span></div>'}
+ for(i=0;i<6;i++){var s=list[i];h+=s?'<div class="sp1" data-seat="'+i+'">'+portrait(s,i,i>=redFrom&&s.kind==='human')+(s.learn?'<span class="lrnb" role="img" aria-label="learning mode: coach on">'+I('bulb')+'</span>':'')+'<span>'+(s.wait?I('hourglass'):esc(s.name))+'</span></div>':'<div class="sp1 empty"><div class="avatar"></div><span>&nbsp;</span></div>'}
  return h+'</div>'}
 function botsRowHTML(c){var h='<div class="botsel">',k,mn=c.minBots?c.minBots():0;for(k=0;k<=Math.max(c.maxBots(),mn);k++)h+='<button class="'+(c.bots()===k?'sel':'')+'" data-on="bots:'+k+'" aria-label="'+k+' computer players"'+(k<mn?' disabled':'')+'>'+I('robot')+k+'</button>';return h+'</div>'}
 function onlHTML(){var o=ui.onl,c=ui.octl,back='<button class="btn gold obk" data-on="cancel" aria-label="back">'+I('home')+'</button>',i;
@@ -5858,7 +5878,8 @@ function onlHTML(){var o=ui.onl,c=ui.octl,back='<button class="btn gold obk" dat
    the leave sheet and a hidden page hold it (the count starts again when they close). Only the host or local controller runs it. */
 function akey(){return typeof SK==='function'?SK('auto'):'pk_auto'}
 ui.auto=0;(function(){var a=+lsGet(akey());ui.auto=a===2||a===4||a===6?a:0})();
-function autoRowHTML(){if(ui.coach)return '<div class="rebrow autorow" data-autorow="guided"><span class="rbl">'+I('next')+'</span><span class="rbn">Guided play: the next hand always waits for your tap</span></div>';var o=[[0,'TAP','next hand by tap'],[2,'2 s','next hand after 2 seconds'],[4,'4 s','next hand after 4 seconds'],[6,'6 s','next hand after 6 seconds']];
+function autoRowHTML(){var rm=ui.onl&&ui.octl&&ui.octl.kind==='host'?'<div class="nxnote" data-nxnote="1">With other players at the table: the next hand starts after 5 seconds, or as soon as everyone taps READY.</div>':'';return autoRowHTML0()+rm}
+function autoRowHTML0(){if(ui.coach)return '<div class="rebrow autorow" data-autorow="guided"><span class="rbl">'+I('next')+'</span><span class="rbn">Guided play: the next hand always waits for your tap</span></div>';var o=[[0,'TAP','next hand by tap'],[2,'2 s','next hand after 2 seconds'],[4,'4 s','next hand after 4 seconds'],[6,'6 s','next hand after 6 seconds']];
  return '<div class="rebrow autorow" data-autorow="'+ui.auto+'"><span class="rbl">'+I('next')+'</span>'+o.map(function(x){return '<button class="rbb'+(ui.auto===x[0]?' sel':'')+'" data-au="'+x[0]+'" aria-pressed="'+(ui.auto===x[0])+'" aria-label="'+x[2]+'">'+x[1]+'</button>'}).join('')+'</div>'}
 function autoLab(el,n){var s=el.querySelector('.acd');if(!n){if(s)s.remove();return}if(!s){s=document.createElement('span');s.className='acd';el.appendChild(s)}if(s.textContent!==String(n))s.textContent=String(n)}
 function autoPoll(){var el=null,k,now=Date.now();
@@ -5911,11 +5932,67 @@ function codeFmt(c){return c}
 function askHTML(c){var a=c&&c.asks?c.asks():[];if(!a.length)return '';var q=a[0];
  return '<div class="letin" role="dialog" aria-label="'+esc(q.name)+' wants to join">'+portrait({kind:'human',av:q.av,lvl:1},0,true)+'<b class="lnm">'+esc(q.name)+'</b><div class="lbt"><button class="btn gold" data-on="letin:'+q.id+'">'+I('tick')+'LET IN</button><button class="btn fold lno" data-on="deny:'+q.id+'" aria-label="no"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button></div>'+(a.length>1?'<span class="lmore">+'+(a.length-1)+'</span>':'')+'</div>'}
 function onlBtns(){return '<div class="onhead">'+I('globe')+'<b>ONLINE</b></div><div class="onrow"><button class="obtn" data-on="host" aria-label="new table">'+I('cards')+'NEW TABLE</button><button class="obtn" data-on="join" aria-label="join a table">'+I('handshake')+'JOIN</button></div>'}
-function nextBtnHTML(){var c=ui.ctl;
+function nextBtnHTML(){var c=ui.ctl,v=ui.mv;
+ if(v&&v.nx&&c&&(c.kind==='guest'||c.kind==='host'))return (c.kind==='host'?askHTML(c):'')+nxHTML(v,c);
  if(c&&c.kind==='guest')return '<div class="hgl" aria-label="waiting">'+I('hourglass')+'</div>';
 
  var x='';if(c&&c.kind==='host'){x=askHTML(c)+botsRowHTML(c)+(c.pendN()>0?'<div class="pendn">'+I('voice')+'+'+c.pendN()+'</div>':'')}
  return x+'<button class="btn big" data-go="tnext">'+I('next')+'NEXT</button>'}
+
+/* == 16.49 (C1 of SUB Poker/FNF_Poker_Plan_Rooms_Guided.pdf; Guy 13 Dec 2026 16:19 "224 go") ==
+   pubHand: the public record of a finished hand (what the whole table saw: board, actions, pots, hands shown at the showdown; never a folded hand), made by the
+   host or this device, sent with the table to every phone and kept until the next hand ends. resLinesHTML: one line per pot from that record. LAST HAND opens it. */
+function pubHand(t,names){var h=t.h,r=t.result;if(!h||!r)return null;var sh={};
+ if(!r.fold&&r.shown)Object.keys(r.shown).forEach(function(k){var x=r.shown[k];sh[k]={cat:x.cat,hole:(x.hole||[]).slice(),cards:(x.cards||[]).slice()}});
+ return {no:t.handNo,names:names.slice(),board:h.board.slice(),fold:!!r.fold,pots:(r.pots||[]).map(function(p){return {a:p.amount,w:p.winners.slice(),c:p.contested!==false}}),
+  shown:sh,net:(r.netBySeat||[]).slice(),acts:h.log.map(function(e){return [e.seat,e.street,e.type,e.to||0,e.allin?1:0]})}}
+var LH_ST=['Before the flop','Flop','Turn','River'];
+function lhName(lh,i,you){return i===you?'You':esc(lh.names[i]||'?')}
+function lhJoin(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function resLines(lh,you){if(!lh)return [];var out=[],P=lh.pots||[];
+ if(lh.fold){var w=P[0]&&P[0].w[0];if(w==null)return [];return [lhName(lh,w,you)+' '+(w===you?'win':'wins')+' '+P[0].a+': everyone else folded.']}
+ P.forEach(function(p,k){var lab=P.length<2?'The pot of '+p.a:(k===0?'Main pot':(P.length>2?'Side pot '+k:'Side pot'))+' ('+p.a+')',ws=p.w,cat=function(i){var s=lh.shown[i];return s?DBCAT[s.cat]:''};
+  if(!p.c&&ws.length===1){out.push(lab+' goes back to '+(ws[0]===you?'you':lhName(lh,ws[0],you))+': no one else was in it.');return}
+  if(ws.length===1){var i=ws[0];out.push(P.length<2?lhName(lh,i,you)+' '+(i===you?'win':'wins')+' the pot of '+p.a+' with '+cat(i)+'.':lab+': '+lhName(lh,i,you)+' '+(i===you?'win':'wins')+' with '+cat(i)+'.');return}
+  out.push(lab+' is split between '+lhJoin(ws.map(function(i){return lhName(lh,i,you)}))+', each with '+cat(ws[0])+'.')});
+ return out}
+function resLinesHTML(v){var lh=v&&v.lh;if(!lh||lh.no!==v.handNo)return '';var L=resLines(lh,v.you);return L.length?'<div class="reslines" data-res="1">'+L.map(function(x){return '<div>'+x+'</div>'}).join('')+'</div>':''}
+function nxHTML(v,c){var nx=v.nx,mine=nx.need.indexOf(v.you)>=0,done=nx.ready.indexOf(v.you)>=0,left=c.nxLeft?c.nxLeft():nx.ms,s=Math.ceil(left/1000);
+ var who=nx.need.map(function(i){var r=nx.ready.indexOf(i)>=0;return '<span class="nxp'+(r?' ok':'')+'">'+(r?I('tick'):'')+(i===v.you?'You':esc(v.seats[i].name))+'</span>'}).join('');
+ return '<div class="nxw" data-nx="1">'+(mine?'<button class="btn big'+(done?' nxdone':'')+'" data-go="ready"'+(done?' disabled':'')+' aria-label="ready for the next hand">'+I('tick')+(done?'READY':'READY')+'<span class="nxc">'+s+'</span></button>'
+  :'<div class="nxwait">Next hand in <span class="nxc">'+s+'</span></div>')+'<div class="nxr" aria-label="who is ready">'+who+'</div><div class="nxh" hidden>Waiting for the host</div></div>'}
+/* the countdown on the button: redrawn every quarter second without a re-render; a guest whose clock ran out shows "Waiting for the host" after 3 s */
+setInterval(function(){try{var w=document.querySelector('[data-nx]');if(!w){ui.nx0=0;return}var c=ui.ctl;if(!c||!c.nxLeft)return;var ms=c.nxLeft(),s=Math.ceil(ms/1000),e=w.querySelector('.nxc');if(e&&e.textContent!==String(s))e.textContent=String(s);
+ if(ms>0)ui.nx0=0;else if(!ui.nx0)ui.nx0=Date.now();var hh=w.querySelector('.nxh');if(hh)hh.hidden=!(c.kind==='guest'&&ui.nx0&&Date.now()-ui.nx0>3000)}catch(x){}},250);
+function lhCard(c){return mini(c)}
+function lhHTML(lh,you){if(!lh)return '';var h='<div class="lhtit">LAST HAND <small>hand '+lh.no+'</small></div>';
+ h+='<div class="lhrow"><span class="lhl">Board</span><span class="lhc">'+(lh.board.length?lh.board.map(lhCard).join(''):'<i>no cards dealt</i>')+'</span></div>';
+ var R=resLines(lh,you);if(R.length)h+='<div class="reslines">'+R.map(function(x){return '<div>'+x+'</div>'}).join('')+'</div>';
+ var ks=Object.keys(lh.shown);if(ks.length){h+='<div class="lhsec">Hands shown</div>';ks.forEach(function(k){var s=lh.shown[k];h+='<div class="lhrow"><span class="lhl">'+lhName(lh,+k,you)+'</span><span class="lhc">'+s.hole.map(lhCard).join('')+'</span><span class="lhk">'+DBCAT[s.cat]+'</span></div>'})}
+ var by=[[],[],[],[]],op=[1,0,0,0];lh.acts.forEach(function(a){var k=Math.min(3,Math.max(0,a[1]|0)),nm=lhName(lh,a[0],you),me=a[0]===you,ty=a[2]==='raise'&&!op[k]?'bet':a[2];if(ty==='bet'||ty==='raise')op[k]=1;var w={fold:me?'fold':'folds',check:me?'check':'checks',call:(me?'call ':'calls ')+a[3],bet:(me?'bet ':'bets ')+a[3],raise:(me?'raise to ':'raises to ')+a[3]}[ty]||ty;by[k].push(nm+' '+w+(a[4]?' (all in)':''))});
+ h+='<div class="lhsec">What everyone did</div>';by.forEach(function(L,k){if(L.length)h+='<div class="lhst"><b>'+LH_ST[k]+'</b> '+L.join(' · ')+'</div>'});
+ var net=lh.net||[];h+='<div class="lhsec">Chips won or lost</div><div class="lhnet">'+net.map(function(n,i){return n?'<span class="'+(n<0?'lose':'win')+'">'+lhName(lh,i,you)+' '+(n<0?'−'+(-n):'+'+n)+'</span>':''}).join('')+'</div>';
+ return h}
+function lhOpen(){try{var v=ui.mv;if(!v||!v.lh)return;var o=document.getElementById('lhov');if(o)o.remove();var e=document.createElement('div');e.id='lhov';e.className='wtov lhov';
+ e.innerHTML='<div class="wtbox lhbox" role="dialog" aria-label="last hand">'+lhHTML(v.lh,v.you)+'<div class="wtb"><button class="btn gold" data-lho="x">'+I('tick')+'CLOSE</button></div></div>';e._at=Date.now();document.body.appendChild(e)}catch(x){}}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-lho]'),o=document.getElementById('lhov');if(!o)return;if(!b&&ev.target!==o)return;ev.stopPropagation();if(Date.now()-o._at<400)return;o.remove()},true);
+try{document.head.insertAdjacentHTML('beforeend','<style>'
++'.endctl.endx{width:min(460px,94%);bottom:auto}'
++'.reslines{background:rgba(0,0,0,.62);color:#fff;border-radius:12px;padding:6px 12px;font-weight:800;font-size:calc(16px*var(--ts));line-height:1.3;text-align:center;width:100%;box-sizing:border-box}'
++'.reslines div+div{margin-top:4px}'
++'.nxw{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}.nxw .btn{width:100%}.nxw .btn .nxc{margin-left:10px;background:rgba(0,0,0,.35);border-radius:999px;padding:0 12px;min-width:1.4em}'
++'.nxw .btn.nxdone{background:#2d7a46;opacity:1}.nxwait{background:rgba(0,0,0,.55);border-radius:12px;padding:6px 14px;font-weight:900;color:#fff}.nxwait .nxc{margin-left:6px}'
++'.nxr{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.nxp{display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.5);color:#ddd;border-radius:999px;padding:2px 10px;font-weight:800;font-size:calc(13px*var(--ts))}.nxp.ok{background:#2d7a46;color:#fff}.nxp .ic{width:14px;height:14px}'
++'.nxh{background:#7a2d2d;color:#fff;border-radius:10px;padding:3px 10px;font-weight:900}'
++'.lrnb{position:absolute;left:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;background:#ffd23c;color:#2a1c00;display:flex;align-items:center;justify-content:center;border:2px solid #1b1b1b;z-index:3;pointer-events:none}.lrnb .ic{width:15px;height:15px}'
++'.sp1{position:relative}.sp1 .lrnb{left:4px;bottom:22px}'
++'.lhb{position:absolute;right:3%;bottom:2.5%;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;min-width:48px;padding:3px 7px;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;border:2px solid rgba(255,255,255,.35);font-weight:900;font-size:calc(11px*var(--ts));line-height:1}.lhb .ic{width:20px;height:20px}'
++'.lhbox{max-height:86vh;overflow:auto;text-align:left}.lhtit{font-weight:900;font-size:calc(22px*var(--ts));margin-bottom:6px}.lhtit small{font-weight:700;opacity:.7;font-size:.6em;margin-left:6px}'
++'.lhrow{display:flex;align-items:center;gap:8px;margin:4px 0;flex-wrap:wrap}.lhl{min-width:5.5em;font-weight:900}.lhc{display:inline-flex;gap:2px}.lhk{opacity:.85;font-weight:700}.lhsec{margin-top:10px;font-weight:900;opacity:.8;text-transform:uppercase;font-size:calc(13px*var(--ts))}'
++'.lhst{margin:3px 0;line-height:1.35}.lhst b{color:#ffd23c;margin-right:4px}.lhnet{display:flex;gap:8px;flex-wrap:wrap}.lhnet .win{color:#7fe08a;font-weight:900}.lhnet .lose{color:#ff8a74;font-weight:900}.lhov .reslines{margin:8px 0}'
++'.nxnote{font-weight:800;opacity:.9;text-align:center;font-size:calc(14px*var(--ts));margin:4px 0}'
++'@media (prefers-reduced-motion: reduce){.endctl{animation:none}}'
++'</style>')}catch(e){}
 /* ===== end of online screens ===== */
 
 
@@ -6082,7 +6159,7 @@ function tableTHTML(){var pv=!ui.multi||!ui.mv,v=pv?previewView():ui.mv,n=v.seat
   else if(s.cards)cards=s.cards.map(function(c){return cardHTML(c,cl(c,'oc')+(s.watch?' wch':''))}).join('');
   else if(played&&s.inHand&&!s.folded)cards=backHTML('oc')+backHTML('oc');
   st=cls+(me?'':pos[sl(i)-1][0]<22?' el':pos[sl(i)-1][0]>78?' er':'')+'" data-seat="'+i;
-  var plate='<div class="splate"><div class="who">'+avT(i,v)+(v.button===i&&played?'<div class="dbtn">D</div>':'')+(s.away?'<span class="away">'+I('plug')+'</span>':'')+(bm?'<span class="lvb">'+bm[1]+'</span>':'')+'</div><div class="pinfo">'+'<div class="nm'+(s.kind==='human'?' hn':'')+'">'+nm+'</div>'+mstack(s.stack)+'</div>'+(s.allin&&!s.out?'<span class="allb">'+I('flame')+'ALL IN</span>':'')+(s.out?'<span class="outf">'+FLAGSVG+'</span>':'')+'</div>';
+  var plate='<div class="splate"><div class="who">'+avT(i,v)+(v.button===i&&played?'<div class="dbtn">D</div>':'')+(s.away?'<span class="away">'+I('plug')+'</span>':'')+(s.learn?'<span class="lrnb" role="img" aria-label="learning mode: coach on">'+I('bulb')+'</span>':'')+(bm?'<span class="lvb">'+bm[1]+'</span>':'')+'</div><div class="pinfo">'+'<div class="nm'+(s.kind==='human'?' hn':'')+'">'+nm+'</div>'+mstack(s.stack)+'</div>'+(s.allin&&!s.out?'<span class="allb">'+I('flame')+'ALL IN</span>':'')+(s.out?'<span class="outf">'+FLAGSVG+'</span>':'')+'</div>';
   var fh=fl&&played&&fl.no===v.handNo&&Date.now()-fl.at<2600?'<span class="flash">+1000</span>':'';
   return '<div class="'+st+'"'+(me?'':' style="left:'+pos[sl(i)-1][0]+'%;top:'+pos[sl(i)-1][1]+'%"')+'>'+bubT(v,i)+fh+(me?plate+'<div class="hand">'+cards+'</div>':'<div class="hand">'+cards+'</div>'+plate)+'</div>'}
  function betAt(i){var s=v.seats[i];if(!(s.bet>0)||v.over)return '';var x,y;if(i===v.you){x=50;y=72}else{var p=pos[sl(i)-1];if(pos===POSN){if(p[1]<20){x=p[0]<25?p[0]+13:p[0]>75?p[0]-13:p[0];y=p[1]+(x===p[0]?14.5:13)}else{x=p[0]<50?p[0]+17:p[0]-17;y=p[1]}}else{x=p[0]+(CEN[0]-p[0])*.18;y=p[1]+13}}
@@ -6095,6 +6172,7 @@ function tableTHTML(){var pv=!ui.multi||!ui.mv,v=pv?previewView():ui.mv,n=v.seat
  for(i=0;i<n;i++)h+=betAt(i);
  h+=(v.watching&&!pv?'<div class="watchb" data-watching="1">'+I('cards')+'WATCHING</div>':'')+'<div class="cboard"><div class="board">'+bd+'</div></div>';
  h+='<div class="cpot">'+(v.pot>0&&!v.over?pile(v.pot,{}):'')+'</div>';
+ if(!pv&&v.lh)h+='<button class="lhb" data-go="lh" aria-label="last hand">'+I('back')+'<span>LAST</span></button>';
  h+='<div class="tray" id="tray"><span class="tcrown">'+I('crown')+'</span><span class="tav"></span><div class="trow"></div></div>'+(ui.multi&&ui.ctl&&ui.ctl.kind==='guest'&&(!ui.mv||ui.ctl.stale)?'<div class="cover" data-cover="'+(ui.mv?'stale':'wait')+'">'+(ui.mv?I('nocon')+'<span>CONNECTING</span>':I('hourglass')+'<span>WAIT</span>')+'</div>':'')+'</div>';
  if(mc&&played)ui.lastShown=v.handNo;
  return tableWrap(ui.phase==='menu'&&ui.onl?' onlm':'',ladderHTML(madeCat,bestCat),h)}
@@ -6117,7 +6195,7 @@ function endTHTML(){var v=ui.mv;if(v.tableOver||(v.humansOut&&!(ui.ctl&&ui.ctl.w
  if((bust&&me0.canReb===false)||me0.out)nt='<div class="rbnote" data-rbnote="closed">'+FLAGSVG+'<span>'+(v.rbOpen===false?'REBUYS CLOSED':'NO REBUYS LEFT')+'</span></div>';
  else if(bust&&me0.rebuysLeft!==0&&isG)nt='<div class="rbnote" data-rbnote="coming">'+I('chips')+'<span>1000'+(v.rbLast?' · LAST REBUY':'')+'</span></div>';
  else if(v.rbLast&&!me0.out)nt='<div class="rbnote" data-rbnote="last">'+I('chips')+'<span>LAST REBUY NEXT HAND</span></div>';
- ui.dockH=nt+(bust&&me0.canReb!==false&&me0.rebuysLeft!==0&&!isG?rebuyAskHTML(v):nextBtnHTML());return h+'</div></div>'}
+ ui.dockH=resLinesHTML(v)+nt+(bust&&me0.canReb!==false&&me0.rebuysLeft!==0&&!isG?rebuyAskHTML(v):nextBtnHTML());return h+'</div></div>'}
 function seatIcon(nb){var dots='',pts=[],i;
  if(nb===1)pts=[[50,14]];else pts=(window.innerWidth<700?POSN:POS)[nb];
  pts.forEach(function(p,k){var l=nb===1?1:LVS[nb][k],col=['#7bd84f','#7fd0ff','#ff6a5a'][l-1];dots+='<circle cx="'+(p[0]*.9+5)+'" cy="'+(p[1]*.62+4)+'" r="6.5" fill="'+col+'" stroke="#0008" stroke-width="1.5"/>'});
@@ -6996,7 +7074,11 @@ function introClick(x){
  else if(x==='guided'||x==='plain'){ui.coach=x==='guided';save();ui.intro=null}
  render()}
 function overlayHTML(){return (ui.settings?settingsHTML():'')+(ui.badges?badgesHTML():'')+(ui.leaveAsk?leaveHTML():'')}
-function placeEnd(){var e=document.getElementById('endctl');if(!e)return;var f=e.parentNode,z=f&&f.querySelector('.seat.me,.zone.me');if(!z)return;
+/* 16.49 (A; Guy 13 Dec 2026: NEXT covered the best five cards): the end controls, with the result lines, sit just below the table, never over the cards */
+function placeEnd(){var e=document.getElementById('endctl');if(!e)return;var f=e.parentNode;if(!f)return;if(e.classList.contains('endx')){var hh=e.offsetHeight;e.style.bottom='auto';e.style.top='calc(100% + 8px)';f.style.marginBottom=(hh+16)+'px';
+  /* once per hand: bring the table lower half, the result lines and READY / NEXT into view together */
+var k=(ui.mv&&ui.mv.handNo)+':'+(ui.ctl&&ui.ctl.kind);if(ui.endScr!==k){ui.endScr=k;var fr=f.getBoundingClientRect(),er=e.getBoundingClientRect(),y=Math.max(0,Math.min(window.scrollY+fr.top-4,window.scrollY+er.bottom-window.innerHeight+12));if(Math.abs(y-window.scrollY)>4)window.scrollTo(0,y)}return}
+ var z=f.querySelector('.seat.me,.zone.me');if(!z)return;
  /* 16.21: NEXT sits just above your own seat and below the winning-hand tray, where your last-move bubble was; never in the action dock */
  var fr=f.getBoundingClientRect(),h=e.offsetHeight,top=1e9;[].forEach.call(z.querySelectorAll('.splate,.plate,.hand'),function(x){var r=x.getBoundingClientRect();if(r.height>0)top=Math.min(top,r.top)});if(top===1e9)top=z.getBoundingClientRect().top;
  var t=document.getElementById('tray'),tb=t&&t.classList.contains('on')?t.getBoundingClientRect().bottom:null,y=tb!=null&&tb+4+h<=top-4?(tb+top-h)/2:top-h-2;
@@ -7105,6 +7187,8 @@ document.addEventListener('click',function(e){SFX.unlock();var el0=e.target.clos
  if(d.go!==undefined)ui.accAt=Date.now();
  if(d.go==='deal'&&ui.mode!=='h')startTable();
  else if(d.go==='tnext'){if(ui.ctl)ui.ctl.next()}
+ else if(d.go==='ready'){if(ui.ctl&&ui.ctl.rdyTap)ui.ctl.rdyTap();render()}
+ else if(d.go==='lh'){lhOpen()}
  else if(d.go==='deal'||d.go==='next')deal();
  else if(d.go==='new'||d.go==='again'){newMatch();render()}
  else if(d.go==='hureb')huRebuy();
