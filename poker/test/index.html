@@ -4571,7 +4571,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.52';
+var VERSION='16.53';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -5597,7 +5597,7 @@ function makeLocalCtl(nb){
  var t=TB.newTable({seats:seats,sb:10,bb:20,start:1000,rng:rng,rebuys:ui.rebuys<0?Infinity:ui.rebuys,tour:tourOpt()}),subs=[],timer=0,dead=false,ctl={kind:'local',mySeat:0,view:TB.view(t,0)};t.seats[0].av=ui.me.av;ctl.view=TB.view(t,0);
  var lastH=null,lastNo=-1;
  function emit(){ctl.view=TB.watchView(t,0);if(t.over&&t.h&&lastNo!==t.handNo){lastNo=t.handNo;lastH=pubHand(t,ctl.view.seats)}ctl.view.lh=lastH;subs.forEach(function(f){f()})}
- function pump(){clearTimeout(timer);if(dead||t.over||!t.h)return;var s=t.h.toAct;if(s<0||t.seats[s].kind!=='bot')return;
+ function pump(){clearTimeout(timer);if(dead||t.over||!t.h)return;var s=t.h.toAct;if(s<0||t.seats[s].kind!=='bot')return;if(ui.splUntil&&Date.now()<ui.splUntil){timer=setTimeout(pump,ui.splUntil-Date.now()+60);return}
   /* 16.36 (Guy 10 Dec 2026 14:42: when you are folded "it's not finished talking until it goes to the next one ... slow it down a little ... this is a teaching tool"): in guided play, while you are out, the computer players wait for the coach to finish speaking, plus a short pause */
   if(ui.coach&&!ui.fast&&t.h.folded&&t.h.folded[0]&&coachTalking()){timer=setTimeout(pump,300);ui.talkGap=Date.now();return}if(ui.coach&&!ui.fast&&ui.talkGap&&Date.now()-ui.talkGap<700){timer=setTimeout(pump,700-(Date.now()-ui.talkGap));ui.talkGap=0;return}
   timer=setTimeout(function(){if(dead||t.over||t.h.toAct!==s)return;TB.act(t,s,TB.botAct(t,s,brng));emit();pump()},ui.fast?30:900)}
@@ -5719,7 +5719,7 @@ function makeHostCtl(){
  function sendAll(){humans.slice(1).forEach(sendTo);pend.forEach(sendTo)}
  function emit(){ctl.view=t&&started?mk(0):null;subs.forEach(function(f){f()})}
  function changed(){seq++;nxPrep();emit();sendAll();pubLobby();pump();nxCheck()}
- function pump(){clearTimeout(timer);if(dead||!t||t.over||!t.h)return;var s=t.h.toAct;if(s<0||t.seats[s].kind!=='bot')return;
+ function pump(){clearTimeout(timer);if(dead||!t||t.over||!t.h)return;var s=t.h.toAct;if(s<0||t.seats[s].kind!=='bot')return;if(ui.splUntil&&Date.now()<ui.splUntil){timer=setTimeout(pump,ui.splUntil-Date.now()+60);return}
   timer=setTimeout(function(){if(dead||t.over||t.h.toAct!==s)return;TB.act(t,s,TB.botAct(t,s,brng));changed()},ui.fast?30:900)}
  function build(old){clamp();var seats=[],byId={},i;
   if(old)old.seats.forEach(function(s){byId[s.id]=s});
@@ -6019,6 +6019,39 @@ try{document.head.insertAdjacentHTML('beforeend','<style>'
 +'.lhst{margin:3px 0;line-height:1.35}.lhst b{color:#ffd23c;margin-right:4px}.lhnet{display:flex;gap:8px;flex-wrap:wrap}.lhnet .win{color:#7fe08a;font-weight:900}.lhnet .lose{color:#ff8a74;font-weight:900}.lhov .reslines{margin:8px 0}'
 +'.nxnote{font-weight:800;opacity:.9;text-align:center;font-size:calc(14px*var(--ts));margin:4px 0}'
 +'@media (prefers-reduced-motion: reduce){.endctl{animation:none}}'
++'</style>')}catch(e){}
+
+/* == 16.53 the start-of-game splash (Guy, 13 Dec 2026 22:20): once per game on every phone, in the middle of the screen, for 3.6 s, then it goes by itself.
+   It says only what the table already shows or sends: players, starting chips, blinds, rebuys, who has the coach on. == */
+var SPL_MS=3600;
+function splashMaybe(){var c=ui.ctl,v=ui.mv;if(!ui.multi||!c||!v||!v.started||c._spl)return;c._spl=1;splashShow(v)}
+function splashLines(v){var L=[],S=v.seats||[],hum=[],bots=0,co=[];
+ S.forEach(function(s,i){if(s.kind==='human'){if(i===v.you)hum.unshift('You');else hum.push(esc(s.name));if(i!==v.you&&s.learn)co.push(esc(s.name))}else bots++});
+ L.push([I('hand'),hum.length>1||bots?lhJoin(hum.concat(bots?[bots+' computer player'+(bots>1?'s':'')]:[])):'You']);
+ if(v.handNo<=1&&S[0]){var st=(S[0].stack||0)+((S[0].bet)||0);if(st>0)L.push([I('chips'),'Everyone starts with '+st+' chips'])}
+ if(v.tour){var T=PK.tourLevel(v.tour,1);L.push([I('up'),'Blinds start at '+T.sb+'/'+T.bb+' and go up every '+T.per+' hands'])}else L.push([I('up'),'Blinds '+v.sb+'/'+v.bb+' all game']);
+ var rb=v.rebuyMax,win=v.tour?', until hand '+(PK.tourLevel(v.tour,1).per*3):'';
+ L.push([I('again'),rb===0?'No rebuys: no chips left means you are out':rb<0?'Rebuys: as many as you like'+win:'Rebuys: '+rb+' each'+win]);
+ if(rb!==0&&bots)L.push([I('robot'),'Computer players never rebuy']);
+ if(ui.coach)co.unshift('You');if(co.length)L.push([I('bulb'),'Coach on: '+lhJoin(co)]);
+ return L}
+function splashShow(v){try{var o=document.getElementById('splov');if(o)o.remove();var e=document.createElement('div');e.id='splov';e.className='splov';e.setAttribute('role','dialog');e.setAttribute('aria-label','the game is starting');
+ var L=splashLines(v);e.innerHTML='<div class="splbox"><div class="spltit">Let’s play</div>'+L.map(function(x){return '<div class="splrow"><span class="splic">'+x[0]+'</span><span>'+x[1]+'</span></div>'}).join('')
+  +'<div class="splgo"><span class="splbar"><i></i></span><span class="splst" aria-live="polite">Unsealing the deck…</span></div></div>';
+ document.body.appendChild(e);ui.splUntil=Date.now()+SPL_MS;
+ var st=e.querySelector('.splst'),steps=[[1200,'Shuffling the cards…'],[2400,'Let’s deal!']];
+ steps.forEach(function(s){setTimeout(function(){if(st)st.textContent=s[1]},s[0])});
+ var bye=function(){if(!e.parentNode)return;ui.splUntil=0;e.classList.add('out');setTimeout(function(){if(e.parentNode)e.remove()},250)};
+ e._t=setTimeout(bye,SPL_MS);e.addEventListener('click',function(ev){ev.stopPropagation();clearTimeout(e._t);bye()},true)}catch(x){ui.splUntil=0}}
+try{document.head.insertAdjacentHTML('beforeend','<style>'
++'.splov{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);transition:opacity .25s}.splov.out{opacity:0}'
++'.splbox{width:min(340px,90vw);background:linear-gradient(#26323c,#141a1f);border:2px solid #ffd23c;border-radius:18px;padding:14px 16px 12px;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:splIn .35s ease-out}'
++'.spltit{font-weight:900;font-size:calc(22px*var(--ts));text-align:center;margin-bottom:8px;color:#ffd23c}'
++'.splrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-weight:800;font-size:calc(16px*var(--ts));line-height:1.25}.splic{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center}.splic .ic{width:22px;height:22px}'
++'.splgo{display:flex;align-items:center;gap:10px;margin-top:12px}.splbar{flex:none;width:96px;height:10px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden}.splbar i{display:block;height:100%;width:0;background:#ffd23c;animation:splBar 3.6s linear forwards}'
++'.splst{font-weight:900;font-size:calc(16px*var(--ts))}'
++'@keyframes splIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}@keyframes splBar{to{width:100%}}'
++'@media (prefers-reduced-motion: reduce){.splbox{animation:none}.splbar i{animation:none;width:100%}.splov{transition:none}}'
 +'</style>')}catch(e){}
 /* ===== end of online screens ===== */
 
@@ -7111,7 +7144,7 @@ var k=(ui.mv&&ui.mv.handNo)+':'+(ui.ctl&&ui.ctl.kind);if(ui.endScr!==k){ui.endSc
  var t=document.getElementById('tray'),tb=t&&t.classList.contains('on')?t.getBoundingClientRect().bottom:null,y=tb!=null&&tb+4+h<=top-4?(tb+top-h)/2:top-h-2;
  e.style.bottom='auto';e.style.top=Math.max(4,Math.round(y-fr.top))+'px'}
 window.addEventListener('resize',function(){try{placeEnd()}catch(x){}});
-function render(){if(ui.down&&Date.now()-ui.down<10000){ui.pendR=1;return}ui.pendR=0;hsPoll();render0();try{SFX.musicSync()}catch(x){}try{placeEnd();armPaint()}catch(x){}try{if(ui.phase!=='end')dbPopClose();else dbPopCheck()}catch(x){}try{syncHist()}catch(e){}}
+function render(){if(ui.down&&Date.now()-ui.down<10000){ui.pendR=1;return}ui.pendR=0;hsPoll();render0();try{SFX.musicSync()}catch(x){}try{placeEnd();armPaint()}catch(x){}try{splashMaybe()}catch(x){}try{if(ui.phase!=='end')dbPopClose();else dbPopCheck()}catch(x){}try{syncHist()}catch(e){}}
 function relDown(){if(!ui.down)return;ui.down=0;if(ui.pendR){clearTimeout(ui.pendT);ui.pendT=setTimeout(function(){if(ui.pendR&&!ui.down)render()},120)}}
 document.addEventListener('pointerdown',function(){ui.down=Date.now()},true);
 ['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,relDown,true)});window.addEventListener('blur',relDown);document.addEventListener('visibilitychange',relDown);
