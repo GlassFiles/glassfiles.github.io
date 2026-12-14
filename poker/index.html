@@ -4570,7 +4570,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.57';
+var VERSION='16.57.1';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -5441,7 +5441,8 @@ function tableWrap(cls,lad,felt){ui.dockH=null;ui._wm=ui.wasMine;ui.wasMine=fals
     action dock. The dock goes, and the result rows (no buttons) take its place, so nothing new to press lands where FOLD, CALL or RAISE was. For 0.5 s after they appear they ignore presses (ui.endAt). */
  var isEnd=ui.phase==='end'&&d!=null;if(isEnd&&!ui.wasEnd)ui.endAt=Date.now();ui.wasEnd=isEnd;
  if(isEnd){felt=felt.replace(/<\/div>$/,'<div class="endctl'+(ui.multi?' endx':'')+'" id="endctl">'+d+'</div></div>');d=null}
- return '<section class="table'+(d!=null?' hasdock':'')+cls+'">'+lad+felt+'<div class="side">'+(d!=null?'<div class="crows">'+s+'</div><div class="dock" id="dock">'+d+'</div>':s)+'</div></section>'}
+ var lhIn=d!=null&&/class="abtn l lhb"/.test(felt);if(lhIn){felt=felt.replace(/<button type="button" class="abtn l lhb"[^>]*>[\s\S]*?<\/button>/,'');d=arrowBtn('l','lhb ind','data-go="lh"','last hand')+d}
+  return '<section class="table'+(d!=null?' hasdock':'')+cls+'">'+lad+felt+'<div class="side">'+(d!=null?'<div class="crows">'+s+'</div><div class="dock'+(lhIn?' haslh':'')+'" id="dock">'+d+'</div>':s)+'</div></section>'}
 function actSettle(){try{document.body.classList.add('actsettle');clearTimeout(ui.asT);ui.asT=setTimeout(function(){document.body.classList.remove('actsettle')},500)}catch(e){}}
 /* 16.21 (report rule 4): when the device turns (the width changes) the buttons move, so they ignore presses for 0.5 s again. A height-only change (the browser bar) does not count. */
 (function(){var w=window.innerWidth;function chk(){if(window.innerWidth===w)return;w=window.innerWidth;if(document.querySelector('.dock .btn[data-a]:not([disabled]),#endctl')){ui.actAt=Date.now();ui.endAt=Date.now();actSettle()}}window.addEventListener('resize',chk);window.addEventListener('orientationchange',function(){setTimeout(chk,50)})})();
@@ -5933,7 +5934,7 @@ function nextBtnHTML(){var c=ui.ctl,v=ui.mv;
  if(v&&v.nx&&c&&(c.kind==='guest'||c.kind==='host'))return (c.kind==='host'?askHTML(c):'')+nxHTML(v,c);
  if(c&&c.kind==='guest')return '<div class="hgl" aria-label="waiting">'+I('hourglass')+'</div>';
 
- var x='';if(c&&c.kind==='host'){x=askHTML(c)+botsRowHTML(c)+(c.pendN()>0?'<div class="pendn">'+I('voice')+'+'+c.pendN()+'</div>':'')}
+ var x='';if(c&&c.kind==='host'){var hu=v&&v.seats?v.seats.filter(function(s){return s.kind==='human'}).length:1;x=askHTML(c)+(hu<2?botsRowHTML(c):'')+(c.pendN()>0?'<div class="pendn">'+I('voice')+'+'+c.pendN()+'</div>':'')}
  return x+'<button class="btn big" data-go="tnext">'+I('next')+'NEXT</button>'}
 
 /* == 16.49 (C1 of SUB Poker/FNF_Poker_Plan_Rooms_Guided.pdf; Guy 13 Dec 2026 16:19 "224 go") ==
@@ -6009,7 +6010,7 @@ try{document.head.insertAdjacentHTML('beforeend','<style>'
 +'.abtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}.abtn:focus-visible{outline:3px solid #ffd23c;outline-offset:2px}'
 +'.abtn .ic{width:24px;height:24px;transition:transform .2s}.abtn.l .ic{transform:rotate(180deg)}.abtn.u .ic{transform:rotate(-90deg)}.abtn.d .ic{transform:rotate(90deg)}'
 +'@media (prefers-reduced-motion: reduce){.abtn .ic{transition:none}}'
-+'.lhb{position:absolute;left:2.5%;bottom:2.5%;z-index:30}'
++'.lhb{position:absolute;left:2.5%;bottom:2.5%;z-index:30}.dock.haslh{padding-left:66px}.dock .lhb.ind{left:8px;top:10px;bottom:auto}'
 +'.lhov .wtbox.lhbox{width:min(380px,94vw);max-height:86vh;overflow:auto;text-align:left;padding:10px 12px;font-size:calc(14px*var(--ts))}.lhtit{display:flex;align-items:center}.lhx{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:26px;font-weight:900;line-height:1}.lhpl{display:flex;flex-direction:column;gap:4px;margin-top:6px}.lhp{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:10px;background:rgba(255,255,255,.06)}.lhp.win{background:rgba(255,210,60,.16);box-shadow:inset 0 0 0 2px #ffd23c}.lhav .avatar{width:34px;height:34px;min-width:34px;font-size:12px}.lhav .avatar img{width:100%;height:100%}.lhn{font-weight:900;min-width:4.2em;max-width:6.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lhp .lhc i{opacity:.6;font-size:.9em}.lhp .lhk{font-size:.9em;flex:1}.lhm{margin-left:auto;font-weight:900}.lhm.win{color:#7fe08a}.lhm.lose{color:#ff8a74}.lhcd{display:inline-flex;border-radius:5px;transition:box-shadow .2s}.lhcd.used{box-shadow:0 0 0 2px #ffd23c}.lhcd.dim{opacity:.45}.lhcd.lit{box-shadow:0 0 0 3px #fff,0 0 12px #ffd23c}.lhwin{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px;border-radius:10px;background:rgba(255,210,60,.12);cursor:pointer}.lhw{display:inline-flex;flex-direction:column;align-items:center;margin:0 1px}.lhw em{font-style:normal;font-size:10px;font-weight:800;opacity:.85;margin-top:1px}.lhbox .lhtit{font-size:calc(18px*var(--ts));margin-bottom:4px}.lhbox .reslines{font-size:calc(14px*var(--ts));padding:4px 8px}.lhbox .lhrow{margin:6px 0 2px}'
 +'.lhbox-old{max-height:86vh;overflow:auto;text-align:left}.lhtit{font-weight:900;font-size:calc(22px*var(--ts));margin-bottom:6px}.lhtit small{font-weight:700;opacity:.7;font-size:.6em;margin-left:6px}'
 +'.lhrow{display:flex;align-items:center;gap:8px;margin:4px 0;flex-wrap:wrap}.lhl{min-width:5.5em;font-weight:900}.lhc{display:inline-flex;gap:2px}.lhk{opacity:.85;font-weight:700}.lhsec{margin-top:10px;font-weight:900;opacity:.8;text-transform:uppercase;font-size:calc(13px*var(--ts))}'
@@ -7132,7 +7133,8 @@ function render(){if(ui.down&&Date.now()-ui.down<10000){ui.pendR=1;return}ui.pen
 function relDown(){if(!ui.down)return;ui.down=0;if(ui.pendR){clearTimeout(ui.pendT);ui.pendT=setTimeout(function(){if(ui.pendR&&!ui.down)render()},120)}}
 document.addEventListener('pointerdown',function(){ui.down=Date.now()},true);
 ['pointerup','pointercancel'].forEach(function(n){document.addEventListener(n,relDown,true)});window.addEventListener('blur',relDown);document.addEventListener('visibilitychange',relDown);
-function render0(){applySkin();var app=document.getElementById('app'),nm0=document.getElementById('nm'),keep=nm0?{f:document.activeElement===nm0,a:nm0.selectionStart,b:nm0.selectionEnd}:null;
+function render0(){var keepS={};['.setov','.intro','.dfov','.bgscr'].forEach(function(q){var e=document.querySelector(q);if(e&&e.scrollTop)keepS[q]=e.scrollTop});try{render00()}finally{Object.keys(keepS).forEach(function(q){var e=document.querySelector(q);if(e)e.scrollTop=keepS[q]})}}
+function render00(){applySkin();var app=document.getElementById('app'),nm0=document.getElementById('nm'),keep=nm0?{f:document.activeElement===nm0,a:nm0.selectionStart,b:nm0.selectionEnd}:null;
  if(ui.intro){app.innerHTML=introHTML()+overlayHTML();var n2=document.getElementById('nm');if(n2&&keep&&keep.f){n2.focus();try{n2.setSelectionRange(keep.a,keep.b)}catch(e){}}return}
  app.innerHTML=headHTML()+(ui.screen==='table'?tableHTML():makeHTML())+overlayHTML();if(ui.phase==='end'&&ui.sd&&ui.sd.done&&ui.screen==='table')layoutSD(false)}
 /* ---------- (x) FEEL: a short buzz on Android, settings, Back button, pause when hidden ---------- */
