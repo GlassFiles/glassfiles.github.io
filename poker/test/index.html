@@ -1200,12 +1200,23 @@ safe-buffer/index.js:
       p += s + s * callers; spent += s; bets.push(s);
     }
     /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == was: var pw = Math.pow(rangeEquity(...), callers); (the same figure, its base kept) */ q05 = rangeEquity(o.hole, o.board, Math.max(0.05, top), 0, 400, o.rng); var pw = Math.pow(q05, callers); /* == END PART == */
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: the worth of the plan before its showdown term (the fold terms), kept for stage two */
+    var foEV05d = ev;
+    /* == END PART == */
     ev += reach * (pw * p - spent);
     /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ if (acc05) { acc05.base = q05; acc05.callers = callers; acc05.reach = reach; acc05.pw = pw; acc05.pEnd = p; acc05.spent = spent; acc05.top = Math.max(0.05, top); acc05.ev = ev; ER1A.plan = acc05; } /* == END PART == */
-    return { ev: ev, bets: bets, fold: 1 - reach, win: pw };
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: the plan's parts go back with it (payoffPlans keeps them beside its answer, not in it), so a second stage can re-work the plan's worth from a pooled chance. Was: return { ev: ev, bets: bets, fold: 1 - reach, win: pw }; */
+    return { ev: ev, bets: bets, fold: 1 - reach, win: pw, parts05d: { base: q05, callers: callers, reach: reach, pEnd: p, spent: spent, top: Math.max(0.05, top), foEV: foEV05d, deals: 400 } };
+    /* == END PART == */
   }
   // o = { hole, board, pot, stack (chips behind, the most that can still go in), deep (the biggest stack he holds), minBet, models, eqCheck, cardsToCome, rng }
+  /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: the plans' parts, beside each answer */
+  var E05D_PP = typeof WeakMap === 'function' ? new WeakMap() : null;
+  /* == END PART == */
   function payoffPlans(o) {
+  /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B */
+    var pp05d = null;
+  /* == END PART == */
     /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ var pl05 = null; /* == END PART == */
     var S = o.stack, bk = bookBet(o.pot, S, o.board, o.minBet), tex = boardTexture(o.board), cap = 1, res = { mode: 'bet', ev: { check: o.eqCheck * o.pot }, fold: {}, win: {}, size: {}, plan: {}, book: bk, texture: tex, streets: (o.cardsToCome || 0) + 1 };
     var defs = [['half', 0.5, false], ['geo', bk.frac, false], ['full', 1, false]], cands = [], seen = {};
@@ -1218,12 +1229,18 @@ safe-buffer/index.js:
       if (key !== 'allin' && r.bets[0] >= S) key = 'allin';
       sig = r.bets.join(',') + (key === 'allin' ? 'A' : ''); if (seen[sig] || !r.bets.length) return; seen[sig] = 1; if (key === 'allin' && res.ev.allin != null) return;
       /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ if (ER1A.on && ER1A.plan) (pl05 = pl05 || {})[key] = ER1A.plan; /* == END PART == */ res.ev[key] = r.ev; res.fold[key] = r.fold; res.win[key] = r.win; res.size[key] = r.bets[0]; res.plan[key] = r.bets; cands.push(key);
+      /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: the parts of each plan, by its key */
+      (pp05d = pp05d || {})[key] = r.parts05d;
+      /* == END PART == */
     });
     cands.sort(function (a, b) { return res.size[a] - res.size[b] || (a === 'allin' ? 1 : -1); });
     var best = 'check', bv = res.ev.check;
     cands.forEach(function (k) { var v = res.ev[k]; if (v > res.ev.check && v > (best === 'check' ? res.ev.check : (bv > 0 ? bv * 1.1 : bv))) { best = k; bv = v; } });
     res.best = best; res.why = best !== 'check' && res.fold[best] * o.pot >= 0.5 * res.ev[best] ? 'protect' : 'value';
     /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ if (ER1A.on && ER1A.ep && pl05) ER1A.ep.set(res, pl05); /* == END PART == */
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: kept beside the answer (a WeakMap: nothing in the answer changes, and nothing outlives it) */
+    if (pp05d) E05D_PP.set(res, pp05d);
+    /* == END PART == */
     return res;
   }
   // bluffs per value bet for a bet of s pots, which is also the share of his bluff-catchers the toy game's caller FOLDS (p. 112);
@@ -1520,7 +1537,9 @@ safe-buffer/index.js:
     // fix round 1, R1 (the E0.5a review): folded to the small blind at 3 to 6 seats the button has folded, so heads-up-sb's "on the button" would be false there
     'blind-vs-blind': { kind: 'ESTIMATE', ref: 'the game\'s own heads-up size and hands, used blind against blind (limit L65' /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == was L74 (stale since E0.5a was filed; L74 now names the blinds factor) */ + ')' /* == END PART == */, lines: ['Folded to you in the small blind: raise to about three big blinds, the size the game uses heads-up.',
       'Only the big blind is left to act, so the coach plays it like heads-up and raises about three big blinds.', 'The size and which hands raise are the game\'s own choices here, an estimate, not the book\'s.'] },
-    'short-all-in': { kind: 'BOOK', ref: 'pp.263-265', lines: ['A small raise would leave too little behind, so go all in.',
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part C (L108): the 6-or-7 line is p.265 (as the label, the record's step and ledger row 32). Was: 'short-all-in': { kind: 'BOOK', ref: 'pp.263-265', lines: ['A small raise would leave too little behind, so go all in.', */
+    'short-all-in': { kind: 'BOOK', ref: 'p.265', lines: ['A small raise would leave too little behind, so go all in.',
+    /* == END PART == */
       'Your chips are only a few times the pot, so the book moves all in rather than make a small raise.',
       'With a short stack, every hand worth opening goes all in: the book\'s short-stack advice.'] },
     'short-over-limpers': { kind: 'ESTIMATE', ref: 'E0.5a spec, D3 (the same one-third test the game uses when you are first in)', lines: ['A raise this size would be a third of your chips, so go all in.',
@@ -2563,6 +2582,9 @@ safe-buffer/index.js:
   var ER1A_FN = { F1: 'Your cards', F2: 'Position', F3: 'Table size', F4: 'Players in and to act', F5: 'Your stack', F6: 'Pot and price', F7: 'Actions before you', F8: 'Reads of each player', F9: 'Board and draws', F10: 'Street', F11: 'Blinds and how long you can last', F12: "Others' stacks", F13: 'The size of your bet', F14: 'How the others read you', F16: 'How the others are assumed to play', F17: 'Moves the rules allow', F18: 'Rebuy still open', F19: 'Your own later play' };
   var ER1A_BY = ['the sums', 'the push-or-fold table', 'the 5/12 rule', 'the 20-big-blind list', 'the 60% rule', 'the raise test', 'chance against price', 'joint chance against price', "the call's payoff", 'the value of the line (E0.3)', 'a river rule (researched default)', 'the stronger part (river CLOSE)', 'E0 rule: several players', 'E0 rule: no pair of your own', 'the bet plans against checking', 'the draw sums', 'the all-in step', 'a rule: no raise possible', 'a rule: small blind first in'];
   var ER1A_TAGS = { 'sums-raise-first': 'THE SUMS', 'sums-fold-first': 'THE SUMS', 'sums-best': 'THE SUMS', 'sums-close': 'CLOSE', 'short-six-pots': 'BOOK RULE', 'short-third': 'GAME RULE', 'table-push': 'PUSH OR FOLD', 'table-call': 'PUSH OR FOLD', 'rule-5-12': 'GAME RULE', 'jam-list': 'GAME RULE', 'rule-60': 'GAME RULE', 'first-in-no-raise': 'GAME RULE', 'sb-rule-raise': 'GAME RULE', 'sb-first-rule': 'GAME RULE', 'raise-test': 'RAISE TEST', 'price': 'PRICE', 'call-worth': 'THE SUMS', 'payoff': 'THE PAYOFF', 'line': 'THE LINE', 'river-rule': 'RIVER RULE', 'river-close': 'CLOSE', 'e0-several': 'CHECK RULE', 'e0-own-pair': 'CHECK RULE', 'e0-plans': 'BET PLANS', 'draw-raise': 'DRAW SUMS', 'allin-step': 'GAME RULE', 'no-choice': 'NO CHOICE', 'none': 'NO REASON' };
+  /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: the tag of the CLOSE words after the flop */
+  ER1A_TAGS['post-close'] = 'CLOSE';
+  /* == END PART == */
   /* == PART: E0.5c (FNF-89, Guy 13 Dec 2026 "go") == Parts A and B: the tags of the new word keys */
   ER1A_TAGS['no-raise-call'] = ER1A_TAGS['no-raise-fold'] = ER1A_TAGS['sb-no-raise-call'] = ER1A_TAGS['sb-no-raise-fold'] = 'THE SUMS';
   /* == END PART == */
@@ -2701,6 +2723,9 @@ safe-buffer/index.js:
       note: X.x === 'T2a' || X.x === 'T2a-short' ? 'not a move on offer first in (see the step: moves on offer)' : null });
       /* == END PART == */
     F('w.fold', 'fold: its worth', 0, 'chips', 'FACT', 'USED', { kind: 'worth', vs: 'nothing more put in' });
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part A: where the call is costed at what another player can match, the record says so and cites the game's refund rule */
+    if (X.cap05d && X.cap05d.capped) e05dCapRec(R, X.cap05d);
+    /* == END PART == */
     var lead = close ? close.diff : null;
     if (close) F('lead', close.move + ' over ' + close.runner + ', the same deals', close.diff, 'chips', 'ESTIMATE', 'USED', { se: close.se, deals: close.deals, seeded: true });
     // per-move descriptive figures and the split
@@ -3125,7 +3150,10 @@ safe-buffer/index.js:
     R.M('fold', 0, null, true, null, { picked: pick === 'fold' });
     R.M('call', L.call + v.seats[v.you].bet, 'w.call', false, 'first in heads-up the game raises or folds, never just calls', { picked: false });
     R.dirs.F1 = pick === 'raise' ? (x === 'T1a' || a.allIn ? 'all in' : 'raise') : 'fold'; R.dirs.F17 = 'raise or fold'; R.dirs.F7 = 'not call (first in)';
-    R.S('moves on offer', 'first in: raise or fold, never just call', 'BOOK', 'p.262 (sources ledger row 3)', { src: er1aSrc(R, /^BOOK p\.262: FIRST IN/), row: 'sources ledger row 3' });
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part C (L109): on T1a the push-or-fold table decides; the first-in rule (p.262) is kept as a step that does not act, and the label no longer cites it. Was: R.S('moves on offer', 'first in: raise or fold, never just call', 'BOOK', 'p.262 (sources ledger row 3)', { src: er1aSrc(R, /^BOOK p\.262: FIRST IN/), row: 'sources ledger row 3' }); */
+    if (x === 'T1a') R.S('moves on offer', 'first in, raise or fold, never just call; at 10 big blinds or less the push-or-fold table decides between all in and fold, so this rule does not act here', 'BOOK', 'p.262 (sources ledger row 3)', { row: 'sources ledger row 3', acted: false });
+    else R.S('moves on offer', 'first in: raise or fold, never just call', 'BOOK', 'p.262 (sources ledger row 3)', { src: er1aSrc(R, /^BOOK p\.262: FIRST IN/), row: 'sources ledger row 3' });
+    /* == END PART == */
     R.S('effective stack', 'your chips against the biggest stack still in: ' + er1aR(S, 1) + ' big blinds', 'BOOK', 'p.340 (page as the code labels it; not in the ledger, limit L89)', { src: er1aSrc(R, /p\.340/), limit: 'L89' });
     if (f05.evR != null) R.S('the sums', 'worked out, not used: raise ' + er1aFmt(f05.evR, 'chips') + ', call ' + er1aFmt(f05.evC, 'chips') + ', on 400 deals seeded from the spot', 'ESTIMATE', 'THE SUMS (fieldEV), the page\'s own coach (v15); limit L66', { src: er1aSrc(R, /^THE SUMS: ESTIMATE$/), acted: false });
     R.model = 'none needed: a table or a rule decides';
@@ -3348,7 +3376,9 @@ safe-buffer/index.js:
   function er1aPlans(R, pay, o) {   // the E0 plans' split (4.2) and errors (S5), from the accumulator in evalPlan; checking is eq x pot
     var F = R.F, plans = ER1A.ep ? ER1A.ep.get(pay) : null, key = pay.e0Key, river = o.cardsToCome === 0;
     var seC = o.pot * Math.sqrt(Math.max(o.eq * (1 - o.eq), 1e-12) / o.eqDeals);
-    F('w.check', 'checking: its worth, your chance x the pot', pay.ev.check, 'chips', 'ESTIMATE', 'USED', { kind: 'worth', vs: 'your dealt chance against ' + o.vsEq, se: seC, deals: o.eqDeals, seeded: false, note: 'the chance is the page\'s dealt chance (limit L75)' });
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part C (L107): the chance is the coach's own deal, seeded from the spot (E0.5c Part D; A1.4 named ch.dealt so); in both games. Was: F('w.check', 'checking: its worth, your chance x the pot', pay.ev.check, 'chips', 'ESTIMATE', 'USED', { kind: 'worth', vs: 'your dealt chance against ' + o.vsEq, se: seC, deals: o.eqDeals, seeded: false, note: 'the chance is the page\'s dealt chance (limit L75)' }); */
+    F('w.check', 'checking: its worth, your chance x the pot', pay.ev.check, 'chips', 'ESTIMATE', 'USED', { kind: 'worth', vs: 'your dealt chance against ' + o.vsEq, se: seC, deals: o.eqDeals, seeded: false, note: 'the chance is the coach\'s dealt chance (seeded from the spot)' });
+    /* == END PART == */
     F('eqCheck', 'your chance used for checking (dealt)', o.eq, 'share', 'ESTIMATE', 'USED', { kind: 'chance', vs: o.vsEq, deals: o.eqDeals, se: Math.sqrt(Math.max(o.eq * (1 - o.eq), 1e-12) / o.eqDeals), seeded: false, fmt: 'pct' });
     var out = { seBook: null };
     ['half', 'geo', 'full', 'allin'].forEach(function (k) {
@@ -3437,6 +3467,9 @@ safe-buffer/index.js:
       R.M('bet', a.move === 'bet' ? a.amount : null, 'w.book', true, null, { picked: pick0 === 'bet' }); R.M('check', 0, 'w.check', true, null, { picked: pick0 === 'check' });
       ['half', 'full', 'allin', 'geo'].forEach(function (k) { if (k !== pay.e0Key && R.figs['w.' + k]) R.M('bet ' + k, null, 'w.' + k, false, 'E0 rule 3: only the book\'s size is advised (limit L80)', { picked: false }); });
     }
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: the second stage and CLOSE after the flop (the plans: a.e05d; the all-in step: v15.t5c.e05d) */
+    e05dRecT5(R, a, v15.t5c || null, x, L, me);
+    /* == END PART == */
     R.S('the book\'s size', 'pot growth over the streets left: ' + (pay.book ? pay.book.why : ''), 'BOOK', 'pp.234-236, 268-269 (sources ledger row 9)', { src: er1aSrc(R, /^BOOK pp\.234-236, 268-269/), row: 'sources ledger row 9' });
     R.S('check against bet', 'bet only if the plan is worth more than checking', 'BOOK', 'pp.50-51 (sources ledger row 10)', { src: er1aSrc(R, /^BOOK pp\.50-51 \(check against bet\)/), row: 'sources ledger row 10' });
     R.model = 'every other player a sound player (E0 rule 1): how often he folds is the game\'s estimate';
@@ -3729,7 +3762,9 @@ safe-buffer/index.js:
   var ER1A_DECIN = { 'the push-or-fold table': ['S', 'edge'], 'the 5/12 rule': ['vs1', 'line512'], 'the 20-big-blind list': ['S', 'c20'], 'the 60% rule': ['vs1', 'line60'],
     'the raise test': ['e1', 'line72', 'chance', 'price', 'line20', 'behind', 'line80', 'line50', 'rangeTop', 'trim'], 'chance against price': ['chance', 'price', 'rangeTop', 'trim'], 'joint chance against price': ['chance', 'price', 'others'],
     "the call's payoff": ['ev.call', 'pAhead', 'hitNext', 'joint'], 'the value of the line (E0.3)': ['V1', 'turnBet', 'turnPot'], 'a river rule (researched default)': ['s', 'pos', 'line75'], 'the stronger part (river CLOSE)': ['pos', 'x1', 's'],
-    'the bet plans against checking': ['w.book', 'w.check', 'adj.bet', 'adj.check', 'drawShare', 'planBase', 'eqCheck'], 'the draw sums': ['w.raise', 'w.call', 'outs'], 'the all-in step': ['bf.ev', 'chk', 'bf.fold', 'bf.beat'],
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: the deciding comparison after the flop also reads the pooled figures where stage two ran (the ids are absent otherwise). Was: 'the bet plans against checking': ['w.book', 'w.check', 'adj.bet', 'adj.check', 'drawShare', 'planBase', 'eqCheck'], 'the draw sums': ['w.raise', 'w.call', 'outs'], 'the all-in step': ['bf.ev', 'chk', 'bf.fold', 'bf.beat'], */
+    'the bet plans against checking': ['w.book', 'w.check', 'adj.bet', 'adj.check', 'drawShare', 'planBase', 'eqCheck', 'w2.book', 'w2.check', 'planBase2', 'eqCheck2'], 'the draw sums': ['w.raise', 'w.call', 'outs'], 'the all-in step': ['bf.ev', 'chk', 'bf.fold', 'bf.beat', 'bf2.ev', 'chk2', 'bf2.win', 'bf2.beat'],
+    /* == END PART == */
     'the sums': ['w.raise', 'w.call', 'w.check', 'w.fold', 'evCall', 'evJam', 'eqR', 'eqC', 'foldShare', 'rangeTop', 'imp.hit'], 'E0 rule: several players': ['others'], 'E0 rule: no pair of your own': [], 'a rule: no raise possible': [], 'a rule: small blind first in': [] };
   var ER1A_WEAK = { 'FACT': 0, 'RULING': 0, 'BOOK': 1, 'BOOK, APPLIED': 2, 'CALCULATED': 3, 'RESEARCH': 4, 'ESTIMATE': 5 };   // A2.2's order, weakest last (a RULING is taken as given)
   function er1aFinish(R, a, o) {
@@ -3940,6 +3975,82 @@ safe-buffer/index.js:
   }
   // G6 and Part M: a record built by ER1a's code for a path that now deals on the seeded stream: its dealt figures are seeded, L75 and may-differ do not apply
   /* == PART: E0.5c (FNF-89, Guy 13 Dec 2026 "go") == Part D: every path of both coaches now deals on a stream seeded from the spot (the table: PK.rng32(spot seed ^ 0x0E05C); the two-player game: ^ 0x0E05C2 and ^ 0x0E05C3). A record that still carries an unseeded mark (a figure or step seeded: false, L75, the may-differ clause, the page's running random numbers) is rewritten: seeded, the seed and how it was made recorded (R.seed where none, R.seededHow). A record with no such mark is left byte for byte. */
+  /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Parts A and B: the record's helpers (Part A's call cost; Part B's second stage and CLOSE after the flop) */
+  PK.E05d = { parts: function (pay) { return E05D_PP && pay ? E05D_PP.get(pay) || null : null; } };
+  // Part A: the call's cost in the record (the sums before the flop)
+  function e05dCapRec(R, c) {
+    var F = R.F, back = c.cost < 0;
+    F('callAsked', 'the call the game asks for', c.asked, 'chips', 'FACT', 'USED', { fmt: 'int' });
+    F('matchMax', 'the most another player still in has in, or can still put in', c.cap, 'chips', 'FACT', 'USED', { fmt: 'int' });
+    F('callCost', back ? 'what calling costs: nothing; the game hands back your chips above what he can match' : 'what calling costs: only the part another player can match', c.cost, 'chips', 'CALCULATED', 'USED', { fmt: 'int', ref: 'the game\'s own refund rule: the table engine\'s showdown(t), its layer loop: it pays out in layers, and a layer only one live player put chips into goes back to him (note: lines 4101 to 4110 at 5c7bd86)' });
+    R.S('the call\'s cost', back ? 'the game asks ' + c.asked + ' to call, but nobody still in can match more than ' + c.cap + ': nothing more is at risk, and the game hands back ' + (-c.cost) + ' of your own chips above that, so the sums count the call that way'
+      : 'the game asks ' + c.asked + ' to call, but nobody still in can match more than ' + c.cap + ': the sums cost the call at ' + c.cost + ' and count the pot up to that, as the game pays it out', 'CALCULATED',
+      'the game\'s own refund rule: the table engine\'s showdown(t), its layer loop: it pays out in layers, and a layer only one live player put chips into goes back to him (note: lines 4101 to 4110 at 5c7bd86); E0.5d Part A (limit L104 built)', { acted: true });
+  }
+  // Part B: the second stage and CLOSE after the flop, in the record
+  function e05dRecT5(R, a, t5, x, L, me) {
+    var F = R.F, p = a.e05d && a.e05d.ran ? a.e05d : null, c = t5 && t5.e05d && t5.e05d.ran ? t5.e05d : null, step;
+    if (!p && !c) return;
+    function stepOf(name) { var s = null; R.steps.forEach(function (z) { if (z.step === name) s = z; }); return s; }
+    function se(p0, n) { return Math.sqrt(Math.max(p0 * (1 - p0), 1e-12) / n); }
+    var CUT = 'E0.5d Part B (stage two); the cut-off of 3 is the ruling of 22 Nov 2026 18:56 and 19:13';
+    if (p) {
+      F('lead1', 'stage one: the book plan minus checking', p.diff1, 'chips', 'ESTIMATE', 'USED', { se: p.se1, note: 'within 3 standard errors at stage one, so stage two dealt more' });
+      if (!p.river) F('planBase2', 'the book plan\'s base chance, pooled (stage one and stage two)', p.base2, 'share', 'ESTIMATE', 'USED', { kind: 'chance', vs: R.figs.planBase ? R.figs.planBase.vs : 'the hands that stay', deals: p.dealsPlan, se: se(p.base2, p.dealsPlan), seeded: true, fmt: 'pct', note: p.N1 + ' more deals on PK.rng32(seed of the spot ^ 0x0E05D)' });
+      F('eqCheck2', 'your chance used for checking, pooled (stage one and stage two)', p.eq2, 'share', 'ESTIMATE', 'USED', { kind: 'chance', vs: R.figs.eqCheck ? R.figs.eqCheck.vs : 'the players still in', deals: p.dealsEq, se: se(p.eq2, p.dealsEq), seeded: true, fmt: 'pct', note: p.N1 + ' more deals on PK.rng32(seed of the spot ^ 0x0E05D)' });
+      F('w2.book', 'the book\'s size: the plan\'s worth, pooled (stage two)', p.evBook2, 'chips', 'ESTIMATE', 'USED', { kind: 'worth', vs: 'the others as sound players: how often they fold, and your chance against the hands that stay', se: p.seBook2, deals: p.river ? null : p.dealsPlan, seeded: true });
+      F('w2.check', 'checking: its worth, pooled (stage two)', p.evCheck2, 'chips', 'ESTIMATE', 'USED', { kind: 'worth', vs: 'your dealt chance against the players still in', se: p.seCheck2, deals: p.dealsEq, seeded: true });
+      F('deals2', 'deals of your chance for checking, stage one and stage two', p.dealsEq, 'deals', 'FACT', 'USED', { fmt: 'int' });
+      R.S('stage two', 'stage one put the book plan ' + er1aFmt(p.diff1, 'chips') + ' against checking, within 3 standard errors (' + er1aR(p.se1, 1) + ' each): ' + p.N1 + ' more deals of each chance on a stream seeded from the spot, pooled: the book plan ' + er1aFmt(p.evBook2, 'chips') + ', checking ' + er1aFmt(p.evCheck2, 'chips') + ' (standard error of the difference ' + er1aR(p.se2, 1) + '); ' + p.pairing,
+        'CALCULATED', CUT + '; ' + p.pairing, { acted: true });
+      step = stepOf('the bet plans');
+      if (x !== 'T5c') {
+        R.pick = p.move2; R.margin = { v: p.diff2, unit: 'chips', se: p.se2, note: 'stage two, pooled: the book plan minus checking; unpaired errors' };
+        if (step) { step.says = 'the book\'s size ' + er1aFmt(p.evBook2, 'chips') + ' against checking ' + er1aFmt(p.evCheck2, 'chips') + ' after stage two: ' + p.move2; step.gives = p.move2; }
+        R.moves.forEach(function (m) { if (m.move === 'bet' || m.move === 'check') m.picked = m.move === p.move2; if (m.move === 'bet') { m.to = a.move === 'bet' ? a.amount : null; m.worth = 'w2.book'; } if (m.move === 'check') m.worth = 'w2.check'; });
+        e05dWords(R, p.move2, p.close2, p.move2 === 'bet' ? 'w2.book' : 'w2.check', p.move2 === 'bet' ? 'w2.check' : 'w2.book', p, 'plans');
+      } else if (step) step.says = 'E0: the book\'s size ' + er1aFmt(p.evBook2, 'chips') + ' against checking ' + er1aFmt(p.evCheck2, 'chips') + ' after stage two: bet';
+    }
+    if (c && x === 'T5c') {
+      F('lead1c', 'stage one: the bet minus checking (the all-in step)', c.diff1, 'chips', 'ESTIMATE', 'USED', { se: c.se1, note: 'within 3 standard errors at stage one, so stage two dealt more' });
+      F('bf2.win', 'your chance against the callers and the all-in hands, pooled', c.win2, 'share', 'ESTIMATE', 'USED', { kind: 'chance', vs: (c.callers + c.nAll) + ' hands dealt with you', deals: c.dealsBf, se: se(c.win2, c.dealsBf), seeded: true, fmt: 'pct', note: c.N1 + ' more deals on PK.rng32(seed of the spot ^ 0x0E05D2)' });
+      F('bf2.beat', 'your chance to beat the all-in hand' + (c.nAll > 1 ? 's' : '') + ', pooled', c.beat2, 'share', 'ESTIMATE', 'USED', { kind: 'chance', vs: c.nAll + ' all-in hand' + (c.nAll > 1 ? 's' : ''), deals: c.dealsBf, se: se(c.beat2, c.dealsBf), seeded: true, fmt: 'pct' });
+      F('eqCheck2c', 'your chance used for checking, pooled (the all-in step)', c.eq2, 'share', 'ESTIMATE', 'USED', { kind: 'chance', vs: 'the players still in', deals: c.dealsEq, se: se(c.eq2, c.dealsEq), seeded: true, fmt: 'pct' });
+      F('bf2.ev', 'the bet with someone all in: its worth, pooled (stage two)', c.bf2, 'chips', 'ESTIMATE', 'USED', { kind: 'worth', vs: 'the field: players with chips fold together, the all-in hands are dealt', deals: c.dealsBf, seeded: true, se: c.seBf2 });
+      F('chk2', 'checking: your chance x the pot, pooled (stage two)', c.chk2, 'chips', 'ESTIMATE', 'USED', { kind: 'worth', vs: 'your dealt chance against the players still in', deals: c.dealsEq, seeded: true, se: c.seChk2 });
+      F('deals2', 'deals of your chance for checking, stage one and stage two', c.dealsEq, 'deals', 'FACT', 'USED', { fmt: 'int' });
+      F('deals2b', 'deals of the bet\'s chances (against the callers and the all-in hands), stage one and stage two', c.dealsBf, 'deals', 'FACT', 'USED', { fmt: 'int' });   // A1.2 (R6)
+      R.S('stage two', 'stage one put the bet ' + er1aFmt(c.diff1, 'chips') + ' against checking, within 3 standard errors (' + er1aR(c.se1, 1) + '): ' + c.N1 + ' more deals of each chance on a stream seeded from the spot, pooled: the bet ' + er1aFmt(c.bf2, 'chips') + ', checking ' + er1aFmt(c.chk2, 'chips') + ' (standard error of the difference ' + er1aR(c.se2, 1) + '); ' + c.pairing,
+        'CALCULATED', CUT + '; ' + c.pairing, { acted: true });
+      R.pick = c.move2; R.margin = { v: c.chk2 - c.bf2, unit: 'chips', se: c.se2, note: 'stage two, pooled: checking minus the bet; unpaired errors' };
+      step = stepOf('the all-in step'); if (step) { step.says = 'an all-in player cannot fold, so the bet must beat his hand: after stage two the bet ' + er1aFmt(c.bf2, 'chips') + ' against checking ' + er1aFmt(c.chk2, 'chips') + ': ' + c.move2; step.gives = c.move2; }
+      R.moves.length = 0;
+      R.M(c.move2, c.move2 === 'bet' ? a.amount : 0, c.move2 === 'bet' ? 'bf2.ev' : 'chk2', true, null, { picked: true }); R.M(c.move2 === 'bet' ? 'check' : 'bet', c.move2 === 'bet' ? 0 : null, c.move2 === 'bet' ? 'chk2' : 'bf2.ev', true, null, { picked: false });
+      e05dWords(R, c.move2, c.close2, c.move2 === 'bet' ? 'bf2.ev' : 'chk2', c.move2 === 'bet' ? 'chk2' : 'bf2.ev', c, 'allin-step');
+    }
+  }
+  function e05dWords(R, mv, close, pf, rf, s, kind) {
+    var ING = { bet: 'betting', check: 'checking' }, run = mv === 'bet' ? 'check' : 'bet', F = R.F;
+    if (close) {
+      // A1.2 (R6): on the all-in step the bet's chances and checking's chance were dealt different numbers of times; the CLOSE record says each
+      var dl05d = kind === 'allin-step' ? s.dealsBf + ' (the bet\'s chances) and ' + s.dealsEq + ' (checking\'s chance)' : s.dealsEq;
+      R.close = { close: true, lean: mv, cut: 3, deals: dl05d, se: s.se2, diff: Math.abs(s.diff2), ruling: '22 Nov 2026 18:56 and 19:13' }; if (kind === 'allin-step') R.close.dealsBy = { bet: s.dealsBf, check: s.dealsEq }; R.closeNote = null;
+      F('lead2', mv + ' over ' + run + ', pooled (stage two)', Math.abs(s.diff2), 'chips', 'ESTIMATE', 'USED', { se: s.se2 });
+      F('se32', 'three standard errors of the lead', 3 * s.se2, 'chips', 'CALCULATED', 'USED', { fmt: 'whole' });
+      R.leadFig = 'lead2';
+      er1aW(R, 'post-close', ['Close. ' + ING[mv].charAt(0).toUpperCase() + ING[mv].slice(1) + ' and ' + ING[run] + ' are worth about the same in the sums ({' + pf + '} against {' + rf + '}); the coach leans ' + mv + '.',
+        'Close: the gap of {lead2|whole} chips is inside the measuring error ({se32|whole}). Either is fine; the coach leans ' + mv + '.',
+        (kind === 'allin-step' ? 'After {deals2b|int} deals of the bet\'s chances and {deals2|int} of checking\'s, the sums' : 'After {deals2|int} deals the sums') + ' cannot tell ' + ING[mv] + ' from ' + ING[run] + ' here. Leaning ' + mv + '.']);
+      R.S('close test', 'the two best moves are within 3 standard errors after ' + dl05d + ' deals: CLOSE, leaning ' + mv, 'CALCULATED', 'E0.5d Part B; the cut-off of 3 is the ruling of 22 Nov 2026 18:56 and 19:13', { src: er1aSrc(R, /^CALCULATED: THE TWO BEST MOVES ARE WITHIN 3 STANDARD ERRORS/) });
+      return;
+    }
+    R.S('close test', 'after stage two the lead is ' + er1aR(Math.abs(s.diff2) / (s.se2 || 1e-9), 1) + ' standard errors: not CLOSE', 'RULING', '22 Nov 2026 18:56 and 19:13');
+    if (kind === 'plans') er1aW(R, 'e0-plans', [mv === 'bet' ? 'Bet {amount|int}. In the sums, after {deals2|int} deals, betting the book\'s size is worth about {w2.book} chips, checking about {w2.check}.' : 'Check. In the sums, after {deals2|int} deals, checking is worth about {w2.check}, betting the book\'s size about {w2.book}.',
+      'Over the streets left, the sums value the book\'s bets at {w2.book} chips against {w2.check} for checking.', 'How often the others fold is the game\'s estimate (a sound player\'s share).']);
+    else if (mv === 'check') er1aW(R, 'allin-step', ['Check. Someone is all in and cannot fold, so the bet is worth about {bf2.ev} against {chk2} for checking.', 'An all-in player cannot fold, so a bet must beat his hand: checking is worth more here.', 'Played against the field this way, betting comes out behind checking.']);
+    else er1aW(R, 'allin-step', ['Bet {amount|int}. Even with someone all in, the bet is worth about {bf2.ev} against {chk2} for checking.', 'An all-in player cannot fold, so the bet must beat his hand, and here it still comes out ahead.', 'Played against the field this way, betting comes out ahead of checking.']);
+  }
+  /* == END PART == */
   function e05cTxt(s) { return typeof s !== 'string' ? s : s.replace(/dealt from the page's running random numbers/g, 'dealt on numbers seeded from the spot (E0.5c)').replace(/of the page's running random numbers/g, 'seeded from the spot').replace(/the page's running random numbers( \(ui\.rng2\))?/g, 'numbers seeded from the spot (E0.5c)').replace(/,? on dealt chances \(limit L75\)/g, ', on deals seeded from the spot').replace(/;? ?\(?limit L75\)?/g, '').replace(/\(the page's own deal\)/g, '(the coach\'s own deal, seeded from the spot: E0.5c)'); }
   function e05cSeededRec(R, seed, how) {
     var any = R.seeded === false || !!R.lim.L75 || R.list.some(function (g) { return g.seeded === false || g.limit === 'L75'; }) || R.steps.some(function (s) { return s.seeded === false || s.limit === 'L75'; }) || R.clauses.some(function (c) { return c.key === 'may-differ'; });
@@ -4180,17 +4291,38 @@ safe-buffer/index.js:
   function seatDist(inHand, button, seat) { var n = inHand.length, d = 0, j = seat; while (j !== button && d < n) { j = (j + 1) % n; if (inHand[j]) d++; } return d; }
   function seatRaiseTo(bb, d, minTo, maxTo) { var m = 3 - Math.min(Math.max(d, 0), 4) / 4; return Math.max(minTo, Math.min(maxTo, Math.round(bb * m / 5) * 5)); }
   function bookRaiseTo(v, L) { return seatRaiseTo(v.bb, seatDist(v.seats.map(function (x) { return !!x.inHand; }), v.button, v.you), L.minTo, L.maxTo); }
+  /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part A: the call's cap (used by fieldEV and the record alike) */
+  // the call's cap: R is a call (R at most the bet to match) and every other live player has less in, or can put in less, than R: the call is costed at Rc,
+  // the most another live player has in or can still put in; the pot the call contests counts each player's chips up to Rc (your own included); where Rc is
+  // below your own bet the cost is negative (the game hands the excess back). The game's own rule: the table engine's showdown(t), its layer loop, pays out in layers, and a layer
+  // that only one live player put chips into goes back to him (note: lines 4101 to 4110 at 5c7bd86). CALCULATED from that rule.
+  function e05dCap(v, R) {
+    var L = v.L, me = v.seats[v.you], n = v.seats.length, j, s, capT = -1, o = { R: R, capped: false, Rc: R };
+    if (!(R <= L.cur)) return o;
+    for (j = 0; j < n; j++) { if (j === v.you) continue; s = v.seats[j]; if (s.inHand && !s.folded) capT = Math.max(capT, s.bet + s.stack); }
+    if (capT < 0 || capT >= R) return o;
+    var cost = Math.min(capT - me.bet, me.stack), pot0 = (v.pot || 0) + me.bet;
+    for (j = 0; j < n; j++) { if (j !== v.you) pot0 += Math.min(v.seats[j].bet || 0, capT); }
+    return { R: R, capped: true, Rc: capT, cap: capT, cost: cost, asked: Math.min(Math.max(0, R - me.bet), me.stack), pot0: pot0, myBet: me.bet, potAsked: L.pot };
+  }
+  /* == END PART == */
   function fieldEV(v, hole, R, rng, iters, imp, /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part F2: each deal's value is pushed to out when given */ out /* == END PART == */, /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == the per-deal parts, when given */ acc /* == END PART == */) {
     var L = v.L, me = v.you, n = v.seats.length, opp = [], used = {}, rest = [], i, j, x, t, q, s, total = 0;
     for (i = 1; i < n; i++) { s = v.seats[(me + i) % n]; if (s.inHand && !s.folded) opp.push({ bet: s.bet, stack: s.stack, /* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == change 4: every seat as a person (was RANGES[s.lvl].pay and LEVELS[s.lvl] for a computer seat) */ pay: PK.RANGES.human.pay, P: LEVELS[2] /* == END PART == */ }); }
     hole.forEach(function (c) { used[c] = 1; }); for (i = 0; i < 52; i++) if (!used[i]) rest.push(i);
-    var m = opp.length, cost = Math.min(Math.max(0, R - v.seats[me].bet), v.seats[me].stack);
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part A (L104): a call (R at most the bet to match) is costed at Rc = the most another live player has in or can still put in, when that is below R; the pot the call contests counts each player's chips up to Rc; where Rc is below your own bet, the cost is negative: the game hands the excess back (the table engine's showdown(t), its layer loop; note: lines 4101 to 4110 at 5c7bd86). Raises (R above the bet) are unchanged. Was: var m = opp.length, cost = Math.min(Math.max(0, R - v.seats[me].bet), v.seats[me].stack); */
+    var m = opp.length, cap05d = e05dCap(v, R), Rc05d = cap05d.Rc, cost = cap05d.capped ? cap05d.cost : Math.min(Math.max(0, R - v.seats[me].bet), v.seats[me].stack), pot05d = cap05d.capped ? cap05d.pot0 : L.pot;
+    /* == END PART == */
     /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ var k05; if (acc) { acc.cost = cost; acc.m = m; } /* == END PART == */
     for (t = 0; t < iters; t++) {
       for (i = 0; i < 2 * m + 5; i++) { j = i + Math.floor(rng() * (rest.length - i)); x = rest[i]; rest[i] = rest[j]; rest[j] = x; }
-      var pot = L.pot + cost, alive = m + 1, stay = [];
+      /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part A: the contested pot. Was: var pot = L.pot + cost, alive = m + 1, stay = []; */
+      var pot = pot05d + cost, alive = m + 1, stay = [];
+      /* == END PART == */
       for (q = 0; q < m; q++) {
-        var o = opp[q], add = Math.min(Math.max(0, R - o.bet), o.stack);
+        /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part A: the others put in up to Rc. Was: var o = opp[q], add = Math.min(Math.max(0, R - o.bet), o.stack); */
+        var o = opp[q], add = Math.min(Math.max(0, Rc05d - o.bet), o.stack);
+        /* == END PART == */
         if (add <= 0) { stay.push(q); continue; }
         var nO = alive - 1, e = PK.START.eq[Math.min(nO, 5) - 1][PK.startIdx([rest[2 * q], rest[2 * q + 1]])] / 1000;
         if (e + (add > 0.4 * (o.stack + o.bet) ? o.P.slack / 2 : o.P.slack) / nO >= add / (pot + add)) { stay.push(q); pot += add; } else alive--;
@@ -4286,6 +4418,9 @@ safe-buffer/index.js:
   function e05Sums(v, hole, R, imp, first, blind, more) {
     var L = v.L, seed = e05Seed(v, hole), oR = L.canRaise ? [] : null, oC = [], evR, evC, move, em, runner, st, n = E05_N0, cl = null;
     /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ if (ER1T.on) { er1tClear(ER1T.accR); er1tClear(ER1T.accC); } /* == END PART == */
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part A: the call's cap, for the record */
+    if (ER1T.on) ER1T.cap05d = e05dCap(v, L.cur);
+    /* == END PART == */
     function deal(sd, cnt) { if (oR) fieldEV(v, hole, R, PK.rng32(sd), cnt, imp, oR, /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ ER1T.on ? ER1T.accR : null /* == END PART == */); fieldEV(v, hole, L.cur, PK.rng32(sd), cnt, imp, oC, /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ ER1T.on ? ER1T.accC : null /* == END PART == */); }
     function mean(x) { var s = 0, i; for (i = 0; i < x.length; i++) s += x[i]; return s / x.length; }
     function judge() {
@@ -4397,7 +4532,9 @@ safe-buffer/index.js:
     /* == END PART == */
     // (l) the book's size: the raise by seat (p. 262) when first in outside the blinds with three or more players; the jam when the short-stack rule applies (pp. 263-265)
     var nPlayers = 0; v.seats.forEach(function (x) { if (x.inHand && !x.folded) nPlayers++; });
-    var bookSize = first && !blind && nPlayers >= 3 && L.canRaise ? (jam ? { amount: L.maxTo, page: 'pp.263-265', why: 'short stack: all in instead of a small raise' } : { amount: bookRaiseTo(v, L), page: 'p.262', why: 'first in: raise by seat, double the blind far from the button, about three times on it' }) : null;
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part C (L108): the 6-or-7 line is p.265. Was: var bookSize = first && !blind && nPlayers >= 3 && L.canRaise ? (jam ? { amount: L.maxTo, page: 'pp.263-265', why: 'short stack: all in instead of a small raise' } : { amount: bookRaiseTo(v, L), page: 'p.262', why: 'first in: raise by seat, double the blind far from the button, about three times on it' }) : null; */
+    var bookSize = first && !blind && nPlayers >= 3 && L.canRaise ? (jam ? { amount: L.maxTo, page: 'p.265', why: 'short stack: all in instead of a small raise' } : { amount: bookRaiseTo(v, L), page: 'p.262', why: 'first in: raise by seat, double the blind far from the button, about three times on it' }) : null;
+    /* == END PART == */
     /* == PART: E0.5a (FNF-89, Guy 10 Dec 2026 "go") == Part E: the size's key; Part D: the limp raise; Part F: the CLOSE record */
     var key05 = move !== 'raise' ? null : ch12 ? (jam ? (ch12.S <= 10 ? 'jam-table' : 'commit-all-in') : (e05Dealt(v) === 2 ? 'heads-up-sb' : 'blind-vs-blind')) : first ? (jam ? 'short-all-in' : 'first-in') : (short05 ? 'short-over-limpers' : 'over-limpers');
     /* == PART: E0.5b (FNF-89, Guy 10 Dec 2026 "go") == A1.3 */ if (key05 === 'over-limpers' && t2cs05b) key05 = 'over-short-all-in'; /* == END PART == */
@@ -4448,7 +4585,9 @@ safe-buffer/index.js:
       a0.preClose = pf.close05 || null;
       if (pf.ch12 && pf.ch12.b2) a0.source = PK.E05a.HU_EST + (pf.move === 'raise' && !pf.jam ? ' · ' + PK.E05a.HU_BOOK : '') + ' · EFFECTIVE STACK ' + (Math.round(pf.ch12.S * 10) / 10) + ' BB (p.340)';
       else /* == END PART == */
-      if (pf.ch12) a0.source = 'BOOK p.134 (CH12 JAM OR FOLD, EFFECTIVE STACK ' + (Math.round(pf.ch12.S * 10) / 10) + ' BB) · p.340 · ' + a0.source;   /* v15 */
+      /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part C (L109), fix round A1.1 (R1): on T1a (the heads-up small blind's jam or fold by the Ch12 table, 10 big blinds or less) the label cites only what decided, the Ch12 table (p.134, p.340); the first-in rule, the short-stack line, the sums and the later-bets part did not decide there (their steps stay in the record, not acting). Was: if (pf.ch12) a0.source = 'BOOK p.134 (CH12 JAM OR FOLD, EFFECTIVE STACK ' + (Math.round(pf.ch12.S * 10) / 10) + ' BB) · p.340 · ' + a0.source;   /* v15 *\/ */
+      if (pf.ch12) a0.source = 'BOOK p.134 (CH12 JAM OR FOLD, EFFECTIVE STACK ' + (Math.round(pf.ch12.S * 10) / 10) + ' BB) · p.340' + (pf.ch12.S <= 10 ? '' : ' · ' + a0.source);   /* v15 */
+      /* == END PART == */
       return { eq: eq, e1: e1, ins: ins, adv: a0, nOpp: nOpp, read: null, nuts: nutsOf(v, hole) };
     }
     /* == PART: E0.1 (FNF-89, Guy 28 Nov 2026 "Yes") ==
@@ -4530,10 +4669,16 @@ safe-buffer/index.js:
          Rule 3: the only bet is the book's size (bookBet), advised only if that plan is worth more than checking (payoffPlans); else check. */
       var e0m = models.map(function () { return PK.RANGES.human; });
       pay = PK.payoffBet({ hole: hole, board: v.board, pot: L.pot, stack: jam, deep: deep, minBet: Math.max(5, L.minTo - me.bet), models: e0m, eqCheck: eq, cardsToCome: ins.cardsToCome, rng: rng });
-      var e0 = PK.E0.decide({ pay: pay, stack: jam, pot: L.pot, cat: ins.cat, hole: hole, board: v.board, others: models.length });
+      /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B (L105): stage one is the decision as before; when the book plan and checking are within 3 standard errors, stage two deals more on a new stream seeded from the spot and the pooled figures decide (e05dT5b). Was: var e0 = PK.E0.decide({ pay: pay, stack: jam, pot: L.pot, cat: ins.cat, hole: hole, board: v.board, others: models.length }); */
+      var why05d = pay.why, e0 = PK.E0.decide({ pay: pay, stack: jam, pot: L.pot, cat: ins.cat, hole: hole, board: v.board, others: models.length });
+      var b05d = (e0.rule === 'sound' || e0.rule === 'book size') ? e05dT5b(v, hole, pay, e0, why05d, eq, iters || 400, nOpp, ins, L) : null; if (b05d) e0 = b05d.e0;
+      /* == END PART == */
       if (e0.move === 'check') adv = { move: 'check', need: 0, pay: pay };              // no bluffing lessons yet
       else adv = { move: 'bet', size: 'book', need: 0, pay: pay, why: e0.why };
       adv.e0 = e0.rule; adv.e0Top = e0.top;
+      /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: the stages, for the record and the page */
+      if (b05d) { adv.e05d = b05d.rec; if (b05d.rec.close2) adv.postClose = b05d.post; }
+      /* == END PART == */
       /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ if (ER1T.on) ER1T.x = 'T5b'; /* == END PART == */
       /* == END PART == */
     } else adv = /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ er1tX('T6', /* == END PART == */ e1 >= 0.6 ? { move: 'bet', size: 'small', need: 0 } : { move: 'check', need: 0 } /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ ) /* == END PART == */;
@@ -4545,6 +4690,9 @@ safe-buffer/index.js:
     adv.source = PK.adviceSource(adv, post);
     /* == PART: E0 (FNF-89, Guy 26 Nov 2026 "Yes") == rule 2's two-part line; otherwise the existing line plus the E0 ESTIMATE (no page on an ESTIMATE) */
     if (adv.e0) adv.source = adv.e0 === 'several players' ? PK.E0.SEVERAL : (adv.e0 === 'no own pair' ? PK.E0.OWN + ' · ' : '') + PK.E0.label(adv.source);
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: the CLOSE label after the flop, as before it */
+    if (adv.postClose && adv.postClose.close) adv.source += ' · ' + PK.E05a.closeLabel(adv.postClose.lean, adv.postClose.deals);
+    /* == END PART == */
     /* == END PART == */
     if (pfx && (adv.move === 'call' || adv.move === 'fold')) adv.source = pfx.src;   /* v15 */
     if (adv.pay && adv.pay.riverPlan && (adv.move === 'call' || adv.move === 'fold')) adv.source = 'BOOK pp.51-54, 249, 362 (NEXT CARD PRICE, RIVER PAID AS A BALANCED CALLER) · ' + adv.pay.riverPlan + ' · ESTIMATE: HIS BETTING HANDS';
@@ -4614,6 +4762,89 @@ safe-buffer/index.js:
      others dealt together, never e1^(n-1); (10c) an all-in seat cannot fold, so a bet with one in the hand must beat his cards (pp.353-357); (4) heads-up at the table,
      a draw raises when the raise gets the money in (pp.76-78, 84). Every multiway number: APPLICATION, NOT IN THE BOOK (p.349, p.358). */
   var coachBase = coach;
+  /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B (L105): the second stage after the flop */
+  // Stage two after the flop (spec Part B). Stage one is the decision as before, on its own figures (unchanged). When the advised move and its runner-up are
+  // within 3 standard errors at stage one, every dealt chance that decides is dealt E05D_N1 times more on a new stream seeded from the spot
+  // (PK.rng32(E0.5c's spot seed ^ 0x0E05D) for the plans, ^ 0x0E05D2 for the all-in step), the deals are pooled (weighted by their counts) and the pooled
+  // figures decide; still within 3 standard errors, the answer is CLOSE, leaning to the pooled best move. Errors: unpaired (each chance is dealt on its own deals;
+  // stated in the record), as the record works them at stage one.
+  var E05D_N1 = 1600;
+  // stage two's dealers: PK.rangeEquity (bluff 0) and equityN, line for line, with each hand scored by PK.score7 in place of PK.best().score (the same order
+  // and ties: E0.5a F4, 0 differences in 300,000 hands; checked again by the E0.5d test D5 against the page's own functions on the same streams), for speed
+  function e05dRangeEq(hole, board, top, iters, rng) {
+    var used = {}, rest = [], list = [], i, j, W = 0, win = 0, t, sc7 = PK.score7;
+    hole.concat(board).forEach(function (c) { used[c] = 1; });
+    for (i = 0; i < 52; i++) if (!used[i]) rest.push(i);
+    for (i = 0; i < rest.length; i++) for (j = i + 1; j < rest.length; j++) list.push({ h: [rest[i], rest[j]], s: sc7([rest[i], rest[j]].concat(board)), w: 0 });
+    list.sort(function (a, b) { return a.s - b.s; });
+    var cut = Math.floor(list.length * (1 - top)), cum = [];
+    list.forEach(function (x, k) { x.w = k >= cut ? 1 : 0; W += x.w; cum.push(W); });
+    if (W <= 0) return 0.5;
+    if (board.length === 5) { var my = sc7(hole.concat(board)); list.forEach(function (x) { if (x.w > 0) win += x.w * (my > x.s ? 1 : my === x.s ? 0.5 : 0); }); return win / W; }
+    for (t = 0; t < iters; t++) {
+      var r = rng() * W, lo = 0, hi = cum.length - 1, mid; while (lo < hi) { mid = (lo + hi) >> 1; if (cum[mid] >= r) hi = mid; else lo = mid + 1; }
+      var o = list[lo].h, b = board.slice(), c;
+      while (b.length < 5) { c = rest[Math.floor(rng() * rest.length)]; if (c !== o[0] && c !== o[1] && b.indexOf(c) < 0) b.push(c); }
+      var a = sc7(hole.concat(b)), s2 = sc7(o.concat(b)); win += a > s2 ? 1 : a === s2 ? 0.5 : 0;
+    }
+    return win / iters;
+  }
+  function e05dEquityN(hole, board, k, iters, rng) {
+    var used = {}, rest = [], i, j, x, t, need = 5 - board.length, win = 0, b, a, top, tie, o, q, sc7 = PK.score7;
+    hole.concat(board).forEach(function (c) { used[c] = 1; });
+    for (i = 0; i < 52; i++) if (!used[i]) rest.push(i);
+    for (t = 0; t < iters; t++) {
+      for (i = 0; i < need + 2 * k; i++) { j = i + Math.floor(rng() * (rest.length - i)); x = rest[i]; rest[i] = rest[j]; rest[j] = x; }
+      b = board.concat(rest.slice(2 * k, 2 * k + need)); a = sc7(hole.concat(b)); top = 0; tie = 0;
+      for (q = 0; q < k; q++) { o = sc7([rest[2 * q], rest[2 * q + 1]].concat(b)); if (o > top) top = o; }
+      if (a > top) win += 1; else if (a === top) { for (q = 0; q < k; q++) if (sc7([rest[2 * q], rest[2 * q + 1]].concat(b)) === a) tie++; win += 1 / (tie + 1); }
+    }
+    return win / iters;
+  }
+  function e05dSe(p, n) { return Math.sqrt(Math.max(p * (1 - p), 1e-12) / n); }
+  function e05dPool(n0, p0, n1, p1) { return (n0 * p0 + n1 * p1) / (n0 + n1); }
+  function e05dPlanEV(pp, base) { return pp.foEV + pp.reach * (Math.pow(base, pp.callers) * pp.pEnd - pp.spent); }
+  function e05dPlanSe(pp, base, n, river) { if (river) return 0; var d = pp.reach * pp.pEnd * pp.callers * Math.pow(Math.max(base, 1e-12), pp.callers - 1); return Math.abs(d) * e05dSe(base, n); }
+  // the plans (T5b-sound, T5b-book): the book plan's worth against checking (your chance x the pot)
+  function e05dT5b(v, hole, pay, e0, why0, eq, nEq, nOpp, ins, L) {
+    var key = pay.e0Key, parts = PK.E05d ? PK.E05d.parts(pay) : null, p0 = parts && key ? parts[key] : null;
+    if (!p0 || pay.ev[key] == null) return null;
+    var river = (ins.cardsToCome || 0) === 0, pot = L.pot, evB = pay.ev[key], evC = pay.ev.check;
+    var seB = e05dPlanSe(p0, p0.base, p0.deals, river), seC = pot * e05dSe(eq, nEq), se1 = Math.sqrt(seB * seB + seC * seC), d1 = evB - evC;
+    if (!(se1 > 0 && Math.abs(d1) <= 3 * se1)) return null;
+    var sd = (e05cSeed(v) ^ 0x0E05D) | 0, rr = PK.rng32(sd), N1 = E05D_N1;
+    var q2 = river ? null : e05dRangeEq(hole, v.board, p0.top, N1, rr), e2 = e05dEquityN(hole, v.board, nOpp, N1, rr);
+    var base2 = river ? p0.base : e05dPool(p0.deals, p0.base, N1, q2), eqP = e05dPool(nEq, eq, N1, e2);
+    var evB2 = e05dPlanEV(p0, base2), evC2 = eqP * pot, seB2 = e05dPlanSe(p0, base2, p0.deals + N1, river), seC2 = pot * e05dSe(eqP, nEq + N1), se2 = Math.sqrt(seB2 * seB2 + seC2 * seC2), d2 = evB2 - evC2;
+    var move2 = evB2 > evC2 ? 'bet' : 'check', close2 = se2 > 0 && Math.abs(d2) <= 3 * se2;
+    var rec = { form: 'plans', ran: true, key: key, river: river, move1: e0.move, rule1: e0.rule, evBook1: evB, evCheck1: evC, base1: p0.base, eq1: eq, seBook1: seB, seCheck1: seC, diff1: d1, se1: se1, close1: true,
+      seed: sd, N1: N1, dealsPlan: river ? null : p0.deals + N1, dealsEq: nEq + N1, q2: q2, eqNew: e2, base2: base2, eq2: eqP, evBook2: evB2, evCheck2: evC2, seBook2: seB2, seCheck2: seC2, diff2: d2, se2: se2,
+      move2: move2, close2: close2, flip: move2 !== e0.move, paired: false, pairing: 'unpaired: the book plan\'s chance and checking\'s chance are dealt on different deals' };
+    var e1 = e0;
+    if (rec.flip) {
+      if (move2 === 'bet') { pay.best = key; pay.why = pay.fold[key] * pot >= 0.5 * evB2 ? 'protect' : 'value'; e1 = { move: 'bet', rule: 'book size', key: key, why: pay.why, top: e0.top }; }
+      else { pay.best = 'check'; pay.why = why0; e1 = { move: 'check', rule: 'sound', key: key, top: e0.top }; }
+    }
+    return { e0: e1, rec: rec, post: close2 ? { close: true, form: 'plans', move: move2, runner: move2 === 'bet' ? 'check' : 'bet', lean: move2, diff: Math.abs(d2), se: se2, deals: nEq + N1, seed: sd, paired: false } : null };
+  }
+  // the all-in step (T5c): the bet against the field with someone all in, against checking (your chance x the pot)
+  function e05dT5c(v, hole, bf, chk, r, L, s, seats, X) {
+    var act = seats.filter(function (x) { return !x.allin; }).length, nA = seats.length - act, f = bf.fold, each = act ? Math.pow(f, 1 / act) : 0, callers = act ? Math.max(1, Math.round(act * (1 - each))) : 0;
+    var pot = L.pot, big = pot + s + s * callers, nB = 300, nEq = 400;
+    var seBf = Math.sqrt(Math.pow((1 - f) * big, 2) * Math.max(bf.win * (1 - bf.win), 0) / nB + Math.pow(f * pot, 2) * Math.max(bf.pBeatAllin * (1 - bf.pBeatAllin), 0) / nB), seC = pot * e05dSe(r.eq, nEq), se1 = Math.sqrt(seBf * seBf + seC * seC), d1 = bf.ev - chk;
+    if (!(se1 > 0 && Math.abs(d1) <= 3 * se1)) return { ran: false };
+    var sd = (e05cSeed(v) ^ 0x0E05D2) | 0, rr = PK.rng32(sd), N1 = E05D_N1;
+    var pB2 = nA ? e05dPool(nB, bf.pBeatAllin, N1, X.equityK(hole, v.board, nA, N1, rr)) : 1, w2 = e05dPool(nB, bf.win, N1, X.equityK(hole, v.board, callers + nA, N1, rr)), e2 = e05dEquityN(hole, v.board, r.nOpp, N1, rr), eqP = e05dPool(nEq, r.eq, N1, e2);
+    var bf2 = f * pB2 * pot + (1 - f) * (w2 * big - s), chk2 = eqP * pot;
+    var seBf2 = Math.sqrt(Math.pow((1 - f) * big, 2) * Math.max(w2 * (1 - w2), 0) / (nB + N1) + Math.pow(f * pot, 2) * Math.max(pB2 * (1 - pB2), 0) / (nB + N1)), seC2 = pot * e05dSe(eqP, nEq + N1), se2 = Math.sqrt(seBf2 * seBf2 + seC2 * seC2), d2 = bf2 - chk2;
+    var check2 = bf2 <= chk2, move2 = check2 ? 'check' : 'bet', close2 = se2 > 0 && Math.abs(d2) <= 3 * se2;
+    return { form: 'allin-step', ran: true, close1: true, move1: d1 <= 0 ? 'check' : 'bet', bf1: bf.ev, chk1: chk, seBf1: seBf, seChk1: seC, diff1: d1, se1: se1, seed: sd, N1: N1, dealsBf: nB + N1, dealsEq: nEq + N1, callers: callers, nAll: nA, fold: f,
+      win2: w2, beat2: pB2, eq2: eqP, bf2: bf2, chk2: chk2, seBf2: seBf2, seChk2: seC2, diff2: d2, se2: se2, check2: check2, move2: move2, close2: close2, flip: move2 !== (d1 <= 0 ? 'check' : 'bet'), paired: false,
+      pairing: 'unpaired: the field\'s chances and checking\'s chance are dealt on different deals',
+      post: close2 ? { close: true, form: 'allin-step', move: move2, runner: move2 === 'bet' ? 'check' : 'bet', lean: move2, diff: Math.abs(d2), se: se2, deals: (nB + N1) + ' (the bet\'s chances) and ' + (nEq + N1) + ' (checking\'s chance)', dealsLabel: (nB + N1) + ' (THE BET\'S CHANCES) AND ' + (nEq + N1) + ' (CHECKING\'S CHANCE)', dealsBy: { bet: nB + N1, check: nEq + N1 }, seed: sd, paired: false } : null };   // A1.2 (R6): the deals of each figure
+  }
+  if (PK.E05d) { PK.E05d.rangeEq = e05dRangeEq; PK.E05d.equityN = e05dEquityN; PK.E05d.cap = e05dCap; PK.E05d.N1 = E05D_N1; PK.E05d.t5b = e05dT5b; PK.E05d.t5c = e05dT5c; }   // read by the tests only
+  /* == END PART == */
   /* == PART: E0.5c (FNF-89, Guy 13 Dec 2026 "go") == Part D: the table spot's seed: E0.5a's e05Seed list (pot, call, pot after, each seat's chips in and behind or -1, button, blinds' seats and sizes, your seat) plus the board, the last raiser, the number of raises and the street */
   function e05cSeed(v) { var L = v.L, nums = [v.pot, L.call, L.pot]; v.seats.forEach(function (x) { if (x.inHand && !x.folded) nums.push(x.bet, x.stack); else nums.push(-1); }); nums.push(v.button, v.sbSeat, v.bbSeat, v.sb, v.bb, v.you, v.agg, v.nRaise, v.board.length); return PK.E02.seed(v.seats[v.you].cards, v.board, nums); }
   /* == END PART == */
@@ -4649,6 +4880,9 @@ safe-buffer/index.js:
     /* == PART: E0.5b (FNF-89, Guy 10 Dec 2026 "go") == */ ER1T.e05b = null; ER1T.form05b = null; ER1T.seeded05b = false; /* == END PART == */
     /* == PART: E0.5c (FNF-89, Guy 13 Dec 2026 "go") == Parts C and D: cleared before each call */
     ER1T.seeded05c = null; ER1T.nPots05c = null; ER1T.k05c = null;
+    /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part A */
+    ER1T.cap05d = null;
+    /* == END PART == */
     /* == END PART == */
     E1.capOn(); var r;
     try { r = coach04(v, rng, iters); } finally { ER1T.on = false; E1.capOff(); }
@@ -4678,12 +4912,23 @@ safe-buffer/index.js:
       /* == PART: E0 (FNF-89, Guy 26 Nov 2026 "Yes") == rule 1 holds through this check too: after an E0 bet every seat is a sound player */
       if (a.e0) seats.forEach(function (x) { x.model = PK.RANGES.human; });
       /* == END PART == */
+      /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B (L105): stage one is the all-in step as before; within 3 standard errors, stage two deals more on a new stream seeded from the spot (e05dT5c). Was: var bf = X.betFieldEV({ hole: hole, board: v.board, pot: L.pot, s: sz, seats: seats, cardsToCome: r.ins.cardsToCome, rng: rng, iters: 300 }), chk = r.eq * L.pot; */
       var bf = X.betFieldEV({ hole: hole, board: v.board, pot: L.pot, s: sz, seats: seats, cardsToCome: r.ins.cardsToCome, rng: rng, iters: 300 }), chk = r.eq * L.pot;
+      var c05d = e05dT5c(v, hole, bf, chk, r, L, sz, seats, X);
+      /* == END PART == */
       if (r.multiway) r.multiway.bet = bf; a.fieldBet = bf;
       /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ if (ER1T.on) { ER1T.x = 'T5c'; ER1T.v15.t5c = { bf: bf, chk: chk, s: sz, nAll: allin.length, act: opp.length - allin.length }; } /* == END PART == */
-      if (bf.ev <= chk) { a.move = 'check'; a.size = undefined; a.amount = 0; a.allIn = false; a.why = undefined;
+      /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: the all-in step's stages, for the record; the plans' CLOSE (if any) gives way to the all-in step, which decides; the pooled figures decide where stage two ran. Was: if (bf.ev <= chk) { a.move = 'check'; a.size = undefined; a.amount = 0; a.allIn = false; a.why = undefined; */
+      if (ER1T.on && ER1T.v15.t5c && c05d.ran) ER1T.v15.t5c.e05d = c05d;
+      if (a.postClose) { a.source = String(a.source || '').split(' · ').filter(function (p05d) { return !/^CALCULATED: THE TWO BEST MOVES ARE WITHIN 3 STANDARD ERRORS/.test(p05d); }).join(' · '); delete a.postClose; }
+      if (c05d.ran) a.e05d5c = c05d;
+      if (c05d.ran ? c05d.check2 : bf.ev <= chk) { a.move = 'check'; a.size = undefined; a.amount = 0; a.allIn = false; a.why = undefined;
+      /* == END PART == */
         a.source = 'BOOK pp.353-357: an all-in player cannot fold, so a bet must beat his hand; bluffing into a dry side pot is frowned on (p.357) · ' + LBL;
         /* == PART: E0 (FNF-89, Guy 26 Nov 2026 "Yes") == */ if (a.e0) { a.source += ' · ' + PK.E0.SOUND; a.e0 = 'book size, then checked by the all-in step'; } /* == END PART == */ }
+        /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: CLOSE after the all-in step, as before the flop; fix round A1.2 (R6): the label says the deals of each figure (the bet's chances and checking's chance) */
+      if (c05d.close2) { a.postClose = c05d.post; a.source = String(a.source || '') + ' · ' + PK.E05a.closeLabel(c05d.post.lean, c05d.post.dealsLabel); }
+        /* == END PART == */
     }
     if (L.call > 0 && r.read && opp.length === 1 && L.canRaise && a.move !== 'raise' && r.ins.cardsToCome > 0) {
       var R1 = mdl(r.read.seat), b1 = v.seats[r.read.seat], co = X.cleanOutsRange(hole, v.board, R1.top, R1.bluff);
@@ -4717,7 +4962,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.59';
+var VERSION='16.60';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
