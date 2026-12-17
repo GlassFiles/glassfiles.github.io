@@ -5659,7 +5659,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.68';
+var VERSION='16.69';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -6758,7 +6758,7 @@ function makeLocalCtl(nb){
  bl0.forEach(function(b,i){seats.push({name:b.name,kind:'bot',lvl:b.lvl,id:'bot'+(i+1)})});
  var t=TB.newTable({seats:seats,sb:10,bb:20,start:1000,rng:rng,rebuys:ui.rebuys<0?Infinity:ui.rebuys,tour:tourOpt()}),subs=[],timer=0,dead=false,ctl={kind:'local',mySeat:0,view:TB.view(t,0)};t.seats[0].av=ui.me.av;ctl.view=TB.view(t,0);
  var lastH=null,lastNo=-1;
- function emit(){ctl.view=TB.watchView(t,0);if(t.over&&t.h&&lastNo!==t.handNo){lastNo=t.handNo;lastH=pubHand(t,ctl.view.seats)}ctl.view.lh=lastH;subs.forEach(function(f){f()})}
+ function emit(){ctl.view=TB.watchView(t,0);try{if(ui.coach&&t.h&&!t.over&&t.h.folded&&t.h.folded[0])ctl.view.seats.forEach(function(o,j){if(j&&t.h.inHand[j]&&!t.h.folded[j]&&t.h.hole[j]&&!o.cards){o.cards=t.h.hole[j].slice();o.watch=true}})}catch(e){}if(t.over&&t.h&&lastNo!==t.handNo){lastNo=t.handNo;lastH=pubHand(t,ctl.view.seats)}ctl.view.lh=lastH;subs.forEach(function(f){f()})}
  function pump(){clearTimeout(timer);if(dead||t.over||!t.h)return;var s=t.h.toAct;if(s<0||t.seats[s].kind!=='bot')return;if(ui.splUntil&&Date.now()<ui.splUntil){timer=setTimeout(pump,ui.splUntil-Date.now()+60);return}
   /* 16.36 (Guy 10 Dec 2026 14:42: when you are folded "it's not finished talking until it goes to the next one ... slow it down a little ... this is a teaching tool"): in guided play, while you are out, the computer players wait for the coach to finish speaking, plus a short pause */
   if(ui.coach&&!ui.fast&&t.h.folded&&t.h.folded[0]&&coachTalking()&&ui.talkStuck!==t.handNo&&talkWaitOK(t.handNo)){timer=setTimeout(pump,300);ui.talkGap=Date.now();return}if(ui.coach&&!ui.fast&&ui.talkGap&&Date.now()-ui.talkGap<700){timer=setTimeout(pump,700-(Date.now()-ui.talkGap));ui.talkGap=0;return}
@@ -7684,20 +7684,22 @@ function wtStep(d,i){var st=d.steps[i],x=st.snap,k=x.board.length>=5?3:x.board.l
  else if(R.none)w('No reason from the engine for this decision.');
  else{var pn=function(id){var v=null;(R.said||[]).forEach(function(s){(s.nums||[]).forEach(function(q){if(v==null&&q[0]===id&&q[1]==='pct')v=parseFloat(q[2])/100})});return v},pr=pn('price'),cv=pn('chance');
   if((R.by==='chance against price'||R.by==='joint chance against price')&&pr!=null&&cv!=null)html.push('<div class="wtpies">'+wtPie(pr,'needed to call','#cfd6de')+wtPie(cv,'your chance',R.close?'#f0b429':cv>=pr?'#3ec46d':'#e0533d')+'</div>');
-  (R.said||[]).forEach(function(s){if(s&&s.line)w(esc(s.line),s.line)});
-  var wm=(R.moves||[]).filter(function(m){return typeof m[2]==='number'});if(wm.length>1&&R.unit==='chips')w('On average, in the coach’s sums: '+wm.map(function(m){return m[0]+(m[0]!=='fold'&&m[0]!=='check'&&m[1]?' '+m[1]:'')+' '+(m[2]>0?'+':'')+Math.round(m[2])+(m[3]?' (±'+Math.round(m[3])+')':'')}).join('; ')+' chips.');
+  var e3=st.c3&&st.c3.words&&st.c3.words.lines||null,wk=[],ww=function(h){wk.push(h)};if(e3&&e3.length){var o3=st.c3.knockout&&e3.length>1?1:0;e3.slice(o3,o3+2).forEach(function(l){w(esc(l),l)});e3.slice(o3+2).forEach(function(l){ww(esc(l))});if(o3)w(esc(e3[0]),e3[0])}
+  (R.said||[]).forEach(function(s){if(s&&s.line)ww(esc(s.line))});
+  var wm=(R.moves||[]).filter(function(m){return typeof m[2]==='number'});if(wm.length>1&&R.unit==='chips')ww('On average, in the coach’s sums: '+wm.map(function(m){return m[0]+(m[0]!=='fold'&&m[0]!=='check'&&m[1]?' '+m[1]:'')+' '+(m[2]>0?'+':'')+Math.round(m[2])+(m[3]?' (±'+Math.round(m[3])+')':'')}).join('; ')+' chips.');
+  if(wk.length)html.push('<button class="c3work" data-wt="w" aria-expanded="'+!!ui.wtWork+'">'+(ui.wtWork?'Hide the working':'Show the working')+'</button>'+(ui.wtWork?'<div class="c3wk">'+wk.map(function(h){return '<p>'+h+'</p>'}).join('')+'</div>':''));
   if(R.close)w('<b>CLOSE:</b> the two best moves were within the measuring error.','Close: the two best moves were within the measuring error.')}
  var gr='';try{gr=dbChart(d,dbCalc(d),Math.min(k,dbCalc(d).lastK))}catch(e){}
  return {title:where+' · '+(i+1)+' of '+d.steps.length,graph:gr,html:html.filter(Boolean),say:say.filter(Boolean).join(' ')}}
 function wtEnd(d){var c=dbCalc(d),t=[];var x=document.createElement('div');x.innerHTML=dbHTML();var s=[].map.call(x.querySelectorAll('.dbs'),function(e){return e.innerHTML});
  return {title:'How the hand ended',graph:(function(){try{return dbChart(d,dbCalc(d),3)}catch(e){return ''}})(),html:s.length?s:['The hand is over.'],say:s.map(function(h){var y=document.createElement('div');y.innerHTML=h;[].forEach.call(y.querySelectorAll('.mc'),function(m){m.textContent=cardName(+m.dataset.c)+' '});return y.textContent}).join(' ')}}
-function wtShow(i){var d=ui.dbf;if(!d)return;var n=d.steps.length,e=document.getElementById('wtov');if(i<0)i=0;if(i>n)i=n;ui.wtI=i;var st=i<n?wtStep(d,i):wtEnd(d);
+function wtShow(i,quiet){var d=ui.dbf;if(!d)return;var n=d.steps.length,e=document.getElementById('wtov');if(i<0)i=0;if(i>n)i=n;ui.wtI=i;var st=i<n?wtStep(d,i):wtEnd(d);
  if(!e){e=document.createElement('div');e.id='wtov';e.className='wtov';document.body.appendChild(e)}
  e.innerHTML='<div class="wtbox" role="dialog" aria-label="explain this hand"><div class="wtt">'+esc(st.title)+'<button class="wtx" data-wt="x" aria-label="close">✕</button></div><div class="wtbar">'+Array.from({length:n+1},function(_,j){return '<i class="'+(j<=i?'on':'')+'"></i>'}).join('')+'</div>'+(st.graph?'<div class="wtg">'+st.graph+'<div class="dbr">Everyone\u2019s chance to win, with all the cards known, up to this point</div></div>':'')+'<div class="wtc">'+st.html.map(function(h){return '<p>'+h+'</p>'}).join('')+'</div><div class="wtb"><button class="btn" data-wt="b"'+(i===0?' disabled':'')+'>◀ BACK</button><button class="btn" data-wt="s" aria-label="say it">'+I('say')+'</button><button class="btn gold" data-wt="n">'+(i<n?'NEXT ▶':'DONE')+'</button></div></div>';
- e._say=st.say;speakWith(st.say,curVoice())}
+ e._say=st.say;if(!quiet)speakWith(st.say,curVoice())}
 function wtClose(){var e=document.getElementById('wtov');if(e)e.remove();try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(x){}}
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-wt]');if(!b)return;ev.stopPropagation();var a=b.dataset.wt;
- if(a==='go')wtShow(0);else if(a==='x')wtClose();else if(a==='b')wtShow((ui.wtI||0)-1);else if(a==='s'){var e=document.getElementById('wtov');if(e)speakWith(e._say,curVoice())}else if(a==='n'){if((ui.wtI||0)>=(ui.dbf?ui.dbf.steps.length:0))wtClose();else wtShow((ui.wtI||0)+1)}},true);
+ if(a==='go')wtShow(0);else if(a==='w'){ui.wtWork=!ui.wtWork;wtShow(ui.wtI||0,true)}else if(a==='x')wtClose();else if(a==='b')wtShow((ui.wtI||0)-1);else if(a==='s'){var e=document.getElementById('wtov');if(e)speakWith(e._say,curVoice())}else if(a==='n'){if((ui.wtI||0)>=(ui.dbf?ui.dbf.steps.length:0))wtClose();else wtShow((ui.wtI||0)+1)}},true);
 
 /* == 16.28: the end-of-hand analysis pops out over most of the screen in guided play (Guy 10 Dec 2026 11:51: "the analysis at the end should pop out and take up most of the screen"); the next hand waits for a tap (11:50). == */
 function dbPopCheck(){try{var d=ui.dbf;if(!ui.coach||!d||ui.screen!=='table'||ui.phase!=='end'||ui.dbPopped===d.hand||document.getElementById('dbov'))return;if(!document.querySelector('#endctl [data-go=next],#endctl [data-go=tnext]'))return;ui.dbPopped=d.hand;
