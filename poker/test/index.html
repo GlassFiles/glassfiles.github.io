@@ -5660,7 +5660,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.64';
+var VERSION='16.65';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
@@ -5855,7 +5855,7 @@ function curVoice(){var i;if(ui.voiceName)for(i=0;i<VOICES.length;i++)if(VOICES[
 function speakWith(t,v){try{var ss=window.speechSynthesis;if(!ss)return;ss.cancel();try{SFX.duck(Math.max(1.5,t.length*.075))}catch(e){}var u=new SpeechSynthesisUtterance(t);u.rate=.9;u.pitch=1;if(v){u.voice=v;u.lang=v.lang}u.onstart=function(){spLog('voice starts',t)};u.onend=function(){spLog('voice ends',t)};ss.speak(u)}catch(e){}}
 function stopVoice(){try{window.speechSynthesis.cancel()}catch(x){}try{PHR.stop()}catch(x){}}
 function spLog(ev,t){try{var m=ui.multi&&ui.mv?ui.mv:ui.m,b=m&&m.board?m.board.length:-1;ui.spLog=(ui.spLog||[]).concat([{ev:ev,line:String(t||'').slice(0,90),cards:b,at:new Date().toISOString()}]).slice(-60)}catch(e){}}
-function speak(t){if(!ui.sound||document.hidden)return;spLog('asked',t);try{if(PHR.play(t))return}catch(e){}spLog('no clips: phone voice',t);speakWith(t,curVoice())}
+function speak(t){if(!ui.sound||document.hidden)return;if((ui.splUntil&&Date.now()<ui.splUntil)||(ui.multi&&ui.ctl&&!ui.ctl._spl)){(ui.splQ=ui.splQ||[]).push(t);spLog('held until the start box closes',t);return}spLog('asked',t);try{if(PHR.play(t))return}catch(e){}spLog('no clips: phone voice',t);speakWith(t,curVoice())}
 function say(t){ui.lastSay=t;speak(t)}
 /* ---------- a short sting when someone wins a hand (WebAudio, no samples). The audio context is made/resumed only inside a click. ---------- */
 /* HOOKS for tools/embed_clips.py (python3 tools/embed_clips.py, then python3 build.py): a computer player's win lines per character key (v13.2: one base64 string, or a LIST of them, played in rotation), the music loop and the win jingle (small mono MP3, base64) */
@@ -6681,6 +6681,8 @@ function cxName(){return ui.multi?(ui.cname||'Someone'):opp().n}
 /* ===== CONTROLLER (local). The table screen calls only ctl.view / ctl.act / ctl.next / ctl.onChange.
    ctl = { kind:'local', mySeat, view (latest TB.view for mySeat), act(action), next(), onChange(fn), stop() }
    A network controller must offer the same members; view must always be a TB.view for mySeat. ===== */
+/* 16.57.2 (Guy 17 Dec 2026 15:49 London: "its hanging on a computer turn after i folded"): Chrome can report the device voice as speaking for ever, so the wait for the coach to finish has a limit: 8 seconds, then the stuck voice is cleared and, for the rest of that hand, play no longer waits for it */
+function talkWaitOK(h){var n=Date.now();if(!ui.talkWait0||n-(ui.talkWaitLast||0)>1500)ui.talkWait0=n;ui.talkWaitLast=n;if(n-ui.talkWait0<8000)return true;ui.talkWait0=0;ui.talkStuck=h;try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}try{if(PHR.state)PHR.state.endAt=0}catch(e){}return false}
 function coachTalking(){try{if(window.speechSynthesis&&(window.speechSynthesis.speaking||window.speechSynthesis.pending))return true}catch(e){}try{return Date.now()<(PHR.state.endAt||0)}catch(e){return false}}
 function makeLocalCtl(nb){
  var seed=(Date.now()^(Math.random()*1e9))>>>0,rng=PK.rng32(seed),brng=PK.rng32(seed^0x51ed270b),
@@ -6691,7 +6693,7 @@ function makeLocalCtl(nb){
  function emit(){ctl.view=TB.watchView(t,0);if(t.over&&t.h&&lastNo!==t.handNo){lastNo=t.handNo;lastH=pubHand(t,ctl.view.seats)}ctl.view.lh=lastH;subs.forEach(function(f){f()})}
  function pump(){clearTimeout(timer);if(dead||t.over||!t.h)return;var s=t.h.toAct;if(s<0||t.seats[s].kind!=='bot')return;if(ui.splUntil&&Date.now()<ui.splUntil){timer=setTimeout(pump,ui.splUntil-Date.now()+60);return}
   /* 16.36 (Guy 10 Dec 2026 14:42: when you are folded "it's not finished talking until it goes to the next one ... slow it down a little ... this is a teaching tool"): in guided play, while you are out, the computer players wait for the coach to finish speaking, plus a short pause */
-  if(ui.coach&&!ui.fast&&t.h.folded&&t.h.folded[0]&&coachTalking()){timer=setTimeout(pump,300);ui.talkGap=Date.now();return}if(ui.coach&&!ui.fast&&ui.talkGap&&Date.now()-ui.talkGap<700){timer=setTimeout(pump,700-(Date.now()-ui.talkGap));ui.talkGap=0;return}
+  if(ui.coach&&!ui.fast&&t.h.folded&&t.h.folded[0]&&coachTalking()&&ui.talkStuck!==t.handNo&&talkWaitOK(t.handNo)){timer=setTimeout(pump,300);ui.talkGap=Date.now();return}if(ui.coach&&!ui.fast&&ui.talkGap&&Date.now()-ui.talkGap<700){timer=setTimeout(pump,700-(Date.now()-ui.talkGap));ui.talkGap=0;return}
   timer=setTimeout(function(){if(dead||t.over||t.h.toAct!==s)return;TB.act(t,s,TB.botAct(t,s,brng));emit();pump()},ui.fast?30:900)}
  ctl.act=function(a){if(dead||t.over||!t.h||t.h.toAct!==0)return;TB.act(t,0,a);emit();pump()};
  ctl.next=function(){if(dead||!t.over||t.tableOver||(t.humansOut&&!ctl.watching))return;TB.startHand(t);emit();pump()};
@@ -7172,10 +7174,10 @@ function splashShow(v){try{var o=document.getElementById('splov');if(o)o.remove(
  document.body.appendChild(e);ui.splUntil=Date.now()+SPL_MS;
  var st=e.querySelector('.splst'),steps=[[1200,'Shuffling the cards…'],[2400,'Let’s deal!']];
  steps.forEach(function(s){setTimeout(function(){if(st)st.textContent=s[1]},s[0])});
- var bye=function(){if(!e.parentNode)return;ui.splUntil=0;e.classList.add('out');setTimeout(function(){if(e.parentNode)e.remove()},250)};
+ var bye=function(){if(!e.parentNode)return;ui.splUntil=0;e.classList.add('out');setTimeout(function(){if(e.parentNode)e.remove();var q=ui.splQ||[];ui.splQ=[];q.forEach(function(x){speak(x)})},300)};
  e._t=setTimeout(bye,SPL_MS);e.addEventListener('click',function(ev){ev.stopPropagation();clearTimeout(e._t);bye()},true)}catch(x){ui.splUntil=0}}
 try{document.head.insertAdjacentHTML('beforeend','<style>'
-+'.splov{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);transition:opacity .25s}.splov.out{opacity:0}'
++'.splov{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(12,14,16,.97);transition:opacity .25s}.splov.out{opacity:0}'
 +'.splbox{width:min(340px,90vw);background:linear-gradient(#26323c,#141a1f);border:2px solid #ffd23c;border-radius:18px;padding:14px 16px 12px;color:#fff;box-shadow:0 12px 40px rgba(0,0,0,.6);animation:splIn .35s ease-out}'
 +'.spltit{font-weight:900;font-size:calc(22px*var(--ts));text-align:center;margin-bottom:8px;color:#ffd23c}'
 +'.splrow{display:flex;align-items:center;gap:10px;margin:6px 0;font-weight:800;font-size:calc(16px*var(--ts));line-height:1.25}.splic{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center}.splic .ic{width:22px;height:22px}'
