@@ -890,10 +890,17 @@ safe-buffer/index.js:
          Rule 3: the only bet is the book's size (bookBet, BOOK pp.234-236, 268-269), advised only if that plan is worth more than checking (payoffPlans); else check.
          Rule 2 never acts here: this game is heads-up. */
       pay = payoffBet({ hole: ctx.hole, board: ctx.board, pot: L.pot, stack: jam, deep: deepO, minBet: Math.max(5, L.minTo - m.bet[L.p]), models: [RANGES.human], eqCheck: eq, cardsToCome: ins.cardsToCome, rng: ctx.rng });
-      var e0 = e0Decide({ pay: pay, stack: jam, pot: L.pot, cat: ins.cat, hole: ctx.hole, board: ctx.board, others: 1 });
+      /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part A: stage one is the decision as before; when the book plan and checking are within 3 standard errors (the engine's own errors), stage two deals more on a stream seeded from the two-player spot and the pooled figures decide (e05eH5). Was: var e0 = e0Decide({ pay: pay, stack: jam, pot: L.pot, cat: ins.cat, hole: ctx.hole, board: ctx.board, others: 1 }); */
+      var why05e = pay.why, e0 = e0Decide({ pay: pay, stack: jam, pot: L.pot, cat: ins.cat, hole: ctx.hole, board: ctx.board, others: 1 });
+      var h05e = (e0.rule === 'sound' || e0.rule === 'book size') ? e05eH5(m, ctx, pay, e0, why05e, eq, ins, L) : null; if (h05e && h05e.ran) e0 = h05e.e0;
+      /* == END PART == */
       /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ if (ER1A.on) ER1A.x = 'H5'; /* == END PART == */
-      if (e0.move === 'check') return { move: 'check', need: 0, pay: pay, e0: e0.rule, e0Top: e0.top, bookSrc: (e0.rule === 'no own pair' ? E0_OWN + ' · ' : '') + e0Label(adviceSource({ move: 'check' }, true, false)) };   // no bluffing lessons yet
-      return { move: 'bet', size: 'book', need: 0, pay: pay, why: e0.why, e0: e0.rule, e0Top: e0.top, bookSrc: e0Label(adviceSource({ move: 'bet' }, true, false)) };
+      /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part A: the answer carries its stages (adv.e05e) and, where CLOSE, adv.postClose and the CLOSE label (e05eOut). Was: if (e0.move === 'check') return { move: 'check', need: 0, pay: pay, e0: e0.rule, e0Top: e0.top, bookSrc: (e0.rule === 'no own pair' ? E0_OWN + ' · ' : '') + e0Label(adviceSource({ move: 'check' }, true, false)) };   // no bluffing lessons yet */
+      if (e0.move === 'check') return e05eOut(h05e, { move: 'check', need: 0, pay: pay, e0: e0.rule, e0Top: e0.top, bookSrc: (e0.rule === 'no own pair' ? E0_OWN + ' · ' : '') + e0Label(adviceSource({ move: 'check' }, true, false)) });   // no bluffing lessons yet
+      /* == END PART == */
+      /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part A: as above. Was: return { move: 'bet', size: 'book', need: 0, pay: pay, why: e0.why, e0: e0.rule, e0Top: e0.top, bookSrc: e0Label(adviceSource({ move: 'bet' }, true, false)) }; */
+      return e05eOut(h05e, { move: 'bet', size: 'book', need: 0, pay: pay, why: e0.why, e0: e0.rule, e0Top: e0.top, bookSrc: e0Label(adviceSource({ move: 'bet' }, true, false)) });
+      /* == END PART == */
       /* == END PART == */
     }
     if (post) {
@@ -923,6 +930,76 @@ safe-buffer/index.js:
   //   amount (chips: the bet or raise TO, or the call total), allIn (the advised amount is the player's whole stack), facingAllIn (the bet faced is the
   //   whole of the bettor's stack), seat (UNDER THE GUN ... BIG BLIND), limp/verdict 'LIMP' (before the flop, calling just the big blind),
   //   bookSize {amount, page, why} where the book gives a size (else null), source (BOOK p.N ... or ESTIMATE).
+  /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part A (FNF-227): the two-player bet or check's second stage */
+  // Part A: stage two on the two-player bet or check (H5-sound, H5-book), as E0.5d Part B gave T5b. Stage one is the decision as before (e0Decide, unchanged).
+  // Its errors are the engine's own: the book plan's chance (rangeEquity, 400 deals) is dealt on the flop and the turn and counted exactly on the river;
+  // checking's chance (the coach's chance, PK.equity at 500 deals) is dealt on the flop and counted exactly on the turn and the river (equity calls equityExact
+  // there at 300 deals or more), so an exact chance carries no error and is not dealt again. When the book plan and checking are within 3 standard errors,
+  // each dealt chance is dealt E05E_N1 times more on PK.rng32(the two-player spot's seed ^ 0x0E05E), pooled (weighted by deals), and the pooled figures decide;
+  // still within 3 standard errors: CLOSE, leaning to the pooled best move. Errors unpaired (the two chances are dealt on different deals).
+  // Not run where stage one's bet goes on to the raise-risk step (the flop, a board with two cards of a suit: v15cAdjust decides that bet, exit H8b,
+  // outside this release); a check that stage two turns into a bet there goes on to that step as every bet does.
+  var E05E_N1 = 1600;
+  // stage two's dealers: PK.rangeEquity (bluff 0) and PK.equity (one random hand, the dealt branch), line for line, each hand scored by score7 (the same order and ties)
+  function e05eRangeEq(hole, board, top, iters, rng) {
+    var used = {}, rest = [], list = [], i, j, W = 0, win = 0, t, sc7 = score7;
+    hole.concat(board).forEach(function (c) { used[c] = 1; });
+    for (i = 0; i < 52; i++) if (!used[i]) rest.push(i);
+    for (i = 0; i < rest.length; i++) for (j = i + 1; j < rest.length; j++) list.push({ h: [rest[i], rest[j]], s: sc7([rest[i], rest[j]].concat(board)), w: 0 });
+    list.sort(function (a, b) { return a.s - b.s; });
+    var cut = Math.floor(list.length * (1 - top)), cum = [];
+    list.forEach(function (x, k) { x.w = k >= cut ? 1 : 0; W += x.w; cum.push(W); });
+    if (W <= 0) return 0.5;
+    if (board.length === 5) { var my = sc7(hole.concat(board)); list.forEach(function (x) { if (x.w > 0) win += x.w * (my > x.s ? 1 : my === x.s ? 0.5 : 0); }); return win / W; }
+    for (t = 0; t < iters; t++) {
+      var r = rng() * W, lo = 0, hi = cum.length - 1, mid; while (lo < hi) { mid = (lo + hi) >> 1; if (cum[mid] >= r) hi = mid; else lo = mid + 1; }
+      var o = list[lo].h, b = board.slice(), c;
+      while (b.length < 5) { c = rest[Math.floor(rng() * rest.length)]; if (c !== o[0] && c !== o[1] && b.indexOf(c) < 0) b.push(c); }
+      var a = sc7(hole.concat(b)), s2 = sc7(o.concat(b)); win += a > s2 ? 1 : a === s2 ? 0.5 : 0;
+    }
+    return win / iters;
+  }
+  function e05eEquity1(hole, board, iters, rng) {
+    var used = {}, rest = [], i, j, t, x, need = 5 - board.length, win = 0, b, a, o;
+    hole.concat(board).forEach(function (c) { used[c] = 1; });
+    for (i = 0; i < 52; i++) if (!used[i]) rest.push(i);
+    for (t = 0; t < iters; t++) {
+      for (i = 0; i < need + 2; i++) { j = i + Math.floor(rng() * (rest.length - i)); x = rest[i]; rest[i] = rest[j]; rest[j] = x; }
+      b = board.concat(rest.slice(2, 2 + need)); a = score7(hole.concat(b)); o = score7([rest[0], rest[1]].concat(b));
+      win += a > o ? 1 : a === o ? 0.5 : 0;
+    }
+    return win / iters;
+  }
+  function e05eSe(p, n) { return Math.sqrt(Math.max(p * (1 - p), 1e-12) / n); }
+  function e05ePool(n0, p0, n1, p1) { return (n0 * p0 + n1 * p1) / (n0 + n1); }
+  function e05ePlanEV(pp, base) { return pp.foEV + pp.reach * (Math.pow(base, pp.callers) * pp.pEnd - pp.spent); }
+  function e05ePlanSe(pp, base, n, river) { if (river) return 0; var d = pp.reach * pp.pEnd * pp.callers * Math.pow(Math.max(base, 1e-12), pp.callers - 1); return Math.abs(d) * e05eSe(base, n); }
+  function e05eH5(m, ctx, pay, e0, why0, eq, ins, L) {
+    var key = pay.e0Key, parts = E05D_PP && pay ? E05D_PP.get(pay) || null : null, p0 = parts && key ? parts[key] : null, hole = ctx.hole, board = ctx.board;
+    if (!p0 || pay.ev[key] == null) return null;
+    var nb = board.length, river = nb === 5, eqDealt = nb === 3, nEq = 500, pot = L.pot, evB = pay.ev[key], evC = pay.ev.check;
+    if (e0.move === 'bet' && nb === 3 && drawShareOnBoard(hole, board) > 0) return { ran: false, why: 'the raise-risk step decides this bet (H8b)' };
+    var seB = e05ePlanSe(p0, p0.base, p0.deals, river), seC = eqDealt ? pot * e05eSe(eq, nEq) : 0, se1 = Math.sqrt(seB * seB + seC * seC), d1 = evB - evC;
+    if (!(se1 > 0 && Math.abs(d1) <= 3 * se1)) return { ran: false, why: se1 > 0 ? 'beyond 3 standard errors' : 'both chances exact' };
+    var sd = (e05cHuSeed(m, ctx) ^ 0x0E05E) | 0, rr = rng32(sd), N1 = E05E_N1;
+    var q2 = river ? null : e05eRangeEq(hole, board, p0.top, N1, rr), e2 = eqDealt ? e05eEquity1(hole, board, N1, rr) : null;
+    var base2 = river ? p0.base : e05ePool(p0.deals, p0.base, N1, q2), eqP = eqDealt ? e05ePool(nEq, eq, N1, e2) : eq;
+    var evB2 = e05ePlanEV(p0, base2), evC2 = eqP * pot, seB2 = e05ePlanSe(p0, base2, p0.deals + N1, river), seC2 = eqDealt ? pot * e05eSe(eqP, nEq + N1) : 0, se2 = Math.sqrt(seB2 * seB2 + seC2 * seC2), d2 = evB2 - evC2;
+    var move2 = evB2 > evC2 ? 'bet' : 'check', close2 = se2 > 0 && Math.abs(d2) <= 3 * se2, dP = river ? null : p0.deals + N1, dE = eqDealt ? nEq + N1 : null;
+    var dl = dE ? dP + ' (the book plan\'s chance) and ' + dE + ' (checking\'s chance)' : dP + ' (the book plan\'s chance; checking\'s chance is counted exactly)';
+    var rec = { form: 'plans', game: 'two-player', ran: true, key: key, river: river, street: nb === 3 ? 'flop' : 'turn', move1: e0.move, rule1: e0.rule, evBook1: evB, evCheck1: evC, base1: p0.base, eq1: eq, seBook1: seB, seCheck1: seC, diff1: d1, se1: se1, close1: true,
+      seed: sd, N1: N1, dealsPlan: dP, dealsEq: dE, eqExact: !eqDealt, q2: q2, eqNew: e2, base2: base2, eq2: eqP, evBook2: evB2, evCheck2: evC2, seBook2: seB2, seCheck2: seC2, diff2: d2, se2: se2,
+      move2: move2, close2: close2, flip: move2 !== e0.move, paired: false, deals: dl,
+      pairing: eqDealt ? 'unpaired: the book plan\'s chance and checking\'s chance are dealt on different deals' : 'checking\'s chance is counted exactly (no error); only the book plan\'s chance is dealt' };
+    var e1 = e0;
+    if (rec.flip) {
+      if (move2 === 'bet') { pay.best = key; pay.why = pay.fold[key] * pot >= 0.5 * evB2 ? 'protect' : 'value'; e1 = { move: 'bet', rule: 'book size', key: key, why: pay.why, top: e0.top }; }
+      else { pay.best = 'check'; pay.why = why0; e1 = { move: 'check', rule: 'sound', key: key, top: e0.top }; }
+    }
+    return { ran: true, e0: e1, rec: rec, post: close2 ? { close: true, form: 'plans', game: 'two-player', move: move2, runner: move2 === 'bet' ? 'check' : 'bet', lean: move2, diff: Math.abs(d2), se: se2, deals: dl, dealsLabel: dl.toUpperCase(), dealsBy: { bet: dP, check: dE }, seed: sd, paired: false } : null };
+  }
+  function e05eOut(h, r) { if (h && h.ran) { r.e05e = h.rec; if (h.rec.close2) { r.postClose = h.post; r.bookSrc = r.bookSrc + ' · ' + e05CloseLabel(h.post.lean, h.post.dealsLabel); } } return r; }
+  /* == END PART == */
   function advise(m, eq, ins, ctx) {
     var a = adviseRaw(m, eq, ins, ctx), L = legal(m), p = L.p, o = 1 - p, amt = 0, post = ins && !ins.pre, book = null;
     a.seat = seatName(m, p);
@@ -1490,6 +1567,9 @@ safe-buffer/index.js:
       if (key !== 'half' && a.pay.ev.half != null && a.pay.size.half) adjH = (1 - d) * a.pay.ev.half + d * (P0 - yFace(P0, S0, a.pay.size.half, 2, 9, 47, null).best);
       a.raiseRisk = { drawShare: d, bet: adjB, check: adjC, half: adjH, page: 'pp.78-82' };
       /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ if (ER1A.on) ER1A.x8 = 'H8b'; /* == END PART == */
+      /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part A: where stage two turned a check into a bet on this flop, the raise-risk step decides that bet as it decides every bet here (on its own figures); the plans' CLOSE (if any) gives way to it. */
+      if (a.e05e) { a.e05e.gaveWay = 'the raise-risk step (H8b)'; if (a.postClose) { a.source = String(a.source || '').split(' · ').filter(function (q05e) { return !/^CALCULATED: THE TWO BEST MOVES ARE WITHIN 3 STANDARD ERRORS/.test(q05e); }).join(' · '); delete a.postClose; } }
+      /* == END PART == */
       var src = ' · BOOK pp.78-82: the bet plan allows for a raise by a strong draw · ESTIMATE: how often he holds one';
       /* == PART: E0 (FNF-89, Guy 26 Nov 2026 "Yes") == rule 3: the half-pot plan is no longer advised after an E0 bet, only the book's size or a check; a check keeps the E0 line */
       if (a.e0) { adjH = null; a.raiseRisk.half = null; src += ' · ' + E0_SOUND; if (adjC >= adjB) a.e0 = 'book size, then checked by the raise-risk step'; }
@@ -1819,8 +1899,12 @@ safe-buffer/index.js:
         ends.push([form === 'jam' ? 'P5' : ri ? 'high' : 'low', E05B_CALLERS[ci], form === 'jam' ? null : E05B_RR[xi], form === 'jam' ? 'none' : fe ? 'high' : 'low', st.w, st.se, A.n[e], cm]); }); }); }); });
       return { wm: wm, se: se, mv: mv, ends: ends, dis: dis, near: near, wmin: ends.length ? wmin : null, wmax: ends.length ? wmax : null, within3: !(Math.abs(wm) > 3 * se), deals: deals };
     }
-    deal(rng32(seed), E05B_N0); J = judge(E05B_N0);
-    if (J.within3 || J.dis > 0 || J.near > 0) { deal(rng32(seed2), E05B_N1); J = judge(E05B_N0 + E05B_N1); }
+    /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B: with o.only05e the sums deal o.only05e.n on PK.rng32(o.only05e.seed) and nothing else (E0.5e's stage two of the raise test's chance on E0.5b's path). Was: deal(rng32(seed), E05B_N0); J = judge(E05B_N0); */
+    if (o.only05e) { deal(rng32(o.only05e.seed), o.only05e.n); J = judge(o.only05e.n); } else { deal(rng32(seed), E05B_N0); J = judge(E05B_N0); }
+    /* == END PART == */
+    /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B: as above (no second stream of the sums' own when o.only05e). Was: if (J.within3 || J.dis > 0 || J.near > 0) { deal(rng32(seed2), E05B_N1); J = judge(E05B_N0 + E05B_N1); } */
+    if (!o.only05e && (J.within3 || J.dis > 0 || J.near > 0)) { deal(rng32(seed2), E05B_N1); J = judge(E05B_N0 + E05B_N1); }
+    /* == END PART == */
     var close = J.within3 || J.dis > 0, mid = 13, nsd = A.nsd[mid], nV = nMid;
     var res = { form: form, row: R.row, dealt: R.dealt, behindR: R.behindR, band: band, bandMid: bMid, bandKind: bandKind, bandRef: bandRef, overLimp: R.overLimp, group: g, factor: { oop: FAC.oop.slice(), ip: FAC.ip.slice() },
       pfKey: pfKey, S: S, Sraw: Sraw, callers: R.callers.slice(), behind: R.behind.slice(), limper: limper, behindAllIn: bAll, useC: useC, useR: useR, c: c, myIn: myIn, potCall: L.pot + c,
@@ -2582,6 +2666,9 @@ safe-buffer/index.js:
   var ER1A_FN = { F1: 'Your cards', F2: 'Position', F3: 'Table size', F4: 'Players in and to act', F5: 'Your stack', F6: 'Pot and price', F7: 'Actions before you', F8: 'Reads of each player', F9: 'Board and draws', F10: 'Street', F11: 'Blinds and how long you can last', F12: "Others' stacks", F13: 'The size of your bet', F14: 'How the others read you', F16: 'How the others are assumed to play', F17: 'Moves the rules allow', F18: 'Rebuy still open', F19: 'Your own later play' };
   var ER1A_BY = ['the sums', 'the push-or-fold table', 'the 5/12 rule', 'the 20-big-blind list', 'the 60% rule', 'the raise test', 'chance against price', 'joint chance against price', "the call's payoff", 'the value of the line (E0.3)', 'a river rule (researched default)', 'the stronger part (river CLOSE)', 'E0 rule: several players', 'E0 rule: no pair of your own', 'the bet plans against checking', 'the draw sums', 'the all-in step', 'a rule: no raise possible', 'a rule: small blind first in'];
   var ER1A_TAGS = { 'sums-raise-first': 'THE SUMS', 'sums-fold-first': 'THE SUMS', 'sums-best': 'THE SUMS', 'sums-close': 'CLOSE', 'short-six-pots': 'BOOK RULE', 'short-third': 'GAME RULE', 'table-push': 'PUSH OR FOLD', 'table-call': 'PUSH OR FOLD', 'rule-5-12': 'GAME RULE', 'jam-list': 'GAME RULE', 'rule-60': 'GAME RULE', 'first-in-no-raise': 'GAME RULE', 'sb-rule-raise': 'GAME RULE', 'sb-first-rule': 'GAME RULE', 'raise-test': 'RAISE TEST', 'price': 'PRICE', 'call-worth': 'THE SUMS', 'payoff': 'THE PAYOFF', 'line': 'THE LINE', 'river-rule': 'RIVER RULE', 'river-close': 'CLOSE', 'e0-several': 'CHECK RULE', 'e0-own-pair': 'CHECK RULE', 'e0-plans': 'BET PLANS', 'draw-raise': 'DRAW SUMS', 'allin-step': 'GAME RULE', 'no-choice': 'NO CHOICE', 'none': 'NO REASON' };
+  /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B: the tag of the CLOSE words before the flop facing a raise */
+  ER1A_TAGS['pre-close'] = 'CLOSE';
+  /* == END PART == */
   /* == PART: E0.5d (FNF-89, Guy 16 Dec 2026 "Go") == Part B: the tag of the CLOSE words after the flop */
   ER1A_TAGS['post-close'] = 'CLOSE';
   /* == END PART == */
@@ -3212,6 +3299,9 @@ safe-buffer/index.js:
       R.M('call', L.call + v.seats[v.you].bet, null, true, null, { picked: pk === 'call' }); R.M('fold', 0, null, true, null, { picked: pk === 'fold' }); R.M('raise', null, null, L.canRaise, L.canRaise ? 'the raise test failed' : 'no raise is possible', { picked: false });
       if (!L.canRaise) R.dirs.F17 = 'not raise (no raise possible)';
     }
+    /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B: the second stage and CLOSE on T3b and T3c (a.e05e3) */
+    if (a.e05e3 && a.e05e3.ran) e05eRecT3(R, a, need, x);
+    /* == END PART == */
     R.model = pfx && pfx.form === 'jam' ? 'the raiser: the push-or-fold table\'s all-in list at this stack' : pfx ? 'the raiser: his strongest 50% of hands (OPENSH.human); the others random hands' : 'random hands';
     /* == PART: E0.5b (FNF-89, Guy 10 Dec 2026 "go") == G6: two or more raises in, the old tests run on deals seeded from the spot: the figures are seeded, L75 and may-differ do not apply */
     if (X.seeded05b) e05bSeededRec(R, 'PK.rng32(seed of the spot ^ 0x3B3B) (E0.5b G6)');
@@ -3753,6 +3843,9 @@ safe-buffer/index.js:
       R.S('the bet plans', 'the book\'s size ' + er1aFmt(wb ? wb.v : 0, 'chips') + ' against checking ' + er1aFmt(wc.v, 'chips') + ': ' + pick0, 'ESTIMATE', 'E0 stop-gap, rule 3 (the plans: the page\'s pay-off calculator)', { decided: true, gives: pick0, src: er1aSrc(R, /^ESTIMATE: how he folds; every player taken as a sound player/), limit: 'L75' });
       R.M('bet', a.move === 'bet' ? a.amount : null, 'w.book', true, null, { picked: pick0 === 'bet' }); R.M('check', 0, 'w.check', true, null, { picked: pick0 === 'check' });
     }
+    /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part A: the second stage and CLOSE in the two-player bet or check (a.e05e) */
+    if (a.e05e && a.e05e.ran) e05eRecH5(R, a, x);
+    /* == END PART == */
     R.S('the book\'s size', 'pot growth over the streets left: ' + (pay.book ? pay.book.why : ''), 'BOOK', 'pp.234-236, 268-269 (sources ledger row 9)', { src: er1aSrc(R, /^BOOK pp\.234-236, 268-269/), row: 'sources ledger row 9' });
     R.S('check against bet', 'bet only if the plan is worth more than checking', 'BOOK', 'pp.50-51 (sources ledger row 10)', { src: er1aSrc(R, /^BOOK pp\.50-51 \(check against bet\)/), row: 'sources ledger row 10' });
     R.model = 'a sound player (E0 rule 1): how often he folds is the game\'s estimate';
@@ -3766,6 +3859,9 @@ safe-buffer/index.js:
     'the bet plans against checking': ['w.book', 'w.check', 'adj.bet', 'adj.check', 'drawShare', 'planBase', 'eqCheck', 'w2.book', 'w2.check', 'planBase2', 'eqCheck2'], 'the draw sums': ['w.raise', 'w.call', 'outs'], 'the all-in step': ['bf.ev', 'chk', 'bf.fold', 'bf.beat', 'bf2.ev', 'chk2', 'bf2.win', 'bf2.beat'],
     /* == END PART == */
     'the sums': ['w.raise', 'w.call', 'w.check', 'w.fold', 'evCall', 'evJam', 'eqR', 'eqC', 'foldShare', 'rangeTop', 'imp.hit'], 'E0 rule: several players': ['others'], 'E0 rule: no pair of your own': [], 'a rule: no raise possible': [], 'a rule: small blind first in': [] };
+    /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B: the raise test and chance against price also read the pooled figures where stage two ran (the ids are absent otherwise) */
+  ER1A_DECIN['the raise test'] = ER1A_DECIN['the raise test'].concat(['e1x2', 'chance2']); ER1A_DECIN['chance against price'] = ER1A_DECIN['chance against price'].concat(['chance2']);
+    /* == END PART == */
   var ER1A_WEAK = { 'FACT': 0, 'RULING': 0, 'BOOK': 1, 'BOOK, APPLIED': 2, 'CALCULATED': 3, 'RESEARCH': 4, 'ESTIMATE': 5 };   // A2.2's order, weakest last (a RULING is taken as given)
   function er1aFinish(R, a, o) {
     // A1/A2.1: a rule applied after the pick that the main words do not already say gets its own clause (6.3 rule-then)
@@ -3949,6 +4045,9 @@ safe-buffer/index.js:
       R.M('raise', null, null, L.canRaise, L.canRaise ? 'the raise test failed' : 'no raise is possible', { picked: false, note: 'decided by the raise test, not valued (L4)' });
       if (!L.canRaise) R.dirs.F17 = 'not raise (no raise possible)';
     }
+    /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B: the second stage and CLOSE on T3b after one raise (a.e05e3) */
+    if (a.e05e3 && a.e05e3.ran) e05eRecT3(R, a, need, X.x);
+    /* == END PART == */
     R.model = sm.form === 'jam' ? 'the raiser: P5\'s solved all-in range; callers by the ruling; the players behind by P5' : 'the raiser: his band by seat; callers by the ruling; the players behind by the behind rule';
     R.L(sm.form === 'jam' ? 'L94' : sm.row === '0' ? 'L99' : sm.overLimp ? 'L97' : 'L90'); R.L('L93'); R.L('L95');
   }
@@ -4050,6 +4149,75 @@ safe-buffer/index.js:
     else if (mv === 'check') er1aW(R, 'allin-step', ['Check. Someone is all in and cannot fold, so the bet is worth about {bf2.ev} against {chk2} for checking.', 'An all-in player cannot fold, so a bet must beat his hand: checking is worth more here.', 'Played against the field this way, betting comes out behind checking.']);
     else er1aW(R, 'allin-step', ['Bet {amount|int}. Even with someone all in, the bet is worth about {bf2.ev} against {chk2} for checking.', 'An all-in player cannot fold, so the bet must beat his hand, and here it still comes out ahead.', 'Played against the field this way, betting comes out ahead of checking.']);
   }
+  /* == END PART == */
+  /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Parts A and B: the record's helpers (stage two and CLOSE on the two-player bet or check, and before the flop facing a raise) */
+  // Parts A and B: stage two and CLOSE in the record (the two-player bet or check: a.e05e; before the flop facing a raise: a.e05e3)
+  PK.E05e = { N1: E05E_N1, h5: e05eH5, rangeEq: e05eRangeEq, equity1: e05eEquity1 };   // read by the tests only
+  var E05E_CUT = 'the cut-off of 3 is the ruling of 22 Nov 2026 18:56 and 19:13';
+  function e05eSeR(p0, n) { return Math.sqrt(Math.max(p0 * (1 - p0), 1e-12) / n); }
+  function e05eRecH5(R, a, x) {
+    var p = a.e05e && a.e05e.ran ? a.e05e : null, F = R.F, step = null; if (!p) return;
+    R.steps.forEach(function (z) { if (z.step === 'the bet plans') step = z; });
+    F('lead1', 'stage one: the book plan minus checking', p.diff1, 'chips', 'ESTIMATE', 'USED', { se: p.se1, note: 'within 3 standard errors at stage one, so stage two dealt more (the engine\'s own errors: ' + (p.eqExact ? 'checking\'s chance is counted exactly on this street, so only the book plan\'s chance carries one' : 'both chances are dealt') + ')' });
+    F('planBase2', 'the book plan\'s base chance, pooled (stage one and stage two)', p.base2, 'share', 'ESTIMATE', 'USED', { kind: 'chance', vs: R.figs.planBase ? R.figs.planBase.vs : 'the hands that stay', deals: p.dealsPlan, se: e05eSeR(p.base2, p.dealsPlan), seeded: true, fmt: 'pct', note: p.N1 + ' more deals on PK.rng32(seed of the two-player spot ^ 0x0E05E)' });
+    if (p.eqExact) F('eqCheck2', 'your chance used for checking, counted exactly (every card to come)', p.eq2, 'share', 'CALCULATED', 'USED', { kind: 'chance', vs: 'one random hand', se: 0, seeded: true, fmt: 'pct', note: 'the coach\'s chance on this street is counted exactly (PK.equity counts the turn and the river exactly at 300 deals or more), so it is not dealt again' });
+    else F('eqCheck2', 'your chance used for checking, pooled (stage one and stage two)', p.eq2, 'share', 'ESTIMATE', 'USED', { kind: 'chance', vs: 'one random hand', deals: p.dealsEq, se: e05eSeR(p.eq2, p.dealsEq), seeded: true, fmt: 'pct', note: p.N1 + ' more deals on PK.rng32(seed of the two-player spot ^ 0x0E05E)' });
+    F('w2.book', 'the book\'s size: the plan\'s worth, pooled (stage two)', p.evBook2, 'chips', 'ESTIMATE', 'USED', { kind: 'worth', vs: 'the other player as a sound player: how often he folds, and your chance against the hands that stay', se: p.seBook2, deals: p.dealsPlan, seeded: true });
+    F('w2.check', 'checking: its worth, pooled (stage two)', p.evCheck2, 'chips', 'ESTIMATE', 'USED', { kind: 'worth', vs: 'your chance against one random hand', se: p.seCheck2, deals: p.dealsEq, seeded: true });
+    F('deals2', 'deals of the book plan\'s chance, stage one and stage two', p.dealsPlan, 'deals', 'FACT', 'USED', { fmt: 'int' });
+    if (p.dealsEq) F('deals2c', 'deals of your chance for checking, stage one and stage two', p.dealsEq, 'deals', 'FACT', 'USED', { fmt: 'int' });
+    var what = p.eqExact ? 'the book plan\'s chance (checking\'s chance is counted exactly on this street)' : 'each chance';
+    R.S('stage two', 'stage one put the book plan ' + er1aFmt(p.diff1, 'chips') + ' against checking, within 3 standard errors (' + er1aR(p.se1, 1) + '): ' + p.N1 + ' more deals of ' + what + ' on a stream seeded from the spot, pooled: the book plan ' + er1aFmt(p.evBook2, 'chips') + ', checking ' + er1aFmt(p.evCheck2, 'chips') + ' (standard error of the difference ' + er1aR(p.se2, 1) + '): ' + p.move2 + (x === 'H8b' ? '; the bet then went to the raise-risk step, which decided it (exit H8b), so no CLOSE is given' : '') + '; ' + p.pairing,
+      'CALCULATED', 'E0.5e Part A (stage two); ' + E05E_CUT + '; ' + p.pairing, { acted: true });
+    if (x === 'H8b') return;
+    R.pick = p.move2; R.margin = { v: p.diff2, unit: 'chips', se: p.se2, note: 'stage two, pooled: the book plan minus checking; ' + (p.eqExact ? 'checking exact' : 'unpaired errors') };
+    if (step) { step.says = 'the book\'s size ' + er1aFmt(p.evBook2, 'chips') + ' against checking ' + er1aFmt(p.evCheck2, 'chips') + ' after stage two: ' + p.move2; step.gives = p.move2; }
+    R.moves.forEach(function (mm) { if (mm.move === 'bet' || mm.move === 'check') mm.picked = mm.move === p.move2; if (mm.move === 'bet') { mm.to = a.move === 'bet' ? a.amount : null; mm.worth = 'w2.book'; } if (mm.move === 'check') mm.worth = 'w2.check'; });
+    var ING = { bet: 'betting', check: 'checking' }, mv = p.move2, run = mv === 'bet' ? 'check' : 'bet', pf = mv === 'bet' ? 'w2.book' : 'w2.check', rf = mv === 'bet' ? 'w2.check' : 'w2.book';
+    if (p.close2) {
+      R.close = { close: true, lean: mv, cut: 3, deals: p.deals, dealsBy: { bet: p.dealsPlan, check: p.dealsEq }, se: p.se2, diff: Math.abs(p.diff2), ruling: '22 Nov 2026 18:56 and 19:13' }; R.closeNote = null;
+      F('lead2', mv + ' over ' + run + ', pooled (stage two)', Math.abs(p.diff2), 'chips', 'ESTIMATE', 'USED', { se: p.se2 });
+      F('se32', 'three standard errors of the lead', 3 * p.se2, 'chips', 'CALCULATED', 'USED', { fmt: 'whole' });
+      R.leadFig = 'lead2';
+      er1aW(R, 'post-close', ['Close. ' + ING[mv].charAt(0).toUpperCase() + ING[mv].slice(1) + ' and ' + ING[run] + ' are worth about the same in the sums ({' + pf + '} against {' + rf + '}); the coach leans ' + mv + '.',
+        'Close: the gap of {lead2|whole} chips is inside the measuring error ({se32|whole}). Either is fine; the coach leans ' + mv + '.',
+        (p.eqExact ? 'After {deals2|int} deals of the book plan\'s chance (checking\'s chance is counted exactly), the sums' : 'After {deals2|int} deals of the book plan\'s chance and {deals2c|int} of checking\'s, the sums') + ' cannot tell ' + ING[mv] + ' from ' + ING[run] + ' here. Leaning ' + mv + '.']);
+      R.S('close test', 'the two best moves are within 3 standard errors after ' + p.deals + ' deals: CLOSE, leaning ' + mv, 'CALCULATED', 'E0.5e Part A; ' + E05E_CUT, { src: er1aSrc(R, /^CALCULATED: THE TWO BEST MOVES ARE WITHIN 3 STANDARD ERRORS/) });
+      return;
+    }
+    R.S('close test', 'after stage two the lead is ' + er1aR(Math.abs(p.diff2) / (p.se2 || 1e-9), 1) + ' standard errors: not CLOSE', 'RULING', '22 Nov 2026 18:56 and 19:13');
+    er1aW(R, 'e0-plans', [mv === 'bet' ? 'Bet {amount|int}. In the sums, after {deals2|int} deals, betting the book\'s size is worth about {w2.book} chips, checking about {w2.check}.' : 'Check. In the sums, after {deals2|int} deals, checking is worth about {w2.check}, betting the book\'s size about {w2.book}.',
+      'Over the streets left, the sums value the book\'s bets at {w2.book} chips against {w2.check} for checking.', 'How often he folds is the game\'s estimate (a sound player\'s share).']);
+  }
+  function e05eRecT3(R, a, need, x) {   // kept short: the record's size is capped (X10)
+    var p = a.e05e3 && a.e05e3.ran ? a.e05e3 : null, F = R.F; if (!p) return;
+    var reC = p.dealtJoint || p.dealtSums || (p.dealtEq && p.path === 'seeded' && !p.joint), pct = function (q) { return Math.round(q * 1000) / 10 + '%'; };
+    if (p.dealtEq && p.form === 'T3b') F('e1x2', 'the strength figure, pooled', p.e1b, 'share', 'ESTIMATE', 'USED', { kind: 'chance', vs: R.figs.e1 && R.figs.e1.vs ? R.figs.e1.vs : p.nOpp + ' random hand' + (p.nOpp > 1 ? 's' : ''), deals: p.dealsE1, se: p.seE1b, seeded: true, fmt: 'pct' });
+    if (reC) F('chance2', 'your chance, pooled', p.eqc2, 'share', 'ESTIMATE', 'USED', { kind: 'chance', vs: R.figs.chance && R.figs.chance.vs ? R.figs.chance.vs : 'the hands of stage one\'s chance', deals: p.dealsC, se: p.seC2, seeded: true, fmt: 'pct' });
+    F('deals2', 'deals of what decides, pooled', p.dealsBind, 'deals', 'FACT', 'USED', { fmt: 'int' });
+    var cv = reC ? 'chance2' : 'chance', ev = p.form === 'T3b' && p.dealtEq ? 'e1x2' : 'e1';
+    var says2 = 'pooled after ' + p.dealsBind + ' deals: ' + (p.form === 'T3b' ? 'strength ' + pct(p.e1b) + ', chance ' + pct(p.eqc2) + ' (needs ' + pct(p.lineC) + ')' : 'chance ' + pct(p.eqc2) + ' against ' + pct(need)) + ': ' + p.move2;
+    R.moves.forEach(function (mm) { if (mm.move === 'raise' || mm.move === 'call' || mm.move === 'fold') mm.picked = mm.move === p.move2; });
+    R.steps.forEach(function (z) { if (z.decided && z.gives && z.gives !== p.move2) { z.gives = p.move2; z.says = String(z.says || '') + ' (stage one); after stage two: ' + p.move2; } });   // fix round A1.1 (R1): the deciding step gives the pooled move
+    R.pick = p.move2;
+    if (x === 'T3b') R.margin = { v: er1aR(Math.min(p.e1b - 0.72, p.eqc2 - p.lineC) * 100, 4), unit: 'points', parts: { strength: er1aR((p.e1b - 0.72) * 100, 4), chance: er1aR((p.eqc2 - p.lineC) * 100, 4) }, se: er1aR(p.se2 * 100, 4), note: 'stage two' };
+    else if (p.form === 'T3c') R.margin = { v: er1aR((p.eqc2 - need) * 100, 4), unit: 'points', se: er1aR(p.seC2 * 100, 4), note: 'stage two' };
+    var ING = { raise: 'raising', call: 'calling', fold: 'folding' }, mv = p.move2, run = p.runner;
+    if (p.close2) {
+      R.close = { close: true, lean: mv, cut: 3, deals: p.dealsBind, se: p.se2, diff: p.diff2, ruling: '22 Nov 2026 18:56 and 19:13' }; R.closeNote = null; R.runner = run;
+      F('lead2', 'distance from the line, pooled', p.diff2, 'share', 'ESTIMATE', 'USED', { se: p.se2, fmt: 'pct' }); R.leadFig = 'lead2';
+      er1aW(R, 'pre-close', ['Close. ' + ING[mv].charAt(0).toUpperCase() + ING[mv].slice(1) + ' and ' + ING[run] + ' are hard to tell apart here: the figure that decides is within the measuring error of its line; the coach leans ' + mv + '.',
+        'Close: the gap of {lead2|pct} is inside the measuring error. Either is fine; the coach leans ' + mv + '.', 'After {deals2|int} deals the game cannot tell ' + ING[mv] + ' from ' + ING[run] + ' here. Leaning ' + mv + '.']);
+      R.S('stage two', says2 + '; within 3 standard errors: CLOSE', 'CALCULATED', 'E0.5e Part B; ruling 22 Nov 2026 18:56 and 19:13; ' + p.pairing, { acted: true, src: er1aSrc(R, /^CALCULATED: THE TWO BEST MOVES ARE WITHIN 3 STANDARD ERRORS/) });
+      return;
+    }
+    R.closeNote = 'stage two: beyond 3 standard errors (E0.5e)';
+    R.S('stage two', says2 + '; ' + er1aR(Math.abs(p.diff2) / (p.se2 || 1e-9), 1) + ' standard errors: not CLOSE', 'CALCULATED', 'E0.5e Part B; ruling 22 Nov 2026 18:56 and 19:13; ' + p.pairing, { acted: true });
+    if (x === 'T3b') er1aW(R, 'raise-test', ['Raise. Your hand passed the game\'s own raise test: its strength figure {' + ev + '|pct} (it needs {line72|pct}), and {' + cv + '|pct} against a price of {price|pct}.',
+      'The game raises when its strength figure is {line72|pct} or over and your chance is at least {line20|int} points over the price. Yours, after {deals2|int} deals: {' + ev + '|pct}, {' + cv + '|pct} against {price|pct}.', 'When to raise is the game\'s own rule of thumb (an estimate).']);
+    else if (x === 'T3c' && p.form === 'T3c') er1aW(R, 'price', [mv === 'call' ? 'Call: your chance, {' + cv + '|pct}, is at least the price, {price|pct}.' : 'Fold: your chance, {' + cv + '|pct}, is below the price, {price|pct}.', 'You need to win {price|pct} of the time to call. Your chance, after {deals2|int} deals, is {' + cv + '|pct}.', R.form === 'T3c-jam' ? 'His hands are the push-or-fold table\'s all-in list at this stack.' : R.form === 'T3c-range' ? 'His raising hands are the game\'s estimate: his strongest {rangeTop|pct}.' : 'The chance is against random hands: the game reads no range here (an estimate).']);
+  }
+  // (the end of E0.5e's record helpers)
   /* == END PART == */
   function e05cTxt(s) { return typeof s !== 'string' ? s : s.replace(/dealt from the page's running random numbers/g, 'dealt on numbers seeded from the spot (E0.5c)').replace(/of the page's running random numbers/g, 'seeded from the spot').replace(/the page's running random numbers( \(ui\.rng2\))?/g, 'numbers seeded from the spot (E0.5c)').replace(/,? on dealt chances \(limit L75\)/g, ', on deals seeded from the spot').replace(/;? ?\(?limit L75\)?/g, '').replace(/\(the page's own deal\)/g, '(the coach\'s own deal, seeded from the spot: E0.5c)'); }
   function e05cSeededRec(R, seed, how) {
@@ -4458,11 +4626,17 @@ safe-buffer/index.js:
     if (ER1T.on) { ER1T.co.eq0 = eq; ER1T.co.e1 = e1; ER1T.co.need = need; ER1T.co.faced = L.call > v.bb; ER1T.e05b = sm; }
     var rz = L.canRaise && e1 >= 0.72 && eq != null && eq >= need + 0.2;
     if (ER1T.on) { ER1T.co.rz0 = rz; ER1T.co.eqc = eq; ER1T.co.rz = rz; }
+    /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B (FNF-227): T3b on E0.5b's path: a part of the raise test within 3 standard errors of its line is dealt again (e1 and the sums' showdown chance); a raise the pooled test no longer passes is the sums' answer (exit T3s), as when the test fails at stage one. */
+    var s305e = rz ? e05eT3(v, hole, { kind: 'T3b', path: 'e05b', need: need, nOpp: sm.nOpp || nOpp, e1: e1, eqc: eq, sm: sm }) : null; if (s305e && s305e.ran && s305e.rec.flip) rz = false;
+    /* == END PART == */
     var adv = er1tX(rz ? 'T3b' : 'T3s', rz ? { move: 'raise', size: 'big', need: need } : { move: sm.move, need: need });
     tagAdvice(v, adv, null, 0);
     adv.facedRaise = L.call > 0 && v.nRaise >= 1;
     adv.source = rz ? PK.adviceSource(adv, false) : PK.E05b.source(sm);
     adv.preClose = rz ? null : sm.cl;
+    /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B: the stages, and CLOSE as E0.5a's (adv.preClose and its label) */
+    if (s305e && s305e.ran) { adv.e05e3 = s305e.rec; if (s305e.rec.close2) { adv.preClose = s305e.pre; adv.source = String(adv.source || '').split(' · ').filter(function (q05e) { return !/^CALCULATED: THE TWO BEST MOVES ARE WITHIN 3 STANDARD ERRORS/.test(q05e); }).join(' · ') + ' · ' + PK.E05a.closeLabel(s305e.pre.lean, s305e.pre.dealsLabel); } }
+    /* == END PART == */
     adv.pre3 = { evCall: sm.wm, se: sm.se, deals: sm.deals, seed: sm.seed, form: sm.form, row: sm.row, band: sm.band, ends: sm.ends, split: sm.terms, chance: sm.chance, e1: e1, close: sm.close, capHits: sm.capHits, missKeys: sm.missKeys };
     return { eq: eq, e1: e1, ins: ins, adv: adv, nOpp: nOpp, read: null, nuts: nutsOf(v, hole) };
   }
@@ -4550,6 +4724,9 @@ safe-buffer/index.js:
     if (v.board.length === 0 && v.L.cur > v.bb && v.L.call > 0 && v.agg >= 0 && v.agg !== v.you) { if (e05bWhich(v) === 'sums') return e05bCoach(v); rng = PK.rng32((e05Seed(v, v.seats[v.you].cards) ^ 0x3B3B) | 0); if (ER1T.on) ER1T.seeded05b = true; }
     /* == END PART == */
     var hole = v.seats[v.you].cards, nOpp = Math.max(1, v.nAlive - 1), eq = equityN(hole, v.board, nOpp, iters || 400, rng);
+    /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B: the dealt chance against random hands and its deals, before a range read replaces eq */
+    var eq05e = eq, n05e = iters || 400, pfx05e = null;
+    /* == END PART == */
     var e1 = Math.pow(eq, 1 / nOpp), ins = PK.insight(hole, v.board), L = v.L, need = L.call > 0 ? L.call / (L.pot + L.call) : 0, adv;
     /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ if (ER1T.on) { ER1T.co.eq0 = eq; ER1T.co.e1 = e1; ER1T.co.need = need; } /* == END PART == */
     // BEFORE THE FLOP, FACING A RAISE, nothing here is from the book: the win chance to the end is set against the price, trimmed by
@@ -4565,6 +4742,9 @@ safe-buffer/index.js:
         var codesF = allF ? PK.bandCodes('jam', Math.min(SF, 50)) : PK.topCodes(/* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == change 4: his raising hands as a person's (was OPENSH[rs.lvl]) */ PK.OPENSH.human /* == END PART == */);
         eqc = PK.preJointEq(hole, PK.rangeCombos(codesF, hole), nOpp - 1, 300, rng); eq = eqc;   /* v15.1 M2: one joint deal, never a product */
         pfx = { band: null, src: 'BOOK p.59, pp.134-135 (EQUITY AGAINST HIS RANGE, CARD REMOVAL) · ESTIMATE: HIS RAISING HANDS' };
+        /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B: the hands the joint chance was dealt against */
+        pfx05e = { form: allF ? 'jam' : 'range', codes: codesF };
+        /* == END PART == */
       }
       /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ if (ER1T.on && pfx) ER1T.co.pfx = { band: pfx.band, SF: SF, allF: allF, form: pfx.band != null ? 'band' : allF ? 'jam' : 'range' }; /* == END PART == */
     }
@@ -4658,6 +4838,11 @@ safe-buffer/index.js:
       else adv = /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ er1tX(post ? 'T4e' : 'T3c', /* == END PART == */ { move: eqc >= need ? 'call' : 'fold', need: need } /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ ) /* == END PART == */;
       if (e01) adv.e01 = e01;   /* E0.1 */
       /* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == */ if (e02) { adv.e02 = e02; if (rz) e02.move = 'raise'; } /* == END PART == */
+      /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B (FNF-227): before the flop, T3b (the raise test) and T3c (chance against price): stage one as before; a part within 3 standard errors of its line is dealt again and the pooled figures decide (e05eT3). A raise the pooled test no longer passes is T3c's answer (exit T3c). */
+      var s305e = null;
+      if (!post && (rz || (!pay && !(pfx && pfx.band != null)))) { s305e = e05eT3(v, hole, { kind: rz ? 'T3b' : 'T3c', path: 'seeded', need: need, nOpp: nOpp, eqRaw: eq05e, nEq: n05e, e1: e1, eqc: eqc, trim: faced ? 0.85 : 1, pfx: pfx05e });
+        if (s305e.ran) { if (s305e.rec.flip) { if (rz) adv = er1tX('T3c', { move: s305e.rec.move2, need: need }); else adv.move = s305e.rec.move2; } adv.e05e3 = s305e.rec; } }
+      /* == END PART == */
     } else if (!L.canRaise) adv = /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ er1tX('T5a', /* == END PART == */ { move: 'check', need: 0 } /* == PART: ER1a (FNF-222, FNF-89, Guy 11 Dec 2026 "go ahead") == */ ) /* == END PART == */;
     else if (post && models.length) {
       var deep = 0; for (i = 0; i < v.seats.length; i++) if (i !== v.you && v.seats[i].inHand && !v.seats[i].folded) deep = Math.max(deep, v.seats[i].stack);
@@ -4696,6 +4881,9 @@ safe-buffer/index.js:
     /* == END PART == */
     if (pfx && (adv.move === 'call' || adv.move === 'fold')) adv.source = pfx.src;   /* v15 */
     if (adv.pay && adv.pay.riverPlan && (adv.move === 'call' || adv.move === 'fold')) adv.source = 'BOOK pp.51-54, 249, 362 (NEXT CARD PRICE, RIVER PAID AS A BALANCED CALLER) · ' + adv.pay.riverPlan + ' · ESTIMATE: HIS BETTING HANDS';
+    /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B: CLOSE before the flop facing a raise, shown as E0.5a's (adv.preClose and its label) */
+    if (adv.e05e3 && adv.e05e3.close2 && s305e && s305e.pre) { adv.preClose = s305e.pre; adv.source += ' · ' + PK.E05a.closeLabel(s305e.pre.lean, s305e.pre.dealsLabel); }
+    /* == END PART == */
     /* == PART: E0.2 (FNF-182, FNF-184, Guy 9 Dec 2026 "go") == the labels of the reading, an ESTIMATE first so the page shows its badge */ if (adv.e02) adv.source = PK.E02.source(adv, adv.e02); /* == END PART == */
     return { eq: eq, e1: e1, ins: ins, adv: adv, nOpp: nOpp, read: read, nuts: nutsOf(v, hole) };
   }
@@ -4846,6 +5034,67 @@ safe-buffer/index.js:
   if (PK.E05d) { PK.E05d.rangeEq = e05dRangeEq; PK.E05d.equityN = e05dEquityN; PK.E05d.cap = e05dCap; PK.E05d.N1 = E05D_N1; PK.E05d.t5b = e05dT5b; PK.E05d.t5c = e05dT5c; }   // read by the tests only
   /* == END PART == */
   /* == PART: E0.5c (FNF-89, Guy 13 Dec 2026 "go") == Part D: the table spot's seed: E0.5a's e05Seed list (pot, call, pot after, each seat's chips in and behind or -1, button, blinds' seats and sizes, your seat) plus the board, the last raiser, the number of raises and the street */
+  /* == PART: E0.5e (FNF-89, FNF-227, Guy 16 Dec 2026 "yes") == Part B (FNF-227): the second stage before the flop facing a raise */
+  // Part B: stage two before the flop facing a raise (T3b, the raise test; T3c, chance against price), as E0.5d Part B gave T5b. Stage one is the decision as
+  // before. Every figure that decides is dealt: the chance against random hands (equityN, 400 deals; e1 is its nOpp-th root, and T3c-random's chance is it,
+  // trimmed by 0.85 facing a raise: not exact, so it is treated here), the joint chance against his raising hands or his all-in hands (preJointEq, 300 deals),
+  // and on E0.5b's path the raise test's e1 (400 deals seeded ^ 0x51ED) and the sums' showdown chance. A condition within 3 of its own standard errors of its
+  // line is dealt E05E_N1T times more on PK.rng32(E0.5c's spot seed ^ 0x0E05E3) (the sums' chance on PK.rng32(that seed ^ 0x5B)), pooled, and judged again with
+  // the same rule. The raise test passes only if both parts pass: a raise is CLOSE if a part that passes is within 3 standard errors after pooling; no raise
+  // is CLOSE if every part that fails is. The thresholds 0.72 and 0.2 are the game's own rule of thumb, unchanged. Errors unpaired except where both parts
+  // come from one deal (no range read: e1 and the chance are the same dealt chance), which the record says.
+  var E05E_N1T = 1600;
+  // PK.preJointEq (and PK.preRangeEq when k is 0), line for line, each hand scored by PK.score7 (the same order and ties)
+  function e05eJointEq(hole, combos, k, iters, rng) {
+    if (!combos.length) return 0.5; var t, win = 0, o, b, u, c, a, s, q, h, top, tie, sc7 = PK.score7;
+    for (t = 0; t < iters; t++) {
+      o = combos[Math.floor(rng() * combos.length)]; u = {}; u[hole[0]] = u[hole[1]] = u[o[0]] = u[o[1]] = 1; b = []; h = [];
+      if (k) while (h.length < 2 * k) { c = Math.floor(rng() * 52); if (!u[c]) { u[c] = 1; h.push(c); } }
+      while (b.length < 5) { c = Math.floor(rng() * 52); if (!u[c]) { u[c] = 1; b.push(c); } }
+      a = sc7(hole.concat(b)); top = sc7(o.concat(b)); tie = 1;
+      if (!k) { win += a > top ? 1 : a === top ? 0.5 : 0; continue; }
+      for (q = 0; q < k; q++) { s = sc7([h[2 * q], h[2 * q + 1]].concat(b)); if (s > top) { top = s; tie = 1; } else if (s === top) tie++; }
+      win += a > top ? 1 : a === top ? 1 / (tie + 1) : 0;
+    }
+    return win / iters;
+  }
+  function e05eSeT(p, n) { return Math.sqrt(Math.max(p * (1 - p), 1e-12) / n); }
+  function e05eSeE1(eqRaw, nOpp, n) { return (1 / nOpp) * Math.pow(Math.max(eqRaw, 1e-9), 1 / nOpp - 1) * e05eSeT(eqRaw, n); }
+  // o: { kind: 'T3b' | 'T3c', path: 'seeded' | 'e05b', need, nOpp, eqRaw, nEq, e1, eqc, trim (seeded, no range read), pfx (seeded: { form, codes }), sm (e05b: the sums) }
+  function e05eT3(v, hole, o) {
+    var need = o.need, nOpp = o.nOpp, N1 = E05E_N1T, lineC = o.kind === 'T3b' ? need + 0.2 : need, joint = o.path === 'seeded' && !!o.pfx;
+    var e1Raw = o.path === 'e05b' ? o.sm.e1raw : o.eqRaw, nE1 = o.path === 'e05b' ? 400 : o.nEq, cN = o.path === 'e05b' ? o.sm.nShow : joint ? 300 : o.nEq;
+    if (o.path === 'e05b' && !(cN > 0)) return { ran: false, why: 'no showdown deals at the middle end' };
+    var seE1 = e05eSeE1(e1Raw, nOpp, nE1), seC = joint || o.path === 'e05b' ? e05eSeT(o.eqc, cN) : o.trim * e05eSeT(o.eqRaw, o.nEq);
+    var z1 = o.kind === 'T3b' ? (o.e1 - 0.72) / seE1 : null, z2 = (o.eqc - lineC) / seC, w1 = z1 != null && Math.abs(z1) <= 3, w2 = Math.abs(z2) <= 3;
+    if (!w1 && !w2) return { ran: false, why: 'beyond 3 standard errors' };
+    var sd = (e05cSeed(v) ^ 0x0E05E3) | 0, rr = PK.rng32(sd), dealEq = w1 || (w2 && !joint && o.path === 'seeded'), dealJ = w2 && joint, dealS = w2 && o.path === 'e05b';
+    var eqNew = null, e1Raw2 = e1Raw, nE1b = nE1, eqc2 = o.eqc, cN2 = cN, jNew = null, sNew = null, sN = 0;
+    if (dealEq) { eqNew = e05dEquityN(hole, [], nOpp, N1, rr); e1Raw2 = (nE1 * e1Raw + N1 * eqNew) / (nE1 + N1); nE1b = nE1 + N1; if (o.path === 'seeded' && !joint) { eqc2 = o.trim * e1Raw2; cN2 = nE1b; } }
+    if (dealJ) { jNew = e05eJointEq(hole, PK.rangeCombos(o.pfx.codes, hole), nOpp - 1, N1, rr); eqc2 = (cN * o.eqc + N1 * jNew) / (cN + N1); cN2 = cN + N1; }
+    if (dealS) { var s2 = PK.E05b.sums({ v: v, hole: hole, raiseTest: false, only05e: { seed: (sd ^ 0x5B) | 0, n: N1 } }); sN = s2.nShow || 0; sNew = s2.chance; if (sN > 0) { eqc2 = (cN * o.eqc + sN * sNew) / (cN + sN); cN2 = cN + sN; } }
+    var e1b = Math.pow(e1Raw2, 1 / nOpp), seE1b = e05eSeE1(e1Raw2, nOpp, nE1b), seC2 = joint || o.path === 'e05b' ? e05eSeT(eqc2, cN2) : o.trim * e05eSeT(e1Raw2, cN2);
+    var y1 = o.kind === 'T3b' ? (e1b - 0.72) / seE1b : null, y2 = (eqc2 - lineC) / seC2, move2, close2, lean, runner, diff, se;
+    if (o.kind === 'T3b') {
+      var raise2 = e1b >= 0.72 && eqc2 >= lineC, parts = [{ z: y1, d: e1b - 0.72, se: seE1b, ok: e1b >= 0.72 }, { z: y2, d: eqc2 - lineC, se: seC2, ok: eqc2 >= lineC }], bind;
+      if (raise2) { bind = Math.abs(y1) <= Math.abs(y2) ? parts[0] : parts[1]; close2 = Math.abs(bind.z) <= 3; }
+      else { var fl = parts.filter(function (p) { return !p.ok; }); close2 = fl.every(function (p) { return Math.abs(p.z) <= 3; }); bind = fl.length === 1 ? fl[0] : (Math.abs(fl[0].z) >= Math.abs(fl[1].z) ? fl[0] : fl[1]); }
+      move2 = raise2 ? 'raise' : o.path === 'e05b' ? o.sm.move : (eqc2 >= need ? 'call' : 'fold'); runner = raise2 ? (o.path === 'e05b' ? o.sm.move : (eqc2 >= need ? 'call' : 'fold')) : 'raise'; diff = Math.abs(bind.d); se = bind.se;
+    } else { move2 = eqc2 >= need ? 'call' : 'fold'; runner = move2 === 'call' ? 'fold' : 'call'; close2 = Math.abs(y2) <= 3; diff = Math.abs(eqc2 - need); se = seC2; }
+    lean = move2; var dB = o.kind === 'T3b' && typeof bind !== 'undefined' && bind === parts[0] ? nE1b : cN2;   // the deals of the part that decides CLOSE (for the label: a number, as E0.5a's)
+    var what = o.path === 'e05b' ? 'your showdown chance in the sums' : joint ? 'your chance against his ' + (o.pfx.form === 'jam' ? 'all-in' : 'raising') + ' hands' : 'your chance against ' + nOpp + ' random hand' + (nOpp > 1 ? 's' : ''), dl = [];
+    if (dealEq && (o.path === 'e05b' || joint)) dl.push(nE1b + ' (the strength figure\'s chance against ' + nOpp + ' random hand' + (nOpp > 1 ? 's' : '') + ')');
+    if (dealEq && !joint && o.path === 'seeded') dl.push(nE1b + ' (' + what + (o.kind === 'T3b' ? ', for both parts of the raise test' : '') + ')');
+    if (dealJ || dealS) dl.push(cN2 + ' (' + what + ')');
+    var dls = dl.join(' and '), move1 = o.kind === 'T3b' ? 'raise' : (o.eqc >= need ? 'call' : 'fold');
+    var rec = { form: o.kind, path: o.path, joint: joint, ran: true, move1: move1, line: o.kind === 'T3b' ? 'need + 0.2 (and 0.72 for e1)' : 'need', need: need, lineC: lineC, e1: o.e1, seE1: seE1, z1: z1, eqc: o.eqc, seC: seC, z2: z2, w1: w1, w2: w2,
+      seed: sd, N1: N1, dealtEq: dealEq, dealtJoint: dealJ, dealtSums: dealS, eqNew: eqNew, jointNew: jNew, sumsNew: sNew, sumsShow: sN, e1b: e1b, e1Raw2: e1Raw2, dealsE1: nE1b, seE1b: seE1b, y1: y1, eqc2: eqc2, dealsC: cN2, seC2: seC2, y2: y2,
+      move2: move2, runner: runner, close2: close2, flip: move2 !== move1, diff2: diff, se2: se, deals: dls, dealsBind: dB, trim: o.trim, nOpp: nOpp,
+      paired: !joint && o.path === 'seeded' && o.kind === 'T3b', pairing: o.kind === 'T3c' ? 'one figure' : !joint && o.path === 'seeded' ? 'paired: both parts from one deal' : 'unpaired' };
+    return { ran: true, rec: rec, pre: close2 ? { close: true, form: o.kind, move: move2, runner: runner, lean: lean, diff: diff, se: se, deals: dB, dealsText: dls, dealsLabel: String(dB), seed: sd, paired: rec.paired } : null };
+  }
+  if (PK.E05e) { PK.E05e.t3 = e05eT3; PK.E05e.jointEq = e05eJointEq; PK.E05e.N1T = E05E_N1T; }   // read by the tests only
+  /* == END PART == */
   function e05cSeed(v) { var L = v.L, nums = [v.pot, L.call, L.pot]; v.seats.forEach(function (x) { if (x.inHand && !x.folded) nums.push(x.bet, x.stack); else nums.push(-1); }); nums.push(v.button, v.sbSeat, v.bbSeat, v.sb, v.bb, v.you, v.agg, v.nRaise, v.board.length); return PK.E02.seed(v.seats[v.you].cards, v.board, nums); }
   /* == END PART == */
   /* R-21 mend for the coach (test copy, 6 Dec 2026): the pot used for your price counts from each player no more than you can put in yourself */
@@ -4962,7 +5211,7 @@ safe-buffer/index.js:
 'use strict';
 var PK=window.PK;
 /* == PART: version and edition storage prefix (v14) == */
-var VERSION='16.61';
+var VERSION='16.62';
 /* the build sets window.PK_EDITION ('main' or 'test'); main keeps the old prefix so existing players keep their records; anything else gets the test prefix (no copying from main) */
 var PFX=window.PK_EDITION==='main'?'pk_':'pk'+'t_';
 function SK(name){return PFX+name}
