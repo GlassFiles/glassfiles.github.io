@@ -109,7 +109,7 @@ body[data-look=paper]{--bg:#f4f1ea;--panel:#ffffff;--ink:#1c2430;--muted:#5d6673
 <body data-look="slate">
 <div id="app"></div>
 <script>
-var TT = {VERSION: '1.0', EDITION: 'test', PREFIX: 'tt1t_'};
+var TT = {VERSION: '1.0.1', EDITION: 'test', PREFIX: 'tt1t_'};
 /* == PART: content == */
 /* The 144 facts of the 1 to 12 tables, held as 78 facts with turnarounds counted once (7x8 is 8x7).
    Number categories are the spec's (16 Dec 2026), word for word: 1 Easy, 2 Easy, 3 Medium, 4 Medium,
@@ -336,6 +336,19 @@ if (typeof module !== 'undefined') module.exports = TT;
   TT.hush = function () { if (can) try { window.speechSynthesis.cancel(); } catch (e) {} };
   TT.sumWords = function (a, b) { return a + ' times ' + b; };
 })(TT);
+
+/* == PART: usage tracker == */
+/* GoatCounter, account glassfiles, as the other games use (DES-673). Counted: page opens (by the counter itself), and rounds
+   started and finished by kind (place, try, test, review). No names, no answers, no scores, no cookies; nothing else leaves the device.
+   The test edition sends under times-tables/test/, the main edition under times-tables/, so the daily report keeps them apart
+   (asked 17 Dec 2026: "if there are test versions we shud monitor usage of all the test versions too").
+   GoatCounter ignores localhost and private networks; a page with no counter loaded counts nothing and carries on. */
+TT.count = function (what) {
+  try {
+    var g = window.goatcounter;
+    if (g && g.count) g.count({ path: 'times-tables/' + (TT.EDITION === 'test' ? 'test/' : '') + what, title: what, event: true });
+  } catch (e) {}
+};
 
 /* == PART: screens == */
 (function (TT) {
@@ -581,6 +594,7 @@ if (typeof module !== 'undefined') module.exports = TT;
 
   /* ---------- a round of questions ---------- */
   function startRound(mode, n, mixed) {
+    TT.count('round-start/' + mode);
     var q;
     if (mode === 'place') q = TT.placementQs();
     else if (mode === 'review') q = TT.dueKeys(A.d.facts, today()).map(function (k) { var x = TT.parse(k); return Math.random() < 0.5 ? x : [x[1], x[0]]; });
@@ -623,6 +637,7 @@ if (typeof module !== 'undefined') module.exports = TT;
     clearTimeout(A.timer);
     s.right = false; s.miss = false; s.typed = ''; s.i++; s.t0 = Date.now();
     if (s.i >= s.q.length) {
+      TT.count('round-end/' + s.mode);
       if (s.mode === 'place') A.d.place.push({ day: today(), res: s.res });
       if (s.mode === 'test' && s.round === 1) s.firstScore = 12 - s.missed.length;
       save(); go('result', [], true); return;
@@ -705,5 +720,6 @@ if (typeof module !== 'undefined') module.exports = TT;
 TT.start(document.getElementById('app'));
 
 </script>
+<script data-goatcounter="https://glassfiles.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
