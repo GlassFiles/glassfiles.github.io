@@ -16,7 +16,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-/* == PART: layout and feel == */
+
 *{box-sizing:border-box}
 html,body{margin:0}
 :root{--ink:#1f2a24;--soft:#5d6b62;--bg:#f6f3ec;--card:#fff;--green:#2f4a3a;--leaf:#6b9a6f;--amber:#c98a2b;--red:#a8432f;--line:#e2ddd2}
@@ -55,7 +55,7 @@ img.av{object-fit:cover;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .opt{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;margin:6px 0;background:#fff;cursor:pointer}
 .opt input{width:22px;height:22px;min-height:0;margin:0;flex:0 0 22px}
 .opt.sel{border-color:var(--leaf);background:#f1f7ef}
-/* chat */
+
 .msgs{display:flex;flex-direction:column;gap:8px;margin:8px 0}
 .m{max-width:82%;padding:9px 12px;border-radius:14px;font-size:16px}
 .m.me{align-self:flex-end;background:var(--green);color:#fff;border-bottom-right-radius:4px}
@@ -65,7 +65,7 @@ img.av{object-fit:cover;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .send{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
 .send input{flex:1}
 .send button{width:auto;flex:0 0 auto}
-/* bottom bar */
+
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;
   padding:6px env(safe-area-inset-right) calc(6px + env(safe-area-inset-bottom)) env(safe-area-inset-left);z-index:5}
 nav div{display:flex;max-width:520px;width:100%}
@@ -73,7 +73,7 @@ nav button{background:none;color:var(--soft);font-size:13px;margin:0;padding:6px
 nav button span{font-size:20px;line-height:1}
 nav button.on{color:var(--green);background:#eef3ec}
 nav.hide{display:none}
-/* sheet */
+
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:9;align-items:flex-end;justify-content:center}
 .sheet-bg.show{display:flex}
 .sheet{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
@@ -83,7 +83,7 @@ table.lim td{border-top:1px solid var(--line);padding:8px 4px;vertical-align:top
 table.lim td:first-child{font-weight:600;width:42%}
 .ok{color:#2f6b3a}.no{color:var(--red)}
 
-/* == PART: skin (Modern); Classic is the base above == */
+
 .skinswitch{display:flex;gap:0;margin:10px 0 4px;background:#e9e4d8;border-radius:999px;padding:4px}
 .skinswitch button{flex:1;margin:0;min-height:44px;border-radius:999px;background:transparent;color:var(--soft);font-size:15px;border:0}
 .skinswitch button.on{background:#fff;color:var(--green);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -145,12 +145,12 @@ body.modern .wrap>*:nth-child(3){animation-delay:.05s}body.modern .wrap>*:nth-ch
 <div class="sheet-bg" id="sheetbg"><div class="sheet" id="sheet"></div></div>
 
 <script>
-/* == PART: version == */
+ 
 var VERSION = "0.2.2";
 var BASE = "../";
 var STORE = "ssdemo_";
 
-/* == PART: content (all fictional; every profile is an EXAMPLE) == */
+ 
 var COLOURS=["#7a5c8f","#4f7a8c","#8c6a4f","#5f8c4f","#8c4f5f","#4f5f8c"];
 var PROFILES=[
  {id:"p1",name:"Margaret",img:"margaret.jpg",age:63,area:"Staffordshire",since:"Widowed 4 years",seek:["Companionship","Friendship"],likes:["Gardening","Choirs","Walking"],about:"Retired teacher. I like long walks and a good pub lunch. My husband and I were married 35 years; he would want me to get out more.",replies:["Hello! Thank you for your message.","I'm in a walking group on Sundays — do you walk at all?","That sounds lovely. Perhaps a coffee one day, somewhere public to start?"]},
@@ -164,7 +164,7 @@ var PROFILES=[
 var MONEY_WORDS=/(£|\$|\b(money|bank transfer|transfer|gift ?cards?|bitcoin|crypto|western union|invest(ment)?)\b)/i;
 var OFFAPP_WORDS=/\b(whatsapp|telegram|signal|hangouts|text me|email me)\b/i;
 
-/* == PART: player record (this device only) == */
+ 
 function load(k,d){try{var v=localStorage.getItem(STORE+k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(STORE+k,JSON.stringify(v));}catch(e){}}
 function skinSwitch(){var m=document.body.classList.contains("modern");return '<div class="skinswitch" role="group" aria-label="Look"><button data-act="skin" data-arg="classic" class="'+(m?"":"on")+'" aria-pressed="'+(!m)+'">Classic look</button><button data-act="skin" data-arg="modern" class="'+(m?"on":"")+'" aria-pressed="'+m+'">Modern look</button></div>';}
@@ -173,7 +173,7 @@ setSkin(load("skin","classic"));
 var S=load("state",{me:null,step:0,chats:{},liked:{},reports:[]});
 function persist(){save("state",S);}
 
-/* == PART: screens == */
+ 
 var app=document.getElementById("app"),nav=document.getElementById("nav");
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function demo(t){return '<span class="demo"><b>DEMO</b> · '+t+'</span>';}
@@ -330,7 +330,7 @@ function msgHtml(m){
   return '<div class="m '+m.who+'">'+esc(m.t)+'</div>';
 }
 
-/* == PART: engine (scripted replies and scam warning) == */
+ 
 function send(id){
   var box=document.getElementById("say"),t=(box.value||"").trim(); if(!t)return;
   var c=S.chats[id]=S.chats[id]||[]; c.push({who:"me",t:t});
@@ -343,7 +343,7 @@ function send(id){
   persist(); go("chat",id,true); var nb=document.getElementById("say"); if(nb)nb.focus();
 }
 
-/* == PART: reports and feedback == */
+ 
 function report(id){
   var p=PROFILES[idx(id)],why=["Asking for money","Fake or stolen photos","Rude or upsetting","Not widowed / lying","Something else"];
   var sh=document.getElementById("sheet");
@@ -359,7 +359,7 @@ function report(id){
 }
 function closeSheet(){document.getElementById("sheetbg").classList.remove("show");}
 
-/* == PART: taps == */
+ 
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-go],[data-act],[data-back]"); if(!b)return;
   if(b.dataset.back){try{history.back();}catch(_){go("home");}return;}
