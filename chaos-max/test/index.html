@@ -180,7 +180,7 @@ const NAME={bewd:'Blue-Eyes White Dragon',chaosmax:'Blue-Eyes Chaos MAX Dragon',
 const DECK={bewd:3,chaosmax:2,abyss:1,jet:2,alt:1,wsa:3,wsl:1,maiden:1,dictator:1,ash:2,maxx:1,nibiru:3,magnamhut:1,melody:3,ara:3,tradein:3,shrine:2,called:2,consonance:1,silver:1,poly:1,ret:1,piercing:1,ravine:1,foolish:1,fdeploy:1,imperm:3,truelight:1};
 const img=k=>`cards/${k}.jpg`;
 
-/* == PART: combos (from Tate's guide, 4th edition, 10 Dec 2026) == */
+/* == PART: combos (from the player's guide, 4th edition, 10 Dec 2026) == */
 const SN=c=>c.n.replace('!','');
 const COMBOS=[
  {n:'Chaos MAX now',th:['chaosmax','ara'],hand:['piercing','chaosmax','ara','back','back'],steps:[
@@ -401,7 +401,7 @@ function startStop(){$('#barTitle').textContent='Stop them!';const my=run,P=$('#
    const nx=()=>{stage.removeEventListener('click',nx);if(my===run)nextTurn()};setTimeout(()=>stage.addEventListener('click',nx),300)}};
  round()}
 
-/* == PART: free play engine (FNF, 1.7, 10 Dec 2026; Guy 18:56: 'another play section and Tate can select which crd to use and you can recognise if it follws a path', 18:57: 'if there are ways to bring out other cards then we she make that a possible option')
+/* == PART: free play engine (FNF, 1.7, 10 Dec 2026; Guy 18:56: 'another play section and [the player] can select which crd to use and you can recognise if it follws a path', 18:57: 'if there are ways to bring out other cards then we she make that a possible option')
    Turn 1, going first, with his 47-card deck. Every move is checked against the card's own text (Konami card database and Yugipedia, read 10 Dec 2026;
    the texts are in FP_TEXT below). The opponent is not modelled: hand traps are held, traps are Set. Draws are random from the Deck.
    A state is plain data; moves(S) lists every legal move; play(S,m) returns the new state. best(S) searches for the strongest end board. */
@@ -446,7 +446,7 @@ function resolvePend(S,pick){ const p=S.pend; delete S.pend;
   if(p.t==='wsl'){ fromDeck(S,'bewd'); S.hand.push('bewd'); S.log.push({t:'add',k:'bewd',by:'wsl'}); }
 }
 
-/* every legal move from S: {card, src, say, pick (shown to Tate), go(S) } */
+/* every legal move from S: {card, src, say, pick (shown to the player), go(S) } */
 function moves(S){
   if(S.over) return [];
   const M=[], H=S.hand, has=k=>H.includes(k), room=fieldN(S)<5, stRoom=S.st.length<5;
@@ -703,7 +703,7 @@ function startFree(){ const my=run,P=$('#panel'); $('#barTitle').textContent='Fr
   window.__fp={get S(){return S},get best(){return bestP},get busy(){return busy},tap(k,src){const c=cards.find(c=>c.k===k&&(src==='hand'?c.loc==='hand':(c.loc!=='hand'&&c.loc!=='gy')));if(c)c.el.click();return !!c}};   /* read by the tests only */
   deal(); }
 
-/* == PART: their turn, engine (FNF, 1.9, 10 Dec 2026; Guy 21:47: 'i meant A' = the other player plays an opening step by step and Tate picks the moment for each hand trap)
+/* == PART: their turn, engine (FNF, 1.9, 10 Dec 2026; Guy 21:47: 'i meant A' = the other player plays an opening step by step and [the player] picks the moment for each hand trap)
    The opponent is an EXAMPLE deck, not a real one: three made-up openings built from the usual kinds of move.
    Timing follows the card texts in EFF: Ash Blossom and Infinite Impermanence answer an activation (in the chain, before it resolves);
    a summon that starts no chain (Normal Summon, by its own rule, Link, Synchro) is answered after it lands.
