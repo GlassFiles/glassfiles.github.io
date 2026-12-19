@@ -12,10 +12,18 @@ The rules of chess (bundled inside index.html)
   chess.js 1.4.0, from the npm package "chess.js".
   Licence: BSD-2-Clause, licences/chess.js-LICENSE.txt
 
-pieces/rhosgfx/*.svg
-  The rhosgfx piece set by RhosGFX, as shipped in github.com/lichess-org/lila (public/piece/rhosgfx/).
-  Licence: CC0 1.0 (public domain dedication), as listed for that folder in lila's COPYING.md.
-  Text: pieces/rhosgfx/CC0-1.0.txt
+pieces/<set>/ (eight piece sets, chosen in Settings), all from github.com/lichess-org/lila, public/piece/<set>/,
+not changed. Each folder holds its own LICENCE.txt and full licence text.
+  rhosgfx      by RhosGFX            CC0 1.0 (as listed in lila's COPYING.md)   pieces/rhosgfx/CC0-1.0.txt
+  chessnut     by Alexis Luengas     Apache 2.0                                  pieces/chessnut/Apache-2.0.txt
+  fantasy      by Maurizio Monge     MIT                                         pieces/fantasy/MIT.txt
+  spatial      by Maurizio Monge     MIT                                         pieces/spatial/MIT.txt
+  celtic       by Maurizio Monge     MIT                                         pieces/celtic/MIT.txt
+  kiwen-suwi   by neverRare          CC BY 4.0                                   pieces/kiwen-suwi/CC-BY-4.0.txt
+  totoy        by Kosal Sen          CC BY 4.0                                   pieces/totoy/CC-BY-4.0.txt
+  papercut     by Nikolay Anzarov    CC BY 4.0                                   pieces/papercut/CC-BY-4.0.txt
+  Credit lines (CC BY 4.0): "kiwen-suwi" by neverRare; "totoy" by Kosal Sen; "papercut" by Nikolay Anzarov;
+  each from the Lichess source code, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), not changed.
 
 The board, the lights, the judge's rules and the rest of the page: written for this app, shared under GPLv3
 with the engine.

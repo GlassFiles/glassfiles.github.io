@@ -83,6 +83,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
   width: min(100%, calc(var(--vvh, 100dvh) - 200px), 640px); min-width: 240px;
   aspect-ratio: 1 / 1; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none;
   border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+  padding: var(--frame-w, 0px); background: var(--board-frame, transparent);
 }
 @media (max-width: 480px) {
   .boardwrap { margin: 0 -10px; width: calc(100% + 20px); }   
@@ -114,6 +115,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .promo-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .promo-row button { width: 72px; height: 72px; padding: 4px; }
 .promo-row img { width: 100%; height: 100%; }
+.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4em, 1fr)); gap: 6px; width: 100%; }
+.choice { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 44px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 0.85rem; cursor: pointer; }
+.choice[aria-pressed="true"] { border: 2px solid var(--accent); background: #e6efe9; font-weight: 600; }
+.choice-pc { width: 30px; height: 30px; display: inline-block; }
+.pcs { display: flex; gap: 2px; }
+.swatch { display: block; width: 44px; height: 26px; border-radius: 4px; margin: 4px 0; }
 .rv-target-wrap { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .rv-target { width: min(220px, 60vw); height: auto; aspect-ratio: 1 / 1; }
 .rv-counts { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
@@ -168,6 +175,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .l-ring { fill: none; stroke: var(--danger); stroke-width: 8; }
 .l-ring.chance { stroke: var(--chance); stroke-width: 8; stroke-dasharray: 14 9; }
 .l-ring.inner.chance { stroke-dasharray: none; stroke-width: 4; }
+.l-halo { stroke: #1b1b1b; opacity: 1; }
+.l-halo.l-line { stroke-width: 15; opacity: 0.9; }
+.l-halo.l-ring { stroke-width: 13; }
+.l-halo.l-ring.inner.chance { stroke-width: 8; }
 .r-arrow { stroke-width: 12; stroke-linecap: round; opacity: 0.85; }
 .r-arrow.move { stroke: var(--move); } .r-arrow.better { stroke: var(--better); }
 .band-best { color: #8a6a00; } .band-depends { color: #5b3f8c; } .band-slip { color: #b3261e; }
@@ -261,7 +272,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
       </div>
     </section>
   </main>
-  <footer class="foot"><span id="ver">v0.2.2</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
+  <footer class="foot"><span id="ver">v0.3.0</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
   <div id="debugPanel" class="debug" hidden aria-hidden="true"></div>
 </div>
 
@@ -280,7 +291,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
   </ul>
   <p>Because it uses Stockfish, this page is shared under GPLv3 too.</p>
   <p>The rules of chess come from <strong>chess.js</strong>, under the BSD 2-Clause licence.</p>
-  <p>The chess pieces are the <strong>rhosgfx</strong> set, under CC0 (public domain).</p>
+  <p>The chess pieces come from the Lichess source code. Each set, its maker and its licence:</p>
+  <ul class="lic-sets"></ul>
   <p>The full texts are beside this page: <a href="LICENCES.txt" target="_blank" rel="noopener">LICENCES.txt</a>.</p>
   <button type="button" class="btn primary" data-act="close">Close</button>
 </template>
@@ -292,6 +304,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
   <div class="setrow"><span class="setlabel">You play</span><div class="seg" data-setting="colour"><button type="button" data-v="w">White</button><button type="button" data-v="b">Black</button></div></div>
   <div class="setrow"><span class="setlabel">Lights</span><div class="seg" data-setting="mode"><button type="button" data-v="show">Show me</button><button type="button" data-v="test">Test me</button></div></div>
   <div class="setrow"><span class="setlabel">How lights change</span><div class="seg" data-setting="cycle"><button type="button" data-v="pulse">Pulse</button><button type="button" data-v="step">Step</button></div></div>
+  <div class="setrow wrap"><span class="setlabel">Pieces</span><div class="choices" data-setting="pieces"></div></div>
+  <div class="setrow wrap"><span class="setlabel">Board</span><div class="choices" data-setting="board"></div></div>
   <div class="setrow"><span class="setlabel">Text size</span><div class="seg" data-setting="textSize"><button type="button" data-v="1">Normal</button><button type="button" data-v="1.15">Large</button><button type="button" data-v="1.3">Larger</button></div></div>
   <div class="setrow"><span class="setlabel">Sound</span><div class="seg" data-setting="sound"><button type="button" data-v="true">On</button><button type="button" data-v="false">Off</button></div></div>
   <div class="setrow wrap"><span class="setlabel">Quick danger check</span><div class="seg" data-setting="quickDanger"><button type="button" data-v="false">Off</button><button type="button" data-v="true">On</button></div>
@@ -3692,7 +3706,7 @@ return exports; })();
 
 /* == PART: edition == */
 var CH = (globalThis.CH = globalThis.CH || {});
-CH.VERSION = "0.2.2";
+CH.VERSION = "0.3.0";
 CH.EDITION = {"name":"test","storagePrefix":"chess_test_","testHooks":true};
 
 /* == PART: model == */
@@ -4556,7 +4570,7 @@ CH.Engine.prototype._look = function (fen, o) {
 
 /* == PART: player record == */
 var CH = (globalThis.CH = globalThis.CH || {});
-CH.DEFAULT_SETTINGS = { level: 3, colour: 'w', mode: 'show', cycle: 'pulse', sound: true, textSize: 1, quickDanger: false };
+CH.DEFAULT_SETTINGS = { level: 3, colour: 'w', mode: 'show', cycle: 'pulse', sound: true, textSize: 1, quickDanger: false, pieces: 'rhosgfx', board: 'green' };
 CH.loadSettings = function () {
   var s = {};
   for (var k in CH.DEFAULT_SETTINGS) s[k] = CH.DEFAULT_SETTINGS[k];
@@ -4572,6 +4586,8 @@ CH.loadSettings = function () {
   if (s.colour !== 'w' && s.colour !== 'b') s.colour = 'w';
   if (s.mode !== 'show' && s.mode !== 'test') s.mode = 'show';
   if (s.cycle !== 'pulse' && s.cycle !== 'step') s.cycle = 'pulse';
+  if (CH.pieceSet(s.pieces).id !== s.pieces) s.pieces = 'rhosgfx';
+  if (CH.boardStyle(s.board).id !== s.board) s.board = 'green';
   CH.settings = s;
   return s;
 };
@@ -4605,6 +4621,45 @@ CH.clearSavedGame = function () {
   try { window.localStorage.removeItem(CH.EDITION.storagePrefix + 'game'); } catch (e) {  }
 };
 
+/* == PART: skin: pieces and boards == */
+var CH = (globalThis.CH = globalThis.CH || {});
+CH.PIECE_SETS = [
+  { id: 'rhosgfx', name: 'Rhos', ext: 'svg', author: 'RhosGFX', licence: 'CC0 1.0', url: 'https://rhosgfx.itch.io/' },
+  { id: 'chessnut', name: 'Chessnut', ext: 'svg', author: 'Alexis Luengas', licence: 'Apache 2.0', url: 'https://github.com/LexLuengas/chessnut-pieces' },
+  { id: 'fantasy', name: 'Fantasy', ext: 'svg', author: 'Maurizio Monge', licence: 'MIT', url: 'https://github.com/maurimo/chess-art' },
+  { id: 'spatial', name: 'Spatial', ext: 'svg', author: 'Maurizio Monge', licence: 'MIT', url: 'https://github.com/maurimo/chess-art' },
+  { id: 'celtic', name: 'Celtic', ext: 'svg', author: 'Maurizio Monge', licence: 'MIT', url: 'https://github.com/maurimo/chess-art' },
+  { id: 'kiwen-suwi', name: 'Kiwen suwi', ext: 'svg', author: 'neverRare', licence: 'CC BY 4.0', url: 'https://github.com/neverRare', credit: true },
+  { id: 'totoy', name: 'Totoy', ext: 'svg', author: 'Kosal Sen', licence: 'CC BY 4.0', url: 'https://github.com/lichess-org/lila', credit: true },
+  { id: 'papercut', name: 'Papercut', ext: 'svg', author: 'Nikolay Anzarov', licence: 'CC BY 4.0', url: 'https://nikoichu.itch.io/', credit: true }
+];
+CH.BOARD_STYLES = [
+  { id: 'green', name: 'Green', light: '#eee6d2', dark: '#8ca37c' },
+  { id: 'brown', name: 'Classic brown', light: '#f0d9b5', dark: '#b58863' },
+  { id: 'bluegrey', name: 'Blue-grey', light: '#dee3e6', dark: '#8ca2ad' },
+  { id: 'walnut', name: 'Walnut', light: '#e8c99b', dark: '#9b6b43', frame: '#5b3b24' }
+];
+CH.pieceSet = function (id) {
+  for (var i = 0; i < CH.PIECE_SETS.length; i++) if (CH.PIECE_SETS[i].id === id) return CH.PIECE_SETS[i];
+  return CH.PIECE_SETS[0];
+};
+CH.boardStyle = function (id) {
+  for (var i = 0; i < CH.BOARD_STYLES.length; i++) if (CH.BOARD_STYLES[i].id === id) return CH.BOARD_STYLES[i];
+  return CH.BOARD_STYLES[0];
+};
+CH.pieceUrl = function (p, setId) {
+  var s = CH.pieceSet(setId || (CH.settings && CH.settings.pieces));
+  return 'pieces/' + s.id + '/' + p.color + p.type.toUpperCase() + '.' + s.ext;
+};
+CH.applySkin = function () {
+  var b = CH.boardStyle(CH.settings.board), root = document.documentElement.style;
+  root.setProperty('--sq-l', b.light);
+  root.setProperty('--sq-d', b.dark);
+  root.setProperty('--board-frame', b.frame || 'transparent');
+  root.setProperty('--frame-w', b.frame ? '4px' : '0px');
+  [CH.board, CH.momentBoard].forEach(function (bd) { if (bd && bd.chess) bd.setPosition(bd.chess, bd.marks); });
+};
+
 /* == PART: screens: board == */
 var CH = (globalThis.CH = globalThis.CH || {});
 CH.SVGNS = 'http://www.w3.org/2000/svg';
@@ -4614,7 +4669,6 @@ CH.el = function (tag, attrs, parent) {
   if (parent) parent.appendChild(e);
   return e;
 };
-CH.pieceUrl = function (p) { return 'pieces/rhosgfx/' + p.color + p.type.toUpperCase() + '.svg'; };
 CH.Board = function (svg, opts) {
   opts = opts || {};
   this.svg = svg;
@@ -4736,13 +4790,18 @@ CH.Board.prototype.drawLight = function (light, persistent) {
   var self = this;
   if (light.kind !== 'chance') {
     light.arrows.forEach(function (a) {
+      self._arrow(g, a.from, a.to, 'l-halo l-line' + (a.dashed ? ' dashed' : ''), null);
       self._arrow(g, a.from, a.to, 'l-line' + (a.dashed ? ' dashed' : ''), 'ahDanger');
     });
   }
   light.targets.forEach(function (t) {
     var c = self.centre(t);
+    CH.el('circle', { cx: c[0], cy: c[1], r: 45, class: 'l-halo l-ring' + (light.kind === 'chance' ? ' chance' : '') }, g);
     CH.el('circle', { cx: c[0], cy: c[1], r: 45, class: 'l-ring' + (light.kind === 'chance' ? ' chance' : '') }, g);
-    if (light.kind === 'chance') CH.el('circle', { cx: c[0], cy: c[1], r: 36, class: 'l-ring inner chance' }, g);
+    if (light.kind === 'chance') {
+      CH.el('circle', { cx: c[0], cy: c[1], r: 36, class: 'l-halo l-ring inner chance' }, g);
+      CH.el('circle', { cx: c[0], cy: c[1], r: 36, class: 'l-ring inner chance' }, g);
+    }
   });
   return g;
 };
@@ -4770,7 +4829,8 @@ CH.Board.prototype.showArrows = function (list) {
 };
 CH.Board.prototype._pt = function (ev) {
   var r = this.svg.getBoundingClientRect();
-  return [(ev.clientX - r.left) / r.width * 800, (ev.clientY - r.top) / r.height * 800];
+  var pad = parseFloat(getComputedStyle(this.svg).paddingLeft) || 0;
+  return [(ev.clientX - r.left - pad) / (r.width - 2 * pad) * 800, (ev.clientY - r.top - pad) / (r.height - 2 * pad) * 800];
 };
 CH.Board.prototype._bindInput = function () {
   var self = this, drag = null, touched = false;
@@ -4846,7 +4906,7 @@ CH.$ = function (id) { return document.getElementById(id); };
 CH.now = function () { return performance.now(); };
 CH.applyTextSize = function () { document.documentElement.style.setProperty('--ts', String(CH.settings.textSize)); };
 CH.syncControls = function (root) {
-  (root || document).querySelectorAll('.seg[data-setting]').forEach(function (seg) {
+  (root || document).querySelectorAll('.seg[data-setting], .choices[data-setting]').forEach(function (seg) {
     var k = seg.getAttribute('data-setting');
     seg.querySelectorAll('button').forEach(function (b) {
       b.setAttribute('aria-pressed', String(String(CH.settings[k]) === b.getAttribute('data-v')));
@@ -4862,11 +4922,12 @@ CH.setSetting = function (k, raw) {
   CH.saveSettings();
   CH.syncControls();
   if (k === 'textSize') CH.applyTextSize();
+  if (k === 'pieces' || k === 'board') CH.applySkin();
   if (k === 'cycle' && CH.lightShow) CH.lightShow.setCycle(v);
   if (k === 'mode' && CH.onModeChange) CH.onModeChange();
 };
 CH.bindSegs = function (root) {
-  root.querySelectorAll('.seg[data-setting]').forEach(function (seg) {
+  root.querySelectorAll('.seg[data-setting], .choices[data-setting]').forEach(function (seg) {
     if (seg._bound) return;
     seg._bound = true;
     seg.addEventListener('click', function (ev) {
@@ -4958,6 +5019,7 @@ CH.closeSheet = function (silent) {
 CH.openSettings = function () {
   CH.openSheet(function (body) {
     body.appendChild(CH.$('tplSettings').content.cloneNode(true));
+    CH.fillSkinChoices(body);
     CH.bindSegs(body);
     CH.syncControls(body);
     body.querySelector('[data-act="lvDown"]').onclick = function () { CH.stepLevel(-1); };
@@ -4965,9 +5027,40 @@ CH.openSettings = function () {
     body.querySelector('[data-act="close"]').onclick = function () { CH.closeSheet(); };
   }, { name: 'settings' });
 };
+CH.fillSkinChoices = function (body) {
+  var pg = body.querySelector('[data-setting="pieces"]'), bg = body.querySelector('[data-setting="board"]');
+  CH.PIECE_SETS.forEach(function (s) {
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-v', s.id); b.className = 'choice';
+    var row = document.createElement('span'); row.className = 'pcs';
+    ['wK', 'bN'].forEach(function (k) {
+      var im = document.createElement('img'); im.alt = ''; im.className = 'choice-pc';
+      im.src = CH.pieceUrl({ color: k[0], type: k[1].toLowerCase() }, s.id); row.appendChild(im);
+    });
+    b.appendChild(row);
+    var t = document.createElement('span'); t.textContent = s.name; b.appendChild(t);
+    pg.appendChild(b);
+  });
+  CH.BOARD_STYLES.forEach(function (s) {
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-v', s.id); b.className = 'choice';
+    var sw = document.createElement('span'); sw.className = 'swatch';
+    sw.style.background = 'linear-gradient(90deg,' + s.light + ' 50%,' + s.dark + ' 50%)';
+    if (s.frame) sw.style.boxShadow = '0 0 0 3px ' + s.frame;
+    b.appendChild(sw);
+    var t = document.createElement('span'); t.textContent = s.name; b.appendChild(t);
+    bg.appendChild(b);
+  });
+};
 CH.openLicences = function () {
   CH.openSheet(function (body) {
     body.appendChild(CH.$('tplLicences').content.cloneNode(true));
+    var ul = body.querySelector('.lic-sets');
+    CH.PIECE_SETS.forEach(function (s) {
+      var li = document.createElement('li');
+      li.textContent = s.name + ' pieces ("' + s.id + '"): by ' + s.author + ', ' + s.licence + '. ' +
+        (s.credit ? 'From the Lichess source code (github.com/lichess-org/lila), not changed. ' : '');
+      var a = document.createElement('a'); a.href = 'pieces/' + s.id + '/LICENCE.txt'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Licence';
+      li.appendChild(a); ul.appendChild(li);
+    });
     body.querySelector('[data-act="close"]').onclick = function () { CH.closeSheet(); };
   }, { name: 'licences' });
 };
@@ -5372,6 +5465,7 @@ CH.openMoment = function (rec) {
     var close = document.createElement('button'); close.type = 'button'; close.className = 'btn'; close.textContent = 'Close'; close.id = 'momentClose';
     nav.appendChild(prev); nav.appendChild(next); nav.appendChild(close); body.appendChild(nav);
     mb = new CH.Board(svg, { interactive: false, idSuffix: 'm' });
+    CH.momentBoard = mb;
     mb.setOrientation(CH.game ? CH.game.player : 'w');
     function render() {
       var s = steps[k];
@@ -5452,8 +5546,8 @@ window.__chessTest = {
   setSetting: function (k, v) { CH.setSetting(k, String(v)); return CH.settings; },
   endGame: function () { CH.endGame({ kind: 'resign' }); return true; },
   squareCentre: function (sq) {
-    var r = CH.$('board').getBoundingClientRect(), c = CH.board.centre(sq);
-    return { x: r.left + c[0] / 800 * r.width, y: r.top + c[1] / 800 * r.height };
+    var r = CH.$('board').getBoundingClientRect(), c = CH.board.centre(sq), pad = parseFloat(getComputedStyle(CH.$('board')).paddingLeft) || 0;
+    return { x: r.left + pad + c[0] / 800 * (r.width - 2 * pad), y: r.top + pad + c[1] / 800 * (r.height - 2 * pad) };
   }
 };
 
@@ -5510,6 +5604,7 @@ var CH = (globalThis.CH = globalThis.CH || {});
 CH.start = function () {
   CH.loadSettings();
   CH.applyTextSize();
+  CH.applySkin();
   document.documentElement.style.setProperty('--fade', CH.MODEL.pulseFadeMs + 'ms');
   CH.judge = new CH.Engine('judge');
   CH.opp = new CH.Engine('opponent');

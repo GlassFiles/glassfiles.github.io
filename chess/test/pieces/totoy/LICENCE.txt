@@ -1,0 +1,4 @@
+Piece set: totoy, by Kosal Sen (https://github.com/lichess-org/lila).
+Taken from https://github.com/lichess-org/lila, folder public/piece/totoy/ (master branch).
+Licence, as listed for that folder in lila's COPYING.md: CC BY 4.0. Full text beside this file: CC-BY-4.0.txt.
+Credit line (CC BY 4.0): "totoy" chess pieces by Kosal Sen, from the Lichess source code (github.com/lichess-org/lila, public/piece/totoy), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Not changed.
