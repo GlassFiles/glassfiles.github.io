@@ -1,0 +1,21 @@
+Licences of the parts of this page
+
+The page as a whole: it ships Stockfish, which is licensed under the GNU General Public License,
+version 3 (GPLv3). Distributing the page therefore means sharing its source under GPLv3 as well.
+Full licence text: engine/Copying.txt
+
+engine/stockfish-19-lite-single.js and engine/stockfish-19-lite-single.wasm
+  Stockfish.js 19 (lite, single-threaded), from the npm package "stockfish" 19.0.2.
+  Licence: GPLv3, engine/Copying.txt. Source: https://github.com/nmrugg/stockfish.js
+
+The rules of chess (bundled inside index.html)
+  chess.js 1.4.0, from the npm package "chess.js".
+  Licence: BSD-2-Clause, licences/chess.js-LICENSE.txt
+
+pieces/rhosgfx/*.svg
+  The rhosgfx piece set by RhosGFX, as shipped in github.com/lichess-org/lila (public/piece/rhosgfx/).
+  Licence: CC0 1.0 (public domain dedication), as listed for that folder in lila's COPYING.md.
+  Text: pieces/rhosgfx/CC0-1.0.txt
+
+The board, the lights, the judge's rules and the rest of the page: written for this app, shared under GPLv3
+with the engine.

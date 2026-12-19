@@ -1,0 +1,5 @@
+Piece set: rhosgfx, by RhosGFX (https://rhosgfx.itch.io/).
+Taken from https://github.com/lichess-org/lila, folder public/piece/rhosgfx/ (master branch).
+That folder has no licence file of its own. Its licence is listed in lila's COPYING.md, in the table of
+exceptions: "public/piece/rhosgfx | RhosGFX | CC0 1.0".
+CC0 1.0 Universal (public domain dedication): full text in CC0-1.0.txt beside this file.
