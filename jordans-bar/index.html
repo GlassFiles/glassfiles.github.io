@@ -70,14 +70,14 @@ button{font:bold 19px Georgia,serif;min-height:52px;border-radius:12px;border:0;
   }
   function parsed(){return new Promise(function(r){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(r,0)});else setTimeout(r,0)})}
   (async function(){
-    await parsed(); /* document.open() while this page is still being parsed would add to it instead of replacing it */
+    await parsed();  
     if(!window.crypto||!crypto.subtle){say.textContent="This page needs a newer browser.";return}
     var h=/[#&]g=([A-Za-z0-9-]{6,30})/.exec(location.hash);
     if(h&&await try_(h[1]))return;
     var s=stored();
     if(s&&s.salt===D.salt&&s.key){try{var raw=b64(s.key),page=await open(raw);show(page,raw,s.code);return}catch(e){store(null)}}
     else if(s&&s.code){if(await try_(s.code))return;store(null)}
-    /* a code this phone already keeps for the same family (for example the sudoku's), so nobody is asked twice */
+     
     for(var i=0;i<(D.legacy||[]).length;i++){try{var lc=JSON.parse(localStorage.getItem(D.legacy[i])||"null");if(lc&&await try_(String(lc)))return}catch(e){}}
     ask(h?"The code in that link didn't open it.":"");
   })();
