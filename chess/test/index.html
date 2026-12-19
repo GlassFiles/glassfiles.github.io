@@ -78,8 +78,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .rowhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .rowhead h2 { margin: 0; font-size: 1.2rem; }
 .ln-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
-.ln-list button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
-.ln-state { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
+.ln-list button { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; text-align: left; }
+.ln-state { font-size: 0.85rem; color: var(--muted); white-space: normal; text-align: right; margin-left: auto; }
 .ln-state.learnt { color: var(--accent); font-weight: 700; }
 .ls-say { margin: 0; font-size: 1.05rem; min-height: 2.6em; }
 .ls-status { min-height: 52px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-weight: 600; display: flex; align-items: center; }
@@ -168,8 +168,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 }
 .lettering { font-weight: 700; letter-spacing: 0.01em; }
 .sq-l { fill: var(--sq-l); } .sq-d { fill: var(--sq-d); }
-.coord { font-size: 20px; font-weight: 700; pointer-events: none; }
-.coord.on-l { fill: var(--sq-d); } .coord.on-d { fill: var(--sq-l); }
+.coord { font-size: 27px; font-weight: 700; pointer-events: none; font-family: system-ui, sans-serif; }
+.coord.on-l { fill: var(--co-l, #1a1a1a); } .coord.on-d { fill: var(--co-d, #1a1a1a); }
 .hl-last { fill: var(--hl-last); } .hl-sel { fill: var(--hl-sel); } .hl-check { fill: var(--hl-check); }
 .pc, .ghost { pointer-events: none; }
 .dest-dot { fill: rgba(20, 30, 20, 0.35); }
@@ -308,7 +308,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
       </div>
     </section>
   </main>
-  <footer class="foot"><span id="ver">v0.4.0</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
+  <footer class="foot"><span id="ver">v0.4.1</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
   <div id="debugPanel" class="debug" hidden aria-hidden="true"></div>
 </div>
 
@@ -3742,7 +3742,7 @@ return exports; })();
 
 /* == PART: edition == */
 var CH = (globalThis.CH = globalThis.CH || {});
-CH.VERSION = "0.4.0";
+CH.VERSION = "0.4.1";
 CH.EDITION = {"name":"test","storagePrefix":"chess_test_","testHooks":true};
 
 /* == PART: model == */
@@ -4687,10 +4687,21 @@ CH.pieceUrl = function (p, setId) {
   var s = CH.pieceSet(setId || (CH.settings && CH.settings.pieces));
   return 'pieces/' + s.id + '/' + p.color + p.type.toUpperCase() + '.' + s.ext;
 };
+CH.luminance = function (hex) {
+  var n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) {
+    v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+CH.contrast = function (a, b) { var x = CH.luminance(a), y = CH.luminance(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+CH.COORD_DARK = '#1a1a1a';
+CH.coordInk = function (sq) { return CH.contrast(sq, CH.COORD_DARK) >= CH.contrast(sq, '#ffffff') ? CH.COORD_DARK : '#ffffff'; };
 CH.applySkin = function () {
   var b = CH.boardStyle(CH.settings.board), root = document.documentElement.style;
   root.setProperty('--sq-l', b.light);
   root.setProperty('--sq-d', b.dark);
+  root.setProperty('--co-l', CH.coordInk(b.light));
+  root.setProperty('--co-d', CH.coordInk(b.dark));
   root.setProperty('--board-frame', b.frame || 'transparent');
   root.setProperty('--frame-w', b.frame ? '4px' : '0px');
   [CH.board, CH.momentBoard].forEach(function (bd) { if (bd && bd.chess) bd.setPosition(bd.chess, bd.marks); });
@@ -4752,8 +4763,8 @@ CH.Board.prototype._drawSquares = function () {
     var sq = this.orientation === 'w' ? CH.xySq(c, 7 - r) : CH.xySq(7 - c, r);
     var light = (CH.sqXY(sq)[0] + CH.sqXY(sq)[1]) % 2 === 1;
     CH.el('rect', { x: c * 100, y: r * 100, width: 100, height: 100, class: light ? 'sq-l' : 'sq-d', 'data-sq': sq }, this.gSq);
-    if (c === 0) CH.el('text', { x: 4, y: r * 100 + 22, class: 'coord ' + (light ? 'on-l' : 'on-d') }, this.gCoords).textContent = sq[1];
-    if (r === 7) CH.el('text', { x: c * 100 + 96, y: 794, 'text-anchor': 'end', class: 'coord ' + (light ? 'on-l' : 'on-d') }, this.gCoords).textContent = sq[0];
+    if (c === 0) CH.el('text', { x: 5, y: r * 100 + 27, class: 'coord ' + (light ? 'on-l' : 'on-d') }, this.gCoords).textContent = sq[1];
+    if (r === 7) CH.el('text', { x: c * 100 + 96, y: 792, 'text-anchor': 'end', class: 'coord ' + (light ? 'on-l' : 'on-d') }, this.gCoords).textContent = sq[0];
   }
 };
 CH.Board.prototype.setOrientation = function (o) {
@@ -4949,6 +4960,7 @@ CH.Board.prototype._bindInput = function () {
 };
 CH.Board.prototype._select = function (sq) {
   this.selected = sq;
+  this.holdId = (this.holdId || 0) + 1;
   var moves = this.chess.moves({ square: sq, verbose: true });
   this.dests = moves.map(function (m) { return m.to; });
   this.setPosition(this.chess, this.marks);
@@ -5195,15 +5207,15 @@ var CH = (globalThis.CH = globalThis.CH || {});
 CH.PIECE_NAMES = { r: 'rook', b: 'bishop', q: 'queen', k: 'king', n: 'knight', p: 'pawn' };
 CH.LESSONS = [
   { n: 1, piece: 'r', title: 'The rook', steps: [{ kind: 'stars', piece: 'r', start: 'd4', stars: ['d7', 'g7', 'g2'], best: 3,
-    say: 'The rook moves in straight lines: up, down and sideways, as far as it likes. Collect the stars.' }] },
+    say: 'Tap the rook to see where it can go, then tap a lit square to move it. The rook moves in straight lines, up, down and sideways, as far as it likes, but it cannot jump over pieces. Land on each star to collect it. Each square has a name: its letter along the bottom, then its number up the side, such as d4.' }] },
   { n: 2, piece: 'r', title: 'The rook again', steps: [{ kind: 'stars', piece: 'r', start: 'h1', stars: ['h6', 'c6', 'c2', 'f2'], best: 4,
     say: 'Plan your route: collect every star in as few moves as you can.' }] },
   { n: 3, piece: 'b', title: 'The bishop', steps: [{ kind: 'stars', piece: 'b', start: 'c1', stars: ['e3', 'g5', 'd8'], best: 3,
-    say: 'The bishop moves on the diagonals, as far as it likes. It stays on squares of one colour.' }] },
+    say: 'The bishop moves on the diagonals, as far as it likes. It stays on squares of one colour. It cannot jump over pieces either. A star counts only when you land on it.' }] },
   { n: 4, piece: 'b', title: 'The bishop again', steps: [{ kind: 'stars', piece: 'b', start: 'f1', stars: ['b5', 'd7', 'h3', 'e2'], best: 4,
     say: 'Collect the stars in as few moves as you can.' }] },
   { n: 5, piece: 'q', title: 'The queen', steps: [{ kind: 'stars', piece: 'q', start: 'd1', stars: ['d6', 'a3', 'h7'], best: 4,
-    say: 'The queen moves like a rook and a bishop together. Collect the stars.' }] },
+    say: 'The queen moves like a rook or a bishop: along any row, column or diagonal, one line per move. Collect the stars.' }] },
   { n: 6, piece: 'q', title: 'The queen again', steps: [{ kind: 'stars', piece: 'q', start: 'a8', stars: ['c6', 'h1', 'h8', 'b2', 'f4'], best: 6,
     say: 'Five stars. Find a short route.' }] },
   { n: 7, piece: 'k', title: 'The king', steps: [{ kind: 'stars', piece: 'k', start: 'e1', stars: ['e3', 'g4', 'f6'], best: 6,
@@ -5211,13 +5223,13 @@ CH.LESSONS = [
   { n: 8, piece: 'k', title: 'The king again', steps: [{ kind: 'stars', piece: 'k', start: 'a1', stars: ['c3', 'c6', 'f8'], best: 8,
     say: 'One square at a time. Find the shortest walk.' }] },
   { n: 9, piece: 'n', title: 'The knight', steps: [{ kind: 'stars', piece: 'n', start: 'b1', stars: ['c3', 'e4', 'f6'], best: 3,
-    say: 'The knight jumps in an L: two squares one way, then one to the side. It can jump over pieces.' }] },
+    say: 'The knight jumps in an L: two squares one way, then one to the side. It is the only piece that can jump over others.' }] },
   { n: 10, piece: 'n', title: 'Cross the board', steps: [{ kind: 'stars', piece: 'n', start: 'a1', stars: ['h8'], best: 6,
     say: 'Take the knight from one corner to the other.' }] },
   { n: 11, piece: 'p', title: 'The pawn', steps: [{ kind: 'stars', piece: 'p', start: 'e2', stars: ['e4', 'e6'], best: 3,
-    say: 'A pawn moves straight forward, one square. On its first move it may go two. It never goes back.' }] },
+    say: 'A pawn moves straight forward, one square. On its first move it may go two. It never goes back, and it cannot move forward if a piece is in front of it.' }] },
   { n: 12, piece: 'p', title: 'Pawns take on the diagonal', steps: [{ kind: 'stars', piece: 'p', start: 'c2', stars: [], enemies: ['d3', 'c4', 'b5'], best: 3,
-    say: 'A pawn takes one square forward on the diagonal. Take the black pawns.' }] },
+    say: 'A pawn takes one square forward on the diagonal. It cannot take straight ahead. Take the black pawns.' }] },
   { n: 13, title: 'Taking and protecting', steps: [
     { kind: 'find', fen: '4k3/8/3n4/8/8/8/8/3RK3 w - - 0 1', rule: { type: 'capture', sq: 'd6' },
       say: 'Take the black knight: move onto its square.', right: 'Taken. The knight is off the board.', wrong: 'Take the knight on d6.' },
@@ -5228,37 +5240,43 @@ CH.LESSONS = [
     { kind: 'find', fen: '4k3/8/8/8/8/8/8/R6K w - - 0 1', rule: { type: 'check' },
       say: 'Check means the king is attacked. Give check with your rook.', right: 'Check. The king must get out of it.', wrong: 'Put the rook on a line with the black king.' },
     { kind: 'find', fen: '4k3/8/8/8/4r3/8/3N4/4K3 w - - 0 1', rule: { type: 'capture', sq: 'e4' },
-      say: 'You are in check from the rook. Get out of check by taking it.', right: 'Out of check, and a rook up.', wrong: 'Your knight can take the rook.' },
+      say: 'You are in check from the rook. Get out of check by taking it.', right: 'Out of check, and you won the rook.', wrong: 'Your knight can take the rook.' },
+    { kind: 'find', fen: '4r2k/8/8/8/2B5/8/8/4K3 w - - 0 1', rule: { type: 'moves', list: ['c4e2', 'c4e6'] },
+      say: 'In check from the rook again. This time put your bishop in the way.', right: 'Blocked. There are three ways out of check: move the king, block, or take.', wrong: 'Move the bishop onto the line between the rook and your king.' },
     { kind: 'find', fen: '4k3/8/8/8/8/8/8/r2K4 w - - 0 1', rule: { type: 'any' },
       say: 'In check again. Here the king must step off the line.', right: 'Safe. You may never leave your king in check.', wrong: 'Move the king off the bottom row.' }
   ] },
   { n: 15, title: 'Checkmate', steps: [
     { kind: 'find', fen: '7k/8/5K2/8/8/8/8/6Q1 w - - 0 1', rule: { type: 'mate' },
-      say: 'Checkmate: check with no way out. It wins the game. Mate in one move.', right: 'Checkmate. The king has nowhere to go.', wrong: 'Use your king to guard the queen.' },
+      say: 'Checkmate: check with no way out. It wins the game. Mate in one move.', right: 'Checkmate. The king has nowhere to go.', wrong: 'Use your king to guard the queen.',
+      stalemate: 'That is stalemate: the king is not in check but cannot move, so it is a draw. Try again.' },
     { kind: 'find', fen: 'k7/8/1K6/8/8/8/8/2Q5 w - - 0 1', rule: { type: 'mate' },
-      say: 'Mate in one again, with the queen.', right: 'Checkmate.', wrong: 'The black king is stuck on the top row.' }
+      say: 'Mate in one again, with the queen.', right: 'Checkmate.', wrong: 'The black king is stuck on the top row.',
+      stalemate: 'That is stalemate: the king is not in check but cannot move, so it is a draw. Try again.' }
   ] },
   { n: 16, title: 'Special moves', steps: [
     { kind: 'find', fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1', rule: { type: 'moves', list: ['e1g1'] },
-      say: 'Castling: the king moves two squares towards a rook, and the rook jumps over. Castle on the short side.', right: 'Castled. Your king is tucked away.', wrong: 'Move the king two squares to the right.' },
+      say: 'Castling: the king moves two squares towards a rook, and the rook jumps over to the square beside it. Only if neither has moved, nothing stands between them, and the king is not in check and does not cross or land on an attacked square. Castle towards the rook on the right.', right: 'Castled. Your king is tucked away.', wrong: 'Move the king two squares to the right.' },
     { kind: 'find', fen: 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1', rule: { type: 'moves', list: ['e1c1'] },
-      say: 'Now castle on the long side.', right: 'Castled on the long side.', wrong: 'Move the king two squares to the left.' },
-    { kind: 'find', fen: '4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2', rule: { type: 'moves', list: ['e5d6'] },
-      say: 'The black pawn has just moved two squares. Your pawn may take it as if it had moved one: "en passant".', right: 'Taken en passant.', wrong: 'Move your pawn to d6, behind the black pawn.' },
+      say: 'Now castle towards the rook on the left.', right: 'Castled the long way.', wrong: 'Move the king two squares to the left.' },
+    { kind: 'find', fen: '4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1', pre: ['d7d5'], rule: { type: 'moves', list: ['e5d6'] },
+      say: 'Watch: the black pawn moves two squares. Your pawn may take it as if it had moved one: "en passant". You may do this only on the very next move.', right: 'Taken en passant.', wrong: 'Move your pawn to d6, behind the black pawn.' },
     { kind: 'find', fen: '4k3/1P6/8/8/8/8/8/4K3 w - - 0 1', rule: { type: 'moves', list: ['b7b8q'] },
-      say: 'A pawn that reaches the far side becomes another piece. Promote it to a queen.', right: 'A new queen.', wrong: 'Move the pawn to b8 and choose the queen.' }
+      say: 'A pawn that reaches the far side must become a queen, rook, bishop or knight: you choose. Move it to the end and choose the queen.', right: 'A new queen.', wrong: 'Move the pawn to b8 and choose the queen.' }
   ] },
   { n: 17, title: 'Draws', steps: [
     { kind: 'find', fen: 'k7/3Q4/1K6/8/8/8/8/8 w - - 0 1', rule: { type: 'mate' },
       say: 'Stalemate is a draw: no legal move, but not in check. Careful! Find the checkmate instead.', right: 'Checkmate, not stalemate.', wrong: 'Give check, and leave the king no square.', stalemate: 'That is stalemate: a draw. Try again.' },
     { kind: 'find', fen: 'r5k1/8/8/8/8/8/8/3Q2K1 w - - 0 1', pre: ['d1d2', 'a8b8', 'd2d1', 'b8a8', 'd1d2', 'a8b8', 'd2d1'], rule: { type: 'repeat' },
-      say: 'You are behind. The same position three times is a draw. This one has come up twice: bring it back once more.', right: 'Three times: a draw. That saved half a point.', wrong: 'Put the rook back where it was.' }
+      playAs: 'b',
+      say: 'You play Black here, so the board has turned round. You are behind: a rook against a queen. Watch: your rook goes from a8 to b8 and back, so the position with it on a8 comes up twice. If the same position comes up three times, with the same player to move, it can be claimed as a draw (this app ends the game for you). Move the rook back to a8.',
+      right: 'Three times: a draw, not a loss.', wrong: 'Move your rook back to the corner, a8.' }
   ] },
   { n: 18, title: 'First ideas', steps: [
     { kind: 'find', fen: '7k/3r1b2/6p1/4N3/8/8/8/4K3 w - - 0 1', rule: { type: 'captureBest' },
       say: 'Pieces are worth: pawn 1, knight 3, bishop 3, rook 5, queen 9. Take the piece worth the most.', right: 'The rook: worth 5.', wrong: 'Which piece is worth the most?' },
     { kind: 'find', fen: '4k3/8/8/p5b1/1n6/8/3Q4/4K3 w - - 0 1', rule: { type: 'captureLoose' },
-      say: 'A loose piece has nothing guarding it. Take the loose piece.', right: 'Free: nothing could take back.', wrong: 'That piece was guarded. Look for the one with no guard.' }
+      say: 'A loose piece has nothing guarding it. Take the loose piece.', right: 'Free: nothing could take back.', wrong: 'Look for a black piece with nothing guarding it, and take it.' }
   ] }
 ];
 CH.lessonByN = function (n) { for (var i = 0; i < CH.LESSONS.length; i++) if (CH.LESSONS[i].n === n) return CH.LESSONS[i]; return null; };
@@ -5365,6 +5383,7 @@ CH.today = function () {
   var d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 };
+CH.after = function (d, last) { return !last || d > last; };
 CH.loadLearn = function () {
   var r = null;
   try { r = JSON.parse(window.localStorage.getItem(CH.EDITION.storagePrefix + 'learn') || 'null'); } catch (e) { r = null; }
@@ -5399,8 +5418,8 @@ CH.lessonDone = function (n, wrong) {
     if (t.indexOf(n) < 0) t.push(n);
     var need = CH.pieceLessons(les.piece);
     var clean = need.every(function (k) { return t.indexOf(k) >= 0; }) && t.length >= CH.FADE.lessonsPerDay;
-    if (clean && x.cleanDays.indexOf(d) < 0 && x.lastChange !== d) x.cleanDays.push(d);
-    if (x.cleanDays.length >= CH.FADE.cleanDaysToStep && x.lastChange !== d && x.step < 2) {
+    if (clean && x.cleanDays.indexOf(d) < 0 && CH.after(d, x.lastChange)) x.cleanDays.push(d);
+    if (x.cleanDays.length >= CH.FADE.cleanDaysToStep && CH.after(d, x.lastChange) && x.step < 2) {
       x.step++; x.lastChange = d; x.cleanDays = []; x.today = {};
     }
   }
@@ -5409,7 +5428,7 @@ CH.lessonDone = function (n, wrong) {
 };
 CH.pieceWrongTap = function (p) {
   var L = CH.learn || CH.loadLearn(), d = CH.today(), x = L.pieces[p];
-  if (x.step > 0 && x.lastChange !== d) { x.step--; x.lastChange = d; x.cleanDays = []; x.today = {}; }
+  if (x.step > 0 && CH.after(d, x.lastChange)) { x.step--; x.lastChange = d; x.cleanDays = []; x.today = {}; }
   CH.saveLearn();
 };
 
@@ -5491,16 +5510,36 @@ CH.startStep = function () {
     b.turnColor = 'w';
     CH.starStatus();
   } else {
-    s.pos = CH.findStepChess(step);
-    b.setOrientation(s.pos.turn());
-    var hist = s.pos.history({ verbose: true }), last = hist[hist.length - 1];
-    b.setPosition(s.pos, CH.marksFor(s.pos, last || null));
+    var learner = CH.findStepChess(step).turn();
+    var ready = s.les.steps.length > 1 ? 'Step ' + (s.i + 1) + ' of ' + s.les.steps.length + ': your move' : 'Your move';
+    b.setOrientation(learner);
     b.setStars([]);
-    b.turnColor = s.pos.turn();
-    CH.lsStatus(s.les.steps.length > 1 ? 'Step ' + (s.i + 1) + ' of ' + s.les.steps.length : 'Your move');
+    b.turnColor = learner;
+    if (step.pre && step.pre.length) {
+      s.pos = CH.newChess(step.fen);
+      b.setPosition(s.pos, CH.marksFor(s.pos, null));
+      b.enabled = false;
+      CH.lsStatus('Watch the moves…');
+      var k = 0;
+      var playNext = function () {
+        if (CH.ls !== s || s.step !== step) return;
+        if (k >= step.pre.length) { b.enabled = true; s.watching = false; CH.lsStatus(ready); return; }
+        var mv = CH.play(s.pos, step.pre[k++]);
+        b.setPosition(s.pos, CH.marksFor(s.pos, mv));
+        b.animate(mv.from, mv.to, 250);
+        s.timer = setTimeout(playNext, CH.PRE_MOVE_MS);
+      };
+      s.watching = true;
+      s.timer = setTimeout(playNext, CH.PRE_MOVE_MS);
+      return;
+    }
+    s.pos = CH.findStepChess(step);
+    b.setPosition(s.pos, CH.marksFor(s.pos, null));
+    CH.lsStatus(ready);
   }
   b.enabled = true;
 };
+CH.PRE_MOVE_MS = 700;
 CH.starStatus = function () {
   var s = CH.ls, left = s.stars.length + s.pos.enemies.length;
   CH.lsStatus((s.step.enemies ? 'To take: ' : 'Stars left: ') + left + ' · Moves: ' + s.moves);
@@ -5514,13 +5553,17 @@ CH.lessonHold = function (sq) {
   b.showMoveLight(dests, CH.pieceStep(pc.type));
 };
 CH.lessonMiss = function (from, sq) {
-  var s = CH.ls;
+  var s = CH.ls, b = CH.lessonBoard();
   if (!s || s.stepDone) return;
   var pc = s.pos.get(from);
   if (!pc) return;
+  if (CH.pieceStep(pc.type) !== 'off') { b._deselect(false); b.gHold.textContent = ''; return; }
+  if (s.missHold === b.holdId) { CH.lsStatus('The ' + CH.PIECE_NAMES[pc.type] + ' cannot go there. Tap the ' + CH.PIECE_NAMES[pc.type] + ' again to put it down.', 'wrong'); return; }
+  s.missHold = b.holdId;
   s.wrong++;
   CH.pieceWrongTap(pc.type);
-  CH.lsStatus('The ' + CH.PIECE_NAMES[pc.type] + ' cannot go there.', 'wrong');
+  CH.lessonHold(from);
+  CH.lsStatus('The ' + CH.PIECE_NAMES[pc.type] + ' cannot go there. Tap the ' + CH.PIECE_NAMES[pc.type] + ' again to put it down.', 'wrong');
 };
 CH.lessonMove = function (from, to) {
   var s = CH.ls, b = CH.lessonBoard();
@@ -5579,7 +5622,7 @@ CH.starDone = function () {
   var s = CH.ls, b = CH.lessonBoard(), best = s.step.best;
   s.stepDone = true;
   b.enabled = false;
-  var msg = s.moves === best ? s.moves + ' moves: the best possible.' : 'Done in ' + s.moves + ' moves. It can be done in ' + best + '.';
+  var msg = s.moves === best ? s.moves + ' moves: the best possible.' : 'Done in ' + s.moves + ' moves (' + best + ' is possible).';
   CH.lsStatus(msg, 'right');
   CH.lessonComplete(msg);
 };
@@ -5609,7 +5652,7 @@ CH.lessonComplete = function (msg) {
   var rec = CH.lessonDone(s.n, s.wrong);
   CH.count('lesson/' + s.n + '/done');
   var tail = s.wrong ? ' Done, with ' + s.wrong + ' wrong tap' + (s.wrong > 1 ? 's' : '') + '.' :
-    (rec.learnt ? ' Learnt: right on two different days.' : ' Right first time. Do it again another day to learn it.');
+    (rec.learnt ? ' No wrong taps. Learnt: right on two different days.' : ' No wrong taps. Do it again another day to learn it.');
   CH.lsStatus((msg ? msg : 'Right. ' + s.step.right) + tail, 'right');
   var next = CH.lessonByN(s.n + 1);
   CH.$('lsNext').hidden = false;
@@ -5680,7 +5723,6 @@ CH.newGame = function (opts) {
   CH.board.setOrientation(g.player);
   CH.board.setPosition(g.chess, CH.marksFor(g.chess, last));
   CH.$('btnContinue').hidden = true;
-  CH.$('btnStart').classList.add('primary');
   CH.lightShow.clear();
   CH.lightShow.setCycle(CH.settings.cycle);
   CH.$('feedback').hidden = true;
@@ -5696,13 +5738,17 @@ CH.newGame = function (opts) {
   }
   CH.saveGame(g);
   if (opts.resume) CH.count('continue');
-  else { CH.count('game-start'); CH.count('mode/' + CH.settings.mode); CH.count('lights/' + CH.settings.cycle); }
+  else {
+    CH.count('game-start'); CH.count('mode/' + CH.settings.mode); CH.count('lights/' + CH.settings.cycle);
+    var L = CH.learn || CH.loadLearn();
+    if (!L.played) { L.played = true; CH.saveLearn(); }
+  }
   if (g.chess.turn() === g.player) CH.playerTurn(null);
   else CH.opponentTurn();
   return g;
 };
 CH.gameBack = function () {
-  if (!CH.game || CH.game.phase === 'over') { CH.screenLayer = null; CH.show('home'); return; }
+  if (!CH.game || CH.game.phase === 'over') { CH.screenLayer = null; CH.show('home'); CH.refreshHome(); return; }
   CH.pushLayer('game', CH.gameBack);
   CH.confirmSheet('End this game?', 'You will see the review of the game so far.', 'End game', 'Keep playing', function () { CH.endGame({ kind: 'resign' }); });
 };
@@ -5715,15 +5761,17 @@ CH.goHome = function () {
 };
 CH.refreshHome = function () {
   var kept = !!CH.loadSavedGame() && !CH.engineDown;
+  var L = CH.learn || CH.loadLearn();
+  var beginner = !L.played && !Object.keys(L.lessons).some(function (k) { return L.lessons[k].learnt; });
   CH.$('btnContinue').hidden = !kept;
-  CH.$('btnStart').classList.toggle('primary', !kept);
+  CH.$('btnStart').classList.toggle('primary', !kept && !beginner);
+  CH.$('btnLearn').classList.toggle('primary', !kept && beginner);
 };
 CH.engineFailed = function () {
   CH.engineDown = true;
   CH.$('engineFail').hidden = false;
   CH.$('btnStart').disabled = true;
   CH.$('btnContinue').hidden = true;
-  CH.$('btnStart').classList.add('primary');
   if (CH.screen === 'game') CH.setStatus('The computer player could not start. Reloading the page may help.');
   if (CH.lightShow) CH.lightShow.clear();
 };
@@ -5956,7 +6004,7 @@ CH.showReview = function (g) {
   w.innerHTML = html + '</ul>';
   CH.$('rvWorking').open = false;
 };
-CH.reviewBack = function () { CH.screenLayer = null; CH.show('home'); };
+CH.reviewBack = function () { CH.screenLayer = null; CH.show('home'); CH.refreshHome(); };
 CH.openMoment = function (rec) {
   var steps = [];
   var lights = rec.lights || [];
