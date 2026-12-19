@@ -26,11 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a game, loud and bright, for a young player who learns by pictures and sound, not words.
-   IDEA: a real duel: a wooden table, a glowing playmat, real cards that fly between hand, field and graveyard.
-   PICTURE: the mat itself is the screen; a pointing hand and a gold glow show what to tap.
-   COLOUR and TYPE: midnight blue mat, ice-blue lines, gold for "tap me", green for "yes"; Cinzel titles, Nunito for the rest.
-   LAYOUT: one column up to 520px: bar, mat, hand, then the controls in thumb reach. Single dark look by choice. */
+
 :root{--ice:#8fd8ff;--gold:#ffd35a;--go:#45e08f;--no:#ff7a5c;--ink:#f3f6ff;--mute:#b8c4e6;--deep:rgba(7,14,36,.86);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{background:#3a2414}html,body{margin:0}body{min-height:100dvh;color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -144,7 +140,7 @@ header{display:flex;align-items:center;gap:8px;min-height:52px}
 .dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:900 17px Cinzel,serif;background:rgba(255,255,255,.08);color:var(--mute)}
 .dot.now{background:var(--gold);color:#2a1a00;box-shadow:0 0 14px rgba(255,211,90,.8)}.dot.done{background:var(--go);color:#03321a}.dot.tap{cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.55)}.ibtn[disabled]{opacity:.35}
 .fast .card,.fast .ocard,.fast .finger{transition:none!important}
-/* 1.4 */.card.dim{opacity:.35;filter:grayscale(1)}.tile .solo{position:absolute;left:6px;bottom:6px;background:#ffd35a;color:#2a1a00;font:900 10px Nunito,sans-serif;padding:2px 6px;border-radius:6px}
+.card.dim{opacity:.35;filter:grayscale(1)}.tile .solo{position:absolute;left:6px;bottom:6px;background:#ffd35a;color:#2a1a00;font:900 10px Nunito,sans-serif;padding:2px 6px;border-radius:6px}
 .answers.asleep .ans,#stage.asleep .card{filter:brightness(.55) saturate(.6);transition:filter .3s}
 .rdone{text-align:center;padding:10px 4px}.rdone b{font:900 28px Cinzel,serif;color:var(--gold)}.rdone p{font-size:20px;margin:6px 0 12px}
 .fpgo.on{background:var(--gold);color:#2a1a00}.oatk{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:900 12px Nunito,sans-serif;color:#fff;text-shadow:0 1px 2px #000}
@@ -180,7 +176,7 @@ const NAME={bewd:'Blue-Eyes White Dragon',chaosmax:'Blue-Eyes Chaos MAX Dragon',
 const DECK={bewd:3,chaosmax:2,abyss:1,jet:2,alt:1,wsa:3,wsl:1,maiden:1,dictator:1,ash:2,maxx:1,nibiru:3,magnamhut:1,melody:3,ara:3,tradein:3,shrine:2,called:2,consonance:1,silver:1,poly:1,ret:1,piercing:1,ravine:1,foolish:1,fdeploy:1,imperm:3,truelight:1};
 const img=k=>`cards/${k}.jpg`;
 
-/* == PART: combos (from the player's guide, 4th edition, 10 Dec 2026) == */
+ 
 const SN=c=>c.n.replace('!','');
 const COMBOS=[
  {n:'Chaos MAX now',th:['chaosmax','ara'],hand:['piercing','chaosmax','ara','back','back'],steps:[
@@ -217,7 +213,7 @@ const COMBOS=[
   {say:'Draw two cards! Tap your Deck.',tap:'deck',then:[['spawn','silver','hand'],['spawn','back','hand']]},
   {say:"Silver's Cry. Blue-Eyes comes back from the Graveyard!",tap:'silver',to:'s3',then:[['move','bewd@gy','m3'],['move','silver','gy']]}]}];
 
-/* == PART: rules (which combo a hand can start: same rules as the guide's odds) == */
+ 
 const DRAG=['bewd','chaosmax','abyss','jet','alt','wsa','wsl','magnamhut'], L8=['bewd','jet','alt','abyss','chaosmax'];
 function combosIn(h){const c=k=>h.filter(x=>x===k).length, any=a=>a.find(k=>c(k)>0), out={};
  if(c('chaosmax')&&c('ara'))out[1]=['chaosmax','ara'];
@@ -229,18 +225,18 @@ function combosIn(h){const c=k=>h.filter(x=>x===k).length, any=a=>a.find(k=>c(k)
  if(c('tradein')&&any(L8))out[7]=['tradein',any(L8)];
  return out}
 
-/* == PART: player record (this device only) == */
+ 
 let rec={stars:0,done:{},best:0,solo:{}};try{rec=Object.assign(rec,JSON.parse(localStorage.getItem('bect.v1')||'{}'))}catch(e){}rec.solo=rec.solo||{};
 const save=()=>{try{localStorage.setItem('bect.v1',JSON.stringify(rec))}catch(e){}};
 function addStar(n=1){rec.stars+=n;save();$('#starN').textContent=rec.stars;const s=$('#stars');s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
 $('#starN').textContent=rec.stars;
 
-/* == PART: sound and voice == */
+ 
 let voiceOn=true,ac=null,voices=[];
 try{const lv=()=>voices=speechSynthesis.getVoices();lv();speechSynthesis.onvoiceschanged=lv}catch(e){}
 const CLIPS=window.CLIPS||{},buf={};let cur=null,qn=0;
 function actx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
-try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}   /* iPhone: play even with the silent switch on (iOS 17+) */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}    
 function unlocked(){if(!ac||ac.state==='running')return Promise.resolve();return new Promise(r=>{const f=()=>{if(ac.state==='running'){ac.removeEventListener('statechange',f);r()}};ac.addEventListener('statechange',f)})}
 function preload(){if(preload.done)return;preload.done=1;const ks=Object.keys(CLIPS);let k=0;const nx=()=>{if(k<ks.length)clip(ks[k++]).catch(()=>{}).then(nx)};for(let j=0;j<4;j++)nx()}
 document.addEventListener('pointerdown',()=>{actx();preload()},true);
@@ -257,7 +253,7 @@ $('#voiceBtn').onclick=()=>{voiceOn=!voiceOn;$('#voiceBtn').classList.toggle('of
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let FAST=false;const wait=ms=>FAST?Promise.resolve():new Promise(r=>setTimeout(r,RM?Math.min(ms,120):ms));
 
-/* == PART: table (zones, cards, layout) == */
+ 
 const mat=$('#mat'),stage=$('#stage'),layer=$('#layer'),handEl=$('#hand');
 const COL=i=>(i*100/7+(100/7-12.5)/2)+'%', ROWS={o:'4%',m:'39%',s:'69%'};
 const ICON={gy:'<svg viewBox="0 0 24 24"><path fill="#cfe9ff" d="M7 21V9a5 5 0 0110 0v12z"/><path d="M12 9v6M9.5 11.5h5" stroke="#06102c" stroke-width="1.8"/></svg>',dk:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="12" height="17" rx="2" fill="#cfe9ff"/><rect x="8" y="5" width="12" height="17" rx="2" fill="#8fd8ff" stroke="#06102c"/></svg>',ex:'<svg viewBox="0 0 24 24"><path fill="#cfe9ff" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>'};
@@ -291,7 +287,7 @@ function burst(t,x,y){if(FAST)return;const b=document.createElement('div');b.cla
 function bubble(yes,t){const b=document.createElement('div');b.className='bubble '+(yes?'yes':'no');b.textContent=t;layer.appendChild(b);setTimeout(()=>b.remove(),1300)}
 function ocard(z){const e=document.createElement('div');e.className='ocard';const r=rel(zone(z));e.style.width=r.w+'px';e.style.height=r.h+'px';e.style.transform=`translate(${r.x}px,${r.y-160}px)`;e.innerHTML='<svg viewBox="0 0 24 24" width="60%"><path fill="#ffe0ea" d="M12 2c3 4 7 5 7 11a7 7 0 01-14 0c0-6 4-7 7-11zm-3 11a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0zm3 0a1.5 1.5 0 103 0 1.5 1.5 0 10-3 0z"/></svg>';layer.appendChild(e);void e.offsetWidth;e.style.transform=`translate(${r.x}px,${r.y}px)`;return e}
 
-/* == PART: screens and routing (plain #names, so Android Back works) == */
+ 
 const ROUTES=['','combos','which','stop','free','defend'];
 function go(h){try{location.hash=h}catch(e){show(h)}}
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
@@ -311,7 +307,7 @@ function drawPick(){$('#barTitle').textContent='Combos';
  $('#pickTiles').innerHTML=COMBOS.map((c,i)=>`<button class="tile" data-c="${i+1}" aria-label="Combo ${i+1}: ${c.n}"><span class="num">${i+1}</span>${rec.solo[i+1]?'<span class="solo" aria-label="Done on your own">ON MY OWN</span>':''}${rec.done[i+1]?'<svg class="got" width="26" height="26" viewBox="0 0 24 24"><path fill="#ffd35a" stroke="#7a5200" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>':''}<span class="th">${c.th.map(k=>`<img src="${img(k)}" alt="">`).join('')}</span><span class="nm">${c.n}</span></button>`).join('');
  $$('#pickTiles .tile').forEach(t=>t.onclick=()=>{sfx.tap();go('combo-'+t.dataset.c)})}
 
-/* == PART: lessons (Combo mode) == */
+ 
 const pick=(k,at)=>{const ok=c=>c.k===k&&(at==='field'?/^[ms]\d/.test(c.loc):at?c.loc===at:c.loc==='hand');return cards.filter(ok).sort((a,b)=>b.o-a.o)[0]};
 function findSpec(s){const[k,at]=s.split('@');return pick(k,at)||pick(k,'field')||pick(k,'gy')||pick(k,'hand')||pick(k,'ex')}
 async function act(a){if(a[0]==='spawn'){const c=spawn(a[1]);await wait(40);await moveTo(c,a[2])}
@@ -322,7 +318,7 @@ function dotsHtml(n,i){return`<div class="dots">${Array.from({length:n},(_,j)=>`
 async function startCombo(n,rp,solo){let hinted=false;const my=run,C=COMBOS[n-1];$('#barTitle').textContent=`Combo ${n}: ${C.n}`;
  C.hand.forEach(k=>{const c=spawn(k,'hand',k==='back');c.o=++seq;place(c,true)});
  let i=0,busy=true;const P=$('#panel');
- /* 1.3 (Guy 10 Dec 16.21: 'a replay button', 'perhaps for each step'): the round arrow shows the last step again; a green step number shows that step again */
+  
  const draw=()=>{P.innerHTML=`<div class="row">${dotsHtml(C.steps.length,i)}<button class="ibtn" id="back1" aria-label="Show the last step again"${i?'':' disabled'}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg></button><button class="ibtn" id="again" aria-label="Hear it again"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></button></div><p class="cap">${i<C.steps.length?C.steps[i].say:'Combo done!'}</p>`;$('#again').onclick=()=>say(i<C.steps.length?C.steps[i].say:'Combo done! Great duelling.');
   $('#back1').onclick=()=>{if(i>0)replay(i-1)};$$('#panel .dot').forEach((d,j)=>{if(j<i){d.classList.add('tap');d.setAttribute('role','button');d.setAttribute('aria-label','Show step '+(j+1)+' again');d.onclick=()=>replay(j)}})};
  const replay=j=>{sfx.tap();run++;stopVoice();clearTable();onCardTap=null;zone('dk').onclick=null;startCombo(n,j,solo)};
@@ -342,16 +338,16 @@ async function startCombo(n,rp,solo){let hinted=false;const my=run,C=COMBOS[n-1]
   $('#rep').onclick=()=>{sfx.tap();show((solo?'solo-':'combo-')+n)};if($('#own'))$('#own').onclick=()=>{sfx.tap();go('solo-'+n)};$('#back1').onclick=()=>replay(C.steps.length-1);$('#nxt').onclick=()=>{sfx.tap();go(n<7?'combo-'+(n+1):'combos')}};
 
  if(rp==null){draw();if(solo)bubble(true,'On your own');await sayQ(solo?[C.steps[0].say]:[`Combo ${n}. ${SN(C)}. Tap the glowing card.`,C.steps[0].say]);if(my!==run)return;cue();busy=false;return}
- /* replay: the steps before rp done at once and silently, then step rp shown and spoken, then on as normal */
+  
  FAST=true;stage.classList.add('fast');let ok=true;try{for(;i<rp;i++){if(!await move()){ok=false;break}}}finally{FAST=false;stage.classList.remove('fast')}
  if(!ok||my!==run)return;layout();draw();await wait(250);await say(C.steps[i].say);if(my!==run)return;cue(true);await wait(1100);if(my!==run)return;sfx.tap();if(!await move())return;next()}
 mat.addEventListener('click',e=>{if(e.target.closest('[data-z="dk"]'))zone('dk').onclick&&zone('dk').onclick()});
 
-/* == PART: rounds (1.4): 8 turns, then a calm card; 'right first time' counted, never chips or time == */
+ 
 const ROUND=8;
 function roundDone(P,right,h){clearTable();sfx.win();bubble(true,'Round done');P.innerHTML=`<div class="rdone"><b>Round done</b><p>${right} of ${ROUND} right first time</p><div class="act"><button class="big m1" id="rAgain" style="flex:1">Play again</button><button class="big m2" id="rHome" style="flex:1">Home</button></div></div>`;$('#rAgain').onclick=()=>{sfx.tap();show(h)};$('#rHome').onclick=()=>{sfx.tap();go('')}}
 
-/* == PART: Which combo? game == */
+ 
 let streak=0;
 function startWhich(){$('#barTitle').textContent='Which combo?';const my=run,P=$('#panel');
  P.innerHTML=`<div class="row"><div class="streak" aria-label="In a row"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#ffb34d" d="M12 2c1 4 6 6 6 12a6 6 0 01-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span id="stk">${streak}</span></div><span style="flex:1"></span><button class="ibtn" id="d5" aria-label="Deal 5 cards (going first)" style="width:auto;padding:0 12px;font-weight:900">5 cards</button><button class="ibtn" id="d6" aria-label="Deal 6 cards (going second)" style="width:auto;padding:0 12px;font-weight:900">6 cards</button></div>
@@ -373,9 +369,9 @@ function startWhich(){$('#barTitle').textContent='Which combo?';const my=run,P=$
    if(my!==run)return;const next=()=>{stage.removeEventListener('click',next);if(my===run)nextHand()};setTimeout(()=>stage.addEventListener('click',next),300)}});
  deal(5)}
 
-/* == PART: Stop them! quiz == */
+ 
 const EFF={"ash": "Ash Blossom. When they activate a card or effect that adds a card from the Deck to their hand, Special Summons from the Deck, or sends a card from the Deck to the Graveyard, you can discard Ash Blossom from your hand. That effect is cancelled. You can use it once per turn.", "imperm": "Infinite Impermanence. It is a trap. Pick one face-up monster they control. Its effects are cancelled until the end of the turn. If you control no cards, you can play it straight from your hand. If you set it on the field first, other spells and traps in its column are cancelled too.", "nibiru": "Nibiru. In the Main Phase, once they have summoned five or more monsters this turn, you can play it from your hand. Tribute every face-up monster on the field, theirs and yours. Nibiru is summoned on your side, and they get a Primal Being Token, with the attack and defence of all the tributed monsters added together. You can use it once per turn.", "maxx": "Maxx C. Send it from your hand to the Graveyard. For the rest of this turn, every time they Special Summon, you draw one card. You can use it once per turn."};
-/* an effect runs 12 to 24 seconds: a tap on the mat skips the rest, by the player's choice */
+ 
 const skippable=async list=>{const sk=e=>{if(!e.target.closest('.card'))stopVoice()};setTimeout(()=>stage.addEventListener('click',sk),400);await sayQ(list);stage.removeEventListener('click',sk)};
 const TRAPS={ash:{say:'Ash Blossom stops a search, or a summon from the Deck.'},imperm:{say:"Infinite Impermanence stops a monster's effect."},nibiru:{say:'Nibiru: when they summon five monsters, it clears their field.'},maxx:{say:'Maxx C: when they summon, you draw.'}};
 const SCEN=[{id:'search',ans:'ash',say:'They search their Deck for a card!'},{id:'effect',ans:'imperm',say:'Their monster uses its effect!'},{id:'five',ans:'nibiru',say:'They summon their fifth monster!'},{id:'start',ans:'maxx',say:'They start summoning monsters!'}];
@@ -401,19 +397,17 @@ function startStop(){$('#barTitle').textContent='Stop them!';const my=run,P=$('#
    const nx=()=>{stage.removeEventListener('click',nx);if(my===run)nextTurn()};setTimeout(()=>stage.addEventListener('click',nx),300)}};
  round()}
 
-/* == PART: free play engine (FNF, 1.7, 10 Dec 2026; Guy 18:56: 'another play section and [the player] can select which crd to use and you can recognise if it follws a path', 18:57: 'if there are ways to bring out other cards then we she make that a possible option')
-   Turn 1, going first, with his 47-card deck. Every move is checked against the card's own text (Konami card database and Yugipedia, read 10 Dec 2026;
-   the texts are in FP_TEXT below). The opponent is not modelled: hand traps are held, traps are Set. Draws are random from the Deck.
-   A state is plain data; moves(S) lists every legal move; play(S,m) returns the new state. best(S) searches for the strongest end board. */
+
+
 const FP = (() => {
 const LV = {bewd:8,chaosmax:8,abyss:8,jet:8,alt:8,wsa:1,wsl:1,maiden:1,dictator:4,ash:3,maxx:2,nibiru:11,magnamhut:6,tyrant:8};
 const ATK = {bewd:3000,chaosmax:4000,abyss:2500,jet:3000,alt:3000,wsa:600,wsl:300,maiden:0,dictator:1200,ash:0,maxx:500,nibiru:3000,magnamhut:2500,tyrant:3400};
 const MON = Object.keys(LV);
 const DRAGON = ['bewd','chaosmax','abyss','jet','alt','wsa','wsl','magnamhut','tyrant'];
-const BLUEEYES = ['bewd','chaosmax','abyss','jet','alt','tyrant'];          // "Blue-Eyes" monsters
-const LIGHTDARK = ['nibiru','bewd','chaosmax','abyss','jet','alt','wsa','wsl','maiden','dictator','magnamhut','tyrant'];  // all LIGHT or DARK (chaosmax and dictator and magnamhut DARK)
-const MENTIONS_BEWD = ['bewd','alt','jet','abyss','maiden','wsl','dictator','truelight'];  // "Blue-Eyes White Dragon", or a card that mentions it (Dictator's second effect)
-const MELODY_OK = ['bewd','chaosmax','jet','alt'];                           // Dragons with 3000+ ATK and 2500 or less DEF in this deck
+const BLUEEYES = ['bewd','chaosmax','abyss','jet','alt','tyrant'];          
+const LIGHTDARK = ['nibiru','bewd','chaosmax','abyss','jet','alt','wsa','wsl','maiden','dictator','magnamhut','tyrant'];  
+const MENTIONS_BEWD = ['bewd','alt','jet','abyss','maiden','wsl','dictator','truelight'];  
+const MELODY_OK = ['bewd','chaosmax','jet','alt'];                           
 const HANDTRAP = ['ash','maxx','nibiru','called'];
 const SETTRAP = ['imperm','truelight'];
 const NOSUMMON = {chaosmax:'r_chaosmax',alt:'r_alt',nibiru:'handtrap',ash:'handtrap',maxx:'handtrap',tyrant:'r_abyss'};
@@ -424,17 +418,17 @@ const rm = (a,k) => { const i=a.indexOf(k); if(i<0) throw new Error('missing '+k
 const deckHas = (S,k) => (S.deck[k]||0) > 0;
 const fromDeck = (S,k) => { S.deck[k]--; };
 const fieldN = S => S.field.length;
-const bewdLike = (S,where) => where.filter(k=>k==='bewd'||k==='alt').length;   // Alternative is named Blue-Eyes White Dragon on the field and in the GY
+const bewdLike = (S,where) => where.filter(k=>k==='bewd'||k==='alt').length;   
 
-/* going second (1.8, Guy 10 Dec 21:28: 'he shud be abke to select between 1st or 2nd'): 6 cards, the other player has two face-up Attack Position monsters (an EXAMPLE board: 2500 and 2000 ATK, no Set cards), and he may attack */
+ 
 const OPP2=[2500,2000];
 function start(hand, deck, second){ return {hand:hand.slice(), deck:Object.assign({},deck), gy:[], field:[], st:[], fs:null, banished:[], ns:false, used:{}, sentGY:{}, endq:[], draws:0, log:[], second:!!second, opp:second?OPP2.slice():[], noAtk:[], dmg:0, oppDestroyed:0, destroyed:0}; }
 function toGY(S,k){ S.gy.push(k); S.sentGY[k]=(S.sentGY[k]||0)+1; if(k==='wsl') S.endq.push('wsl_now'); }
 function summon(S,k,how){ S.field.push(k); S.log.push({t:'summon',k,how}); onSummon(S,k,how); }
 function onSummon(S,k,how){
-  // Piercing the Darkness: if you Normal or Special Summon a non-Token Normal Monster: draw 1 (once per turn)
+  
   if(k==='bewd' && S.st.includes('piercing') && !S.used.piercing){ S.used.piercing=1; S.draws++; S.log.push({t:'draw',by:'piercing'}); }
-  // Abyss Dragon: if Special Summoned, while Blue-Eyes White Dragon is on the field or in the GY: add 1 Ritual Spell or Polymerization
+  
   if(k==='abyss' && how!=='normal' && how!=='tribute' && !S.used.abyss1 && (bewdLike(S,S.field)||bewdLike(S,S.gy))){
     const opts=[]; if(deckHas(S,'ara')) opts.push('ara'); if(deckHas(S,'poly')) opts.push('poly');
     if(opts.length){ S.used.abyss1=1; S.pend={t:'abyss1',opts}; }
@@ -446,90 +440,90 @@ function resolvePend(S,pick){ const p=S.pend; delete S.pend;
   if(p.t==='wsl'){ fromDeck(S,'bewd'); S.hand.push('bewd'); S.log.push({t:'add',k:'bewd',by:'wsl'}); }
 }
 
-/* every legal move from S: {card, src, say, pick (shown to the player), go(S) } */
+ 
 function moves(S){
   if(S.over) return [];
   const M=[], H=S.hand, has=k=>H.includes(k), room=fieldN(S)<5, stRoom=S.st.length<5;
   const add=(card,src,say,pick,go,from)=>M.push({card,src,say,pick,go,from});
   if(S.pend){ for(const k of S.pend.opts) add('pend','pend','abyss_add',[k],T=>{resolvePend(T,k)}); return M; }
-  // Normal Summon (Level 4 or lower), Tribute Summon (5-6: one, 7+: two)
+  
   if(!S.ns) for(const k of [...new Set(H)]) if(MON.includes(k) && !NOSUMMON[k]){
     const t = LV[k]<=4?0:LV[k]<=6?1:2;
     if(t===0 && room) add(k,'hand','normal',null,T=>{rm(T.hand,k);T.ns=true;summon(T,k,'normal')});
-    if(t>0 && fieldN(S)>=t){ // the player chooses which monsters to tribute
+    if(t>0 && fieldN(S)>=t){ 
       const F=S.field, combos=new Set();
       for(let i=0;i<F.length;i++){ if(t===1) combos.add(F[i]); else for(let j=i+1;j<F.length;j++) combos.add([F[i],F[j]].sort().join('+')); }
       for(const c of combos){ const tr=c.split('+'); add(k,'hand','tribute',tr,T=>{rm(T.hand,k);T.ns=true;tr.forEach(x=>{rm(T.field,x);toGY(T,x)});summon(T,k,'tribute')}); }
     }
   }
-  // Blue-Eyes Alternative White Dragon: reveal Blue-Eyes White Dragon in hand; once per turn this way
+  
   if(has('alt') && has('bewd') && room && !S.used.alt) add('alt','hand','alt',null,T=>{rm(T.hand,'alt');T.used.alt=1;summon(T,'alt','special')});
-  // The Melody of Awakening Dragon: discard 1 card; add up to 2 Dragons with 3000+ ATK and 2500- DEF from Deck
+  
   if(has('melody') && H.length>=2 && stRoom){
     const rest=H.slice(); rest.splice(rest.indexOf('melody'),1); const disc=[...new Set(rest)];
     const ok=MELODY_OK.filter(k=>deckHas(S,k)); const pairs=[];
     for(let i=0;i<ok.length;i++){ pairs.push([ok[i]]); for(let j=i;j<ok.length;j++){ if(i===j&&S.deck[ok[i]]<2) continue; pairs.push([ok[i],ok[j]]); } }
     for(const d of disc) for(const p of pairs) add('melody','hand','melody',[d,...p],T=>{rm(T.hand,'melody');rm(T.hand,d);toGY(T,d);p.forEach(k=>{fromDeck(T,k);T.hand.push(k)});toGY(T,'melody')});
   }
-  // Advanced Ritual Art: Ritual Summon Chaos MAX (Level 8) from hand, sending Normal Monsters (Blue-Eyes White Dragon) from the Deck
+  
   if(has('ara') && has('chaosmax') && deckHas(S,'bewd') && room) add('ara','hand','ara',null,T=>{rm(T.hand,'ara');rm(T.hand,'chaosmax');fromDeck(T,'bewd');toGY(T,'bewd');toGY(T,'ara');summon(T,'chaosmax','ritual')});
-  // Trade-In: discard 1 Level 8 monster; draw 2
+  
   if(has('tradein')) for(const d of [...new Set(H.filter(k=>LV[k]===8))]) add('tradein','hand','tradein',[d],T=>{rm(T.hand,'tradein');rm(T.hand,d);toGY(T,d);T.draws+=2;toGY(T,'tradein')});
-  // Cards of Consonance: discard 1 Dragon Tuner with 1000 or less ATK; draw 2
+  
   if(has('consonance')) for(const d of ['wsa','wsl'].filter(has)) add('consonance','hand','consonance',[d],T=>{rm(T.hand,'consonance');rm(T.hand,d);toGY(T,d);T.draws+=2;toGY(T,'consonance')});
-  // Dragon Shrine: send 1 Dragon from Deck to GY; if it is a Dragon Normal Monster, you can send 1 more; 1 per turn
+  
   if(has('shrine') && !S.used.shrine){ const dr=DRAGON.filter(k=>k!=='tyrant'&&deckHas(S,k));
     for(const a of dr){ if(a==='bewd'){ for(const b of dr.filter(k=>k!=='bewd'||S.deck.bewd>1)) add('shrine','hand','shrine',[a,b],T=>{rm(T.hand,'shrine');T.used.shrine=1;fromDeck(T,a);toGY(T,a);fromDeck(T,b);toGY(T,b);toGY(T,'shrine')}); }
       add('shrine','hand','shrine',[a],T=>{rm(T.hand,'shrine');T.used.shrine=1;fromDeck(T,a);toGY(T,a);toGY(T,'shrine')}); } }
-  // Foolish Burial: send 1 monster from Deck to GY
+  
   if(has('foolish')) for(const k of MON.filter(k=>k!=='tyrant'&&deckHas(S,k))) add('foolish','hand','foolish',[k],T=>{rm(T.hand,'foolish');fromDeck(T,k);toGY(T,k);toGY(T,'foolish')});
-  // Dragon Ravine (Field Spell): activate; once per turn discard 1 card, send 1 Dragon from Deck to GY
+  
   if(has('ravine') && !S.fs) add('ravine','hand','ravine_on',null,T=>{rm(T.hand,'ravine');T.fs='ravine'});
   if(S.fs==='ravine' && !S.used.ravine && H.length) for(const d of [...new Set(H)]) for(const k of DRAGON.filter(k=>k!=='tyrant'&&deckHas(S,k))) add('ravine','field','ravine',[d,k],T=>{T.used.ravine=1;rm(T.hand,d);toGY(T,d);fromDeck(T,k);toGY(T,k)});
-  // Silver's Cry: target 1 Dragon Normal Monster in GY; Special Summon it; 1 per turn
+  
   if(has('silver') && !S.used.silver && S.gy.includes('bewd') && room) add('silver','hand','silver',null,T=>{rm(T.hand,'silver');T.used.silver=1;rm(T.gy,'bewd');toGY(T,'silver');summon(T,'bewd','special')});
-  // Return of the Dragon Lords: target 1 Level 7 or 8 Dragon in GY; Special Summon it (not Chaos MAX: it must be Ritual Summoned first)
+  
   if(has('ret') && room) for(const k of [...new Set(S.gy.filter(k=>LV[k]>=7&&LV[k]<=8&&DRAGON.includes(k)&&k!=='chaosmax'&&k!=='alt'&&k!=='tyrant'))]) add('ret','hand','ret',[k],T=>{rm(T.hand,'ret');rm(T.gy,k);toGY(T,'ret');summon(T,k,'special')});
-  // Fusion Deployment: reveal Tyrant; Special Summon Blue-Eyes White Dragon (named on it) from hand or Deck; 1 per turn
+  
   if(has('fdeploy') && !S.used.fdeploy && room){ if(has('bewd')) add('fdeploy','hand','fdeploy',['bewd'],T=>{rm(T.hand,'fdeploy');T.used.fdeploy=1;rm(T.hand,'bewd');toGY(T,'fdeploy');summon(T,'bewd','special')},'hand');
     if(deckHas(S,'bewd')) add('fdeploy','hand','fdeploy',['bewd'],T=>{rm(T.hand,'fdeploy');T.used.fdeploy=1;fromDeck(T,'bewd');toGY(T,'fdeploy');summon(T,'bewd','special')},'deck'); }
-  // Polymerization: Fusion Summon Blue-Eyes Tyrant Dragon (Blue-Eyes White Dragon + 1 Dragon) from hand or field
+  
   if(has('poly') && S.extra!==0){ const pool=[...H.filter(k=>k!=='poly').map(k=>({k,w:'hand'})),...S.field.map(k=>({k,w:'field'}))];
     const be=pool.filter(x=>x.k==='bewd'||(x.k==='alt'&&x.w==='field'));
     const seen={};
     for(const a of be) for(const b of pool) if(b!==a && DRAGON.includes(b.k)){ const key=a.k+a.w+b.k+b.w; if(seen[key])continue; seen[key]=1;
       const freed=(a.w==='field'?1:0)+(b.w==='field'?1:0); if(fieldN(S)-freed>=5) continue;
       add('poly','hand','poly',[a.k,b.k],T=>{rm(T.hand,'poly');[a,b].forEach(x=>{rm(x.w==='hand'?T.hand:T.field,x.k);toGY(T,x.k)});toGY(T,'poly');T.extra=0;summon(T,'tyrant','fusion')}); } }
-  // Dictator of D.: (1) send 1 Blue-Eyes White Dragon from hand or Deck to GY: Special Summon this card from hand
+  
   if(has('dictator') && !S.used.dict1 && room){ if(has('bewd')) add('dictator','hand','dict1',['bewd'],T=>{rm(T.hand,'dictator');T.used.dict1=1;rm(T.hand,'bewd');toGY(T,'bewd');summon(T,'dictator','special')},'hand');
     if(deckHas(S,'bewd')) add('dictator','hand','dict1',['bewd'],T=>{rm(T.hand,'dictator');T.used.dict1=1;fromDeck(T,'bewd');toGY(T,'bewd');summon(T,'dictator','special')},'deck'); }
-  // Dictator of D.: (2) discard 1 Blue-Eyes White Dragon or a card that mentions it; Special Summon 1 "Blue-Eyes" monster from GY
+  
   if(S.field.includes('dictator') && !S.used.dict2 && room){ const disc=[...new Set(H.filter(k=>MENTIONS_BEWD.includes(k)))];
     for(const d of disc) for(const t of [...new Set(S.gy.concat([d]).filter(k=>['bewd','jet','abyss'].includes(k)))]) add('dictator','field','dict2',[d,t],T=>{T.used.dict2=1;rm(T.hand,d);toGY(T,d);rm(T.gy,t);summon(T,t,'special')}); }
-  // Bystial Magnamhut: banish 1 LIGHT or DARK monster from either GY; Special Summon this card from hand
+  
   if(has('magnamhut') && !S.used.mag1 && room) for(const t of [...new Set(S.gy.filter(k=>LIGHTDARK.includes(k)))]) add('magnamhut','hand','magnamhut',[t],T=>{rm(T.hand,'magnamhut');T.used.mag1=1;rm(T.gy,t);T.banished.push(t);summon(T,'magnamhut','special')});
   if(S.gy.includes('wsa') && !S.used.wsa2) for(const t of [...new Set(S.gy.filter(k=>BLUEEYES.includes(k)&&k!=='tyrant'))]) add('wsa','gy','wsa2',[t],T=>{T.used.wsa2=1;rm(T.gy,'wsa');T.banished.push('wsa');rm(T.gy,t);T.hand.push(t)});
   if(S.field.includes('alt') && S.opp.length && !S.used.altd) add('alt','field','altdestroy',null,T=>{T.used.altd=1;T.noAtk.push('alt');T.opp.sort((a,b)=>b-a);T.opp.shift();T.oppDestroyed++;T.destroyed++});
-  // Blue-Eyes Jet Dragon: if a card on the field is destroyed, Special Summon it from hand (while Blue-Eyes White Dragon is on the field or in the GY; once per turn)
+  
   if(has('jet') && S.destroyed>0 && !S.used.jet1 && room && (bewdLike(S,S.field)||bewdLike(S,S.gy))) add('jet','hand','jet_ss',null,T=>{rm(T.hand,'jet');T.used.jet1=1;T.destroyed=0;summon(T,'jet','special')});
-  // Piercing the Darkness (Continuous Spell): put it on the field
+  
   if(has('piercing') && stRoom) add('piercing','hand','piercing',null,T=>{rm(T.hand,'piercing');T.st.push('piercing')});
-  // Set a Trap for the opponent's turn
+  
   for(const k of SETTRAP) if(has(k) && stRoom) add(k,'hand',k==='truelight'?'truelight':'settrap',null,T=>{rm(T.hand,k);T.st.push(k+'_set')});
   return M;
 }
 function play(S,m){ const T=clone(S); m.go(T); T.log.push({t:'play',card:m.card,say:m.say,pick:m.pick});
-  // The White Stone of Legend: if sent to the GY, add Blue-Eyes White Dragon from Deck (resolved at once)
+  
   while(T.endq.includes('wsl_now')){ rm(T.endq,'wsl_now'); if(deckHas(T,'bewd')){ fromDeck(T,'bewd'); T.hand.push('bewd'); T.log.push({t:'add',k:'bewd',by:'wsl'}); } }
   return T; }
 
-/* End Phase: White Stone of Ancients (sent to GY this turn) summons a Blue-Eyes from the Deck; Abyss adds a Level 8+ Dragon; Magnamhut adds a Dragon from Deck or GY */
+ 
 function endOptions(S){ const o={};
   if(S.sentGY.wsa && S.gy.includes('wsa') && fieldN(S)<5){ o.wsa=['bewd','jet','abyss'].filter(k=>deckHas(S,k)); o.nwsa=Math.min(cnt(S.gy,'wsa'),S.sentGY.wsa,5-fieldN(S)); }
   if(S.field.includes('abyss')) o.abyss=['bewd','chaosmax','jet','alt','abyss'].filter(k=>deckHas(S,k));
   if(S.magEnd) o.mag=[...new Set([...DRAGON.filter(k=>k!=='magnamhut'&&k!=='tyrant'&&deckHas(S,k)),...S.gy.filter(k=>DRAGON.includes(k)&&k!=='magnamhut'&&k!=='tyrant')])];
   return o; }
-/* Battle Phase (going second): strongest attackers first; Tyrant attacks every monster once each; a monster only attacks one it beats, or directly when none are left */
+ 
 function battle(T){ const at=T.field.filter(k=>!T.noAtk.includes(k)&&ATK[k]>0).sort((a,b)=>ATK[b]-ATK[a]);
   for(const k of at){
     if(k==='tyrant'){ let hit=false; for(const o of T.opp.slice().sort((a,b)=>b-a)) if(ATK[k]>o){ T.opp.splice(T.opp.indexOf(o),1); T.dmg+=ATK[k]-o; T.oppDestroyed++; hit=true; T.log.push({t:'attack',k,o}); }
@@ -543,15 +537,15 @@ function endTurn(S,choice){ const T=clone(S); if(T.second) battle(T); const o=en
   if(o.mag&&o.mag.length){ const k=pickBest(o.mag,'mag'); if(T.gy.includes(k)) rm(T.gy,k); else fromDeck(T,k); T.hand.push(k); T.log.push({t:'end_mag',k}); }
   if(T.pend) delete T.pend; T.over=true; return T; }
 
-/* how strong the board is at the end of the turn: monsters by ATK, then what is ready for their turn and the next */
+ 
 function score(S){ let v=0; if(S.second){ v+=Math.min(S.dmg,8000)+S.oppDestroyed*1500+(S.dmg>=8000?10000:0); S.field.forEach(k=>v+=ATK[k]*0.4); } else S.field.forEach(k=>v+=ATK[k]);
-  if(S.field.includes('tyrant')) v+=400;   // Tyrant: unaffected by Traps, attacks every monster
+  if(S.field.includes('tyrant')) v+=400;   
   const hv=S.hand.map(k=> HANDTRAP.includes(k)?900 : k==='imperm'?(S.field.length||S.st.length?300:700) : (k==='ara'&&S.hand.includes('chaosmax'))||(k==='chaosmax'&&S.hand.includes('ara'))?700 : 150);
   for(let i=0;i<(S.draws-(S.drawnN||0));i++) hv.push(450);
-  /* hand limit: 6 at the End Phase */ hv.sort((a,b)=>b-a).slice(0,6).forEach(x=>v+=x);
+    hv.sort((a,b)=>b-a).slice(0,6).forEach(x=>v+=x);
   S.st.forEach(k=>v+= k==='imperm_set'?1000 : k.endsWith('_set')?800 : k==='piercing'?200:0); if(S.fs) v+=200; return v; }
 
-/* the strongest line it can find: depth-first over every legal move, End Phase choices tried each way */
+ 
 function best(S0, limit){ limit=limit||60000; let nodes=0, top={v:-1,line:[],end:null}; const seen=new Map();
   const key=S=>[S.opp.join(','),S.noAtk.join(','),S.destroyed,S.hand.slice().sort().join(','),S.field.slice().sort().join(','),S.gy.slice().sort().join(','),S.st.slice().sort().join(','),S.fs,S.ns,JSON.stringify(S.used),S.draws,S.magEnd?1:0,S.pend?S.pend.opts.join():'' ,S.extra].join('|');
   function finish(S,line){ const o=endOptions(S); const alts=[{}];
@@ -561,23 +555,20 @@ function best(S0, limit){ limit=limit||60000; let nodes=0, top={v:-1,line:[],end
     if(!S.pend) finish(S,line); for(const m of moves(S)) { line.push(m); dfs(play(S,m),line); line.pop(); } })(S0,[]);
   top.nodes=nodes; return top; }
 
-/* deal from the 47-card deck */
-function deal(DECK,n,rand){ /* n: 5 going first, 6 going second */ rand=rand||Math.random; const pool=Object.entries(DECK).flatMap(([k,v])=>Array(v).fill(k));
+ 
+function deal(DECK,n,rand){   rand=rand||Math.random; const pool=Object.entries(DECK).flatMap(([k,v])=>Array(v).fill(k));
   for(let i=pool.length-1;i>0;i--){const j=rand()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
   const hand=pool.slice(0,n), deck=Object.assign({},DECK); hand.forEach(k=>deck[k]--); return {hand,deck,pool:pool.slice(n)}; }
 const bestEnd=S=>{const o=endOptions(S);let alts=[{}];for(const f of ['wsa','abyss','mag'])if(o[f]&&o[f].length>1){const n=[];const vals=f==='wsa'&&o.nwsa>1?o.wsa.flatMap(a=>o.wsa.map(b=>[a,b])):o[f];for(const a of alts)for(const k of vals)n.push(Object.assign({},a,{[f]:k}));alts=n}let b=null,bv=-1;for(const c of alts){const v=score(endTurn(S,c));if(v>bv){bv=v;b=c}}return b};
 
-/* == two-turn judging (1.10, Guy 11 Dec 00:55 'Yes'): a turn is judged on its own board PLUS the best next turn it leaves.
-   The next turn: the normal draw plus any unknown draws from this turn, then his strongest line against the example board.
-   Averaged over 4 sets of draws that are the same for every line of the hand.
-   Found needed by analysis/blind.js: 55 of 300 hands had lines judged equal that left next turns about 3,900 points apart
-   (Graveyard setup, Melody's choices, which cards stay in hand). */
+
+
 const posKey=S=>[S.hand.slice().sort(),S.field.slice().sort(),S.gy.slice().sort(),S.st.slice().sort(),S.fs,S.banished.slice().sort(),S.draws-(S.drawnN||0),S.dmg||0,S.oppDestroyed||0].join('|');
 function seeded(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } let sd=(h>>>0)%2147483646+1; return ()=>{ sd=(sd*48271)%2147483647; return sd/2147483647; }; }
 const ALL=Object.entries({bewd:3,chaosmax:2,abyss:1,jet:2,alt:1,wsa:3,wsl:1,maiden:1,dictator:1,ash:2,maxx:1,nibiru:3,magnamhut:1,melody:3,ara:3,tradein:3,shrine:2,called:2,consonance:1,silver:1,poly:1,ret:1,piercing:1,ravine:1,foolish:1,fdeploy:1,imperm:3,truelight:1}).flatMap(([c,v])=>Array(v).fill(c));
-/* the same draws for every line of one hand (seed = the hand dealt), so lines are compared on equal luck: each sample is one shuffled
-   order of the 47 cards, and a position draws the first cards in that order still left in its Deck */
-const T2={samples:4,limit:3000,k:24};   /* 24, not 16: the 11 Dec self-test found a 16-line search missed a stronger line in 1 hand of 200 */
+
+
+const T2={samples:4,limit:3000,k:24};    
 function nextTurn(E,seed){ let tot=0;
   for(let k=0;k<T2.samples;k++){ const r=seeded((seed||'')+'#'+k), order=ALL.slice(); for(let i=order.length-1;i>0;i--){ const j=r()*(i+1)|0; [order[i],order[j]]=[order[j],order[i]]; }
     const deck=Object.assign({},E.deck), hand=E.hand.slice(); let n=1+(E.draws-(E.drawnN||0));
@@ -587,13 +578,13 @@ function nextTurn(E,seed){ let tot=0;
   return tot/T2.samples; }
 const seedOf=S0=>S0.hand.slice().sort().join(',')+(S0.second?'|2':'|1');
 const value2=(E,seed)=>{ const t1=score(E), t2=nextTurn(E,seed); return {v:t1+t2,t1,t2}; };
-/* the best line over two turns: every end position of this turn is found; the 30 strongest on this turn's score are played on */
+ 
 function best2(S0,opts){ opts=opts||{}; const K=opts.k||T2.k, limit=opts.limit||20000, seed=seedOf(S0); const ends=new Map(); let nodes=0; const seen=new Set();
   (function dfs(S,line){ if(++nodes>limit) return; const k=JSON.stringify([posKey(S),S.ns,S.used,S.pend?S.pend.opts:null,S.magEnd?1:0]); if(seen.has(k)) return; seen.add(k);
     if(!S.pend){ const c=bestEnd(S), E=endTurn(S,c), ek=posKey(E); if(!ends.has(ek)) ends.set(ek,{E,line:line.slice(),end:c,t1:score(E)}); }
     for(const m of moves(S)){ line.push(m); dfs(play(S,m),line); line.pop(); } })(S0,[]);
   const cand=[...ends.values()].sort((a,b)=>b.t1-a.t1).slice(0,K); let top=null;
-  const t0=Date.now(), budget=opts.ms||1500;   /* a slow phone stops after 1.5 s with the strongest lines on this turn's score already tried */
+  const t0=Date.now(), budget=opts.ms||1500;    
   for(const x of cand){ if(top&&Date.now()-t0>budget) break; x.t2=nextTurn(x.E,seed); x.v=x.t1+x.t2; if(!top||x.v>top.v) top=x; }
   return top?{v:top.v,t1:top.t1,t2:top.t2,line:top.line,end:top.end,E:top.E,nodes,ends:ends.size}:{v:0,t1:0,t2:0,line:[],end:{},E:null,nodes,ends:0}; }
 return {bestEnd,start,moves,play,endTurn,endOptions,best,score,deal,best2,value2,nextTurn,seedOf,T2,LV,ATK,MON,HANDTRAP,SETTRAP,NOSUMMON};
@@ -601,7 +592,7 @@ return {bestEnd,start,moves,play,endTurn,endOptions,best,score,deal,best2,value2
 if(typeof module!=='undefined') module.exports=FP;
 
 window.FP_LINES={"normal": "Normal Summon.", "tribute": "Tribute Summon. Pick the monsters to tribute.", "alt": "Blue-Eyes Alternative. Show the Blue-Eyes in your hand, and it is Special Summoned.", "melody": "The Melody of Awakening Dragon. Discard one card, then add up to two strong dragons from your Deck.", "ara": "Advanced Ritual Art. Send a Blue-Eyes from your Deck to the Graveyard, and Ritual Summon Chaos MAX.", "tradein": "Trade-In. Discard a level eight monster, and draw two cards.", "consonance": "Cards of Consonance. Discard a White Stone, and draw two cards.", "shrine": "Dragon Shrine. Send a dragon from your Deck to the Graveyard. If it is Blue-Eyes, you can send one more.", "foolish": "Foolish Burial. Send a monster from your Deck to the Graveyard.", "ravine_on": "Dragon Ravine goes on the field. Tap it to use it.", "ravine": "Dragon Ravine. Discard a card, and send a dragon from your Deck to the Graveyard.", "silver": "Silver's Cry. Blue-Eyes comes back from the Graveyard.", "ret": "Return of the Dragon Lords. A level eight dragon comes back from the Graveyard.", "fdeploy": "Fusion Deployment. Show Tyrant Dragon, and Special Summon a Blue-Eyes from your hand or Deck.", "poly": "Polymerization. Blue-Eyes and another dragon make Blue-Eyes Tyrant Dragon.", "dict1": "Dictator of D. Send a Blue-Eyes to the Graveyard, and Special Summon Dictator.", "dict2": "Dictator's second effect. Discard a Blue-Eyes card, and bring a Blue-Eyes back from the Graveyard.", "magnamhut": "Bystial Magnamhut. Banish a light or dark monster from a Graveyard, and Special Summon Magnamhut from your hand. At the end of the turn, add a dragon to your hand.", "piercing": "Piercing the Darkness. When you summon a Blue-Eyes White Dragon, draw a card.", "truelight": "True Light. Set it now. From their turn on, it can Special Summon a Blue-Eyes.", "settrap": "Set it face down for their turn.", "abyss_add": "Abyss Dragon adds a card from your Deck to your hand.", "end_wsa": "End Phase. The White Stone of Ancients summons a Blue-Eyes from your Deck.", "end_abyss": "End Phase. Abyss Dragon adds a level eight dragon to your hand.", "end_mag": "End Phase. Magnamhut adds a dragon to your hand.", "wsl": "The White Stone of Legend went to the Graveyard. Add a Blue-Eyes White Dragon from your Deck.", "draw": "Draw.", "handtrap": "Keep this one in your hand for their turn.", "r_alt": "Alternative needs a Blue-Eyes White Dragon in your hand to show.", "r_ara": "Advanced Ritual Art needs Chaos MAX in your hand.", "r_chaosmax": "Chaos MAX needs Advanced Ritual Art to Ritual Summon it.", "r_tradein": "Trade-In needs a level eight monster in your hand to discard.", "r_consonance": "Cards of Consonance needs a White Stone in your hand to discard.", "r_melody": "Melody needs another card in your hand to discard.", "r_silver": "Silver's Cry needs a Blue-Eyes White Dragon in your Graveyard.", "r_ret": "Return of the Dragon Lords needs a level seven or eight dragon in your Graveyard.", "r_poly": "Polymerization needs a Blue-Eyes White Dragon and another dragon, in your hand or on the field.", "r_magnamhut": "Magnamhut needs a light or dark monster in a Graveyard to banish.", "r_tribute": "This monster needs monsters on the field to tribute.", "r_jet": "Jet Dragon needs two monsters to tribute, or a card on the field to be destroyed.", "r_abyss": "This dragon needs two monsters to tribute, or another card to bring it out.", "r_once": "You have already used that this turn.", "r_ns": "You have already Normal Summoned this turn.", "r_none": "You can't use that one right now.", "g_new": "Here is your hand. What will you play first?", "g_pick": "Pick one.", "g_best": "Great play. That is the best line I know for this hand.", "g_good": "Good play. There is an even stronger line. Tap Watch to see it.", "g_watch": "Watch the best line for this hand.", "g_end": "End of your turn.", "free": "Free play", "wsa2": "The White Stone of Ancients. Banish it from the Graveyard, and add a Blue-Eyes from your Graveyard to your hand.", "g_first": "Going first. Five cards. You can't attack on the first turn.", "g_second": "Going second. Six cards. They have two monsters. Clear the way, and attack.", "altdestroy": "Blue-Eyes Alternative destroys one of their monsters. It can't attack this turn.", "jet_ss": "A card was destroyed, so Jet Dragon is Special Summoned from your hand.", "battle": "Battle Phase. Attack!", "win": "Eight thousand damage. You win the duel!"};
-/* == PART: free play screen (1.7) == */
+ 
 const FPL=window.FP_LINES||{};
 const fpSay=k=>say(FPL[k]||'');
 const FP_REASON=(S,k)=>{ const H=S.hand;
@@ -617,7 +608,7 @@ const FP_REASON=(S,k)=>{ const H=S.hand;
   return 'r_none'; };
 const FP_TAG={tribute:['tribute','tribute'],wsa2:['to hand'],melody:['discard','add','add'],tradein:['discard'],consonance:['discard'],shrine:['to Graveyard','to Graveyard'],foolish:['to Graveyard'],ravine:['discard','to Graveyard'],ret:['bring back'],fdeploy:['summon'],poly:['fuse','fuse'],dict1:['to Graveyard'],dict2:['discard','bring back'],magnamhut:['banish'],abyss_add:['add']};
 const FP_OPT={altdestroy:'Destroy a monster',jet_ss:'Special Summon',normal:'Normal Summon',tribute:'Tribute Summon',dict1:'Special Summon Dictator',dict2:'Second effect'};
-/* every finished turn is kept on this device (Guy 23:37: 'can you store the outcomes of free play so that you can appraise it afterwards') */
+ 
 const FPLOG='cmx_fp_log', CM_PROGRESS_URL='https://script.google.com/macros/s/AKfycbx2Rbiiw95ANN4AyDlFxGFTb6d1COAjR85w_GxhrJSBNyv3PDq_Ems5bznqelMQ71f1/exec';
 const fpLog=()=>{try{return JSON.parse(localStorage.getItem(FPLOG)||'[]')}catch(e){return []}};
 const fpKeep=r=>{try{const a=fpLog();a.push(r);localStorage.setItem(FPLOG,JSON.stringify(a.slice(-300)))}catch(e){}};
@@ -630,13 +621,13 @@ function fpSubmit(msg){ const turns=fpLog(); const p={kind:'chaos-progress',key:
   const n=turns.length+(turns.length===1?' turn. ':' turns. ');
   if(!CM_PROGRESS_URL) return save(n);
   msg('Submitting...'); fetch(CM_PROGRESS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt}).then(r=>r.text().then(t=>{ if(r.ok&&!/"ok"\s*:\s*false|error|denied|refused/i.test(t||'')) msg('Progress submitted: '+n); else save('The server did not take it. '); }),()=>save('Could not reach the server. ')); }
-/* 1st | 2nd | Theirs: one row shared by Free play and Their turn (Guy 11 Dec 14:39 'yes' to moving Their turn into Free play) */
+ 
 const fpModeRow=a=>`<div class="row fpmode">${[['1','1st','Going first'],['2','2nd','Going second'],['3','Theirs','Their turn: use your hand traps']].map(([i,t,l])=>`<button class="ibtn fpgo${a===i?' on':''}" id="fp${i}" aria-label="${l}" style="flex:1;width:auto;height:36px;font-weight:900;font-size:14px">${t}</button>`).join('')}</div>`;
 function startFree(){ const my=run,P=$('#panel'); $('#barTitle').textContent='Free play'; let rec=null;
   let S,S0,pool,bestP=null,busy=false,second=!!window.__fpSecond;
   P.innerHTML=fpModeRow(window.__fpSecond?'2':'1')+`<div class="row"><button class="ibtn fpgo on" id="fpEnd" aria-label="End turn" style="width:auto;padding:0 10px;font-weight:900;font-size:15px">End turn</button><button class="ibtn" id="fpNew" aria-label="New hand" style="width:auto;padding:0 7px;font-weight:900;font-size:14px">New</button><span style="flex:1;min-width:4px"></span><button class="ibtn" id="fpSub" aria-label="Submit progress" title="Submit progress" style="width:40px;min-width:40px"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M11 16V7.8l-3.3 3.3-1.4-1.4L12 4l5.7 5.7-1.4 1.4L13 7.8V16zm-6 4v-6h2v4h10v-4h2v6z"/></svg></button><button class="ibtn" id="fpWatch" aria-label="Watch the best line" style="width:auto;padding:0 7px;font-weight:900;font-size:14px" disabled>Watch</button></div>
    <p class="cap" id="fpcap">Tap a card to play it.</p><div id="fppick" class="fppick" hidden></div>`;
-  /* the table follows the state: every card is moved to where the state says it is */
+   
   const where=T=>{ const w=[]; T.hand.forEach(k=>w.push([k,'hand'])); T.field.forEach((k,i)=>w.push([k,'m'+(i+1)])); T.st.forEach((k,i)=>w.push([k.replace('_set',''),'s'+(i+1),k.endsWith('_set')])); if(T.fs) w.push([T.fs,'s5']); T.gy.forEach(k=>w.push([k,'gy'])); T.banished.forEach(k=>w.push([k,'gone'])); return w; };
   async function sync(T){ const want=where(T), free=cards.slice(), moves=[];
     for(const [k,loc,down] of want){ let i=free.findIndex(c=>c.k===k&&c.loc===loc); if(i<0) i=free.findIndex(c=>c.k===k);
@@ -646,9 +637,9 @@ function startFree(){ const my=run,P=$('#panel'); $('#barTitle').textContent='Fr
     if(moves.length){ layout(); sfx.whoosh(); moves.forEach(c=>setTimeout(()=>face(c),230)); await wait(760); } }
   function drawOpp(T){ $$('.ocard').forEach(e=>e.remove()); (T.opp||[]).forEach((a,i)=>{ const e=ocard(i?'o4':'o2'); e.classList.add('opp2'); e.insertAdjacentHTML('beforeend',`<b class="oatk">${a}</b>`); }); }
   function drawReal(T){ let n=T.draws-(T.drawnN||0); while(n-->0){ const i=pool.findIndex(k=>T.deck[k]>0); if(i<0) break; const k=pool.splice(i,1)[0]; T.deck[k]--; T.hand.push(k); T.drawnN=(T.drawnN||0)+1; if(rec) rec.draws.push(k); (T.drawnCards=T.drawnCards||[]).push(k); } }
-  /* judged like the search judges: a drawn card still in hand counts as an unknown draw, so luck of the draw neither helps nor hurts the verdict */
+   
   const fair=T=>{ const U=JSON.parse(JSON.stringify(T)); for(const k of (U.drawnCards||[])){ const i=U.hand.indexOf(k); if(i>=0){ U.hand.splice(i,1); U.drawnN--; U.deck[k]=(U.deck[k]||0)+1; } } return U; };
-  const TOL=400;   /* two-turn values closer than this count as equal */
+  const TOL=400;    
   async function doMove(m){ busy=true; unpoint(); if(rec) rec.moves.push({c:m.card,s:m.say,p:m.pick||null,f:m.from||null,src:m.src}); await fpSay(m.say); if(my!==run) return; let T=FP.play(S,m); const d0=S.draws; if(T.opp.length!==S.opp.length){ sfx.zap(); drawOpp(T); }
     const wsl=T.log.slice(S.log.length).some(e=>e.t==='add'&&e.by==='wsl');
     await sync(T); if(my!==run) return; if(wsl){ await fpSay('wsl'); }
@@ -665,12 +656,12 @@ function startFree(){ const my=run,P=$('#panel'); $('#barTitle').textContent='Fr
     if(!ms.length){ c.el.classList.remove('bad'); void c.el.offsetWidth; c.el.classList.add('bad'); sfx.no(); busy=true;
       const r=src==='gy'?'r_none':src==='field'&&c.k!=='dictator'&&c.k!=='ravine'?'r_none':FP_REASON(S,c.k); await fpSay(r); if(r==='handtrap'&&EFF[c.k]) await say(EFF[c.k]); busy=false; return; }
     if(ms.length===1) return doMove(ms[0]);
-    /* many choices (Melody): first which card to discard or send, then the rest */
+     
     if(ms.length>8&&ms.every(m=>m.pick)){ const firsts=[...new Set(ms.map(m=>m.pick[0]))];
       if(firsts.length>1) return showPick(firsts.map(f=>({card:key,say:'__stage',pick:[f],tag:(FP_TAG[ms[0].say]||[])[0],next:ms.filter(m=>m.pick[0]===f)}))); }
     showPick(ms); };
   async function deal(){ busy=true; clearTable(); $('#fppick').hidden=true; $('#fpWatch').disabled=true; bestP=null;
-    let d=FP.deal(DECK,second?6:5); if(window.__fpHand){ const h=window.__fpHand, dk=Object.assign({},DECK); h.forEach(k=>dk[k]--); d={hand:h.slice(),deck:dk,pool:d.pool.concat(d.hand).filter(()=>true)}; window.__fpHand=null; }   /* a fixed hand: tests only */
+    let d=FP.deal(DECK,second?6:5); if(window.__fpHand){ const h=window.__fpHand, dk=Object.assign({},DECK); h.forEach(k=>dk[k]--); d={hand:h.slice(),deck:dk,pool:d.pool.concat(d.hand).filter(()=>true)}; window.__fpHand=null; }    
     pool=d.pool; S=FP.start(d.hand,d.deck,second); rec={at:new Date().toISOString(),second,hand:d.hand.slice(),moves:[],draws:[]}; S0=JSON.parse(JSON.stringify(S));
     for(const k of d.hand){ if(my!==run) return; const c=spawn(k); await wait(30); c.o=++seq; c.loc='hand'; layout(); sfx.whoosh(); setTimeout(()=>face(c),150); await wait(200); }
     drawOpp(S); $('#fpcap').textContent=second?'Going second. Six cards. They have two monsters (2500 and 2000 attack). Clear them and attack, then End turn.':'Going first. Five cards. Tap a card to play it, then End turn.';
@@ -700,19 +691,14 @@ function startFree(){ const my=run,P=$('#panel'); $('#barTitle').textContent='Fr
   const setGo=v=>{ if(busy) return; second=v; window.__fpSecond=v; $('#fp1').classList.toggle('on',!v); $('#fp2').classList.toggle('on',v); sfx.tap(); deal(); };
   $('#fp1').onclick=()=>setGo(false); $('#fp2').onclick=()=>setGo(true); $('#fp3').onclick=()=>{ sfx.tap(); go('defend'); };
   $('#fpEnd').onclick=endTurn; $('#fpSub').onclick=()=>{ sfx.tap(); fpSubmit(t=>$('#fpcap').textContent=t); }; $('#fpWatch').onclick=watch;
-  window.__fp={get S(){return S},get best(){return bestP},get busy(){return busy},tap(k,src){const c=cards.find(c=>c.k===k&&(src==='hand'?c.loc==='hand':(c.loc!=='hand'&&c.loc!=='gy')));if(c)c.el.click();return !!c}};   /* read by the tests only */
+  window.__fp={get S(){return S},get best(){return bestP},get busy(){return busy},tap(k,src){const c=cards.find(c=>c.k===k&&(src==='hand'?c.loc==='hand':(c.loc!=='hand'&&c.loc!=='gy')));if(c)c.el.click();return !!c}};    
   deal(); }
 
-/* == PART: their turn, engine (FNF, 1.9, 10 Dec 2026; Guy 21:47: 'i meant A' = the other player plays an opening step by step and [the player] picks the moment for each hand trap)
-   The opponent is an EXAMPLE deck, not a real one: three made-up openings built from the usual kinds of move.
-   Timing follows the card texts in EFF: Ash Blossom and Infinite Impermanence answer an activation (in the chain, before it resolves);
-   a summon that starts no chain (Normal Summon, by its own rule, Link, Synchro) is answered after it lands.
-   Nibiru needs five summons this turn. Maxx C draws one card for every Special Summon after it resolves.
-   A boss monster that can negate cancels the first card he uses once it is on the field. */
+
+
 const DF = (() => {
-/* step: say = key of the spoken line; chain = it is an activation; kind = what it does; mon = the monster on their field whose effect it is;
-   make = the monster it summons (sp = Special Summon); uses = monsters it needs on the field as material; dep = steps it needs to have happened;
-   card = points for a card it gets them (a search), pts = points of the monster it makes */
+
+
 const SCRIPTS = [
  [ {say:'ns',kind:'ns',make:'A',pts:1},
    {say:'a_search',chain:1,kind:'search',mon:'A',card:2,dep:[0]},
@@ -745,14 +731,14 @@ const ASHABLE = ['search','ssdeck','mill'];
 function start(script,hand){ return {sc:script,i:0,hand:hand.slice(),field:[],done:[],stopped:[],negated:[],summons:0,maxx:false,draws:0,cards:0,negUsed:false,token:false,over:false,log:[],pend:false}; }
 const clone = S => JSON.parse(JSON.stringify(S));
 const step = S => SCRIPTS[S.sc][S.i];
-/* does step i happen, given what has happened so far */
+ 
 function happens(S,i){ const st=SCRIPTS[S.sc][i];
   if(S.over) return false;
   if((st.dep||[]).some(d=>!S.done.includes(d))) return false;
   if(st.mon && (!S.field.includes(st.mon) || S.negated.includes(st.mon))) return false;
   if(st.uses && S.field.length<st.uses) return false;
   return true; }
-/* move to the next step that happens; a summon with no chain lands before he can answer it */
+ 
 function advance(S){ while(S.i<SCRIPTS[S.sc].length && !happens(S,S.i)){ S.log.push({t:'skip',i:S.i}); S.i++; }
   if(S.i>=SCRIPTS[S.sc].length){ S.over=true; return S; }
   const st=step(S); S.pend=true; if(!st.chain) land(S,st); return S; }
@@ -760,7 +746,7 @@ function land(S,st){ if(st.uses){ const mats=S.field.filter(m=>m!=='X').slice(0,
   if(st.make){ S.field.push(st.make); S.summons++; if(st.sp&&S.maxx){ S.draws++; S.log.push({t:'draw'}); } }
   if(st.card) S.cards+=st.card;
   S.log.push({t:'land',i:S.i}); }
-/* why a card cannot answer this step: null when it can */
+ 
 function why(S,k){ const st=step(S);
   if(!TRAPS.includes(k)) return 'turn';
   if(!S.hand.includes(k)) return 'turn';
@@ -768,7 +754,7 @@ function why(S,k){ const st=step(S);
   if(k==='imperm') return st.chain&&st.mon&&S.field.includes(st.mon)?null:'imperm';
   if(k==='nibiru') return S.summons>=5&&S.field.length?null:'nibiru';
   return null; }
-/* he uses card k now */
+ 
 function use(S,k){ S=clone(S); const st=step(S); S.hand.splice(S.hand.indexOf(k),1);
   if(S.field.includes('X')&&!S.negUsed&&!S.negated.includes('X')){ S.negUsed=true; S.log.push({t:'negated',k}); return S; }
   if(k==='ash'){ S.stopped.push(S.i); S.log.push({t:'stop',k}); S.pend=false; S.i++; }
@@ -777,24 +763,24 @@ function use(S,k){ S=clone(S); const st=step(S); S.hand.splice(S.hand.indexOf(k)
   else if(k==='nibiru'){ S.log.push({t:'nibiru',gone:S.field.slice()}); S.field=[]; S.token=true; S.negated=[];
     if(st.chain){ land(S,st); S.done.push(S.i); } S.over=true; S.pend=false; }
   return S; }
-/* he lets it go: the step resolves (if it had not already landed) and the turn goes on */
+ 
 function resolve(S){ S=clone(S); const st=step(S); if(st.chain) land(S,st); S.done.push(S.i); S.pend=false; S.i++; return S; }
 const pass = S => advance(resolve(S));
-/* after a card that stops or ends the step, carry on */
+ 
 function next(S){ S=clone(S); if(S.pend) return S; return advance(S); }
-/* their end board, in points: each monster left, each card they got, the token */
+ 
 function danger(S){ const pts={}; SCRIPTS[S.sc].forEach(st=>{ if(st.make) pts[st.make]=st.pts; });
   return S.field.reduce((a,m)=>a+(pts[m]||0),0) + S.cards + (S.token?1:0); }
 const base = sc => { let S=advance(start(sc,[])); while(!S.over) S=pass(S); return danger(S); };
-/* how well he did: what he kept off their board, plus the cards Maxx C drew him */
+ 
 const score = S => base(S.sc) - danger(S) + S.draws;
-/* play a whole turn by a plan: card -> the step index where it is used (-1 = never). Several cards on one step go in hand order. */
+ 
 function runPlan(sc,hand,plan){ let S=advance(start(sc,hand)); const uses=[];
   while(!S.over){ let moved=false;
     for(const k of hand){ if(S.over||!S.pend) break; if(plan[k]===S.i && S.hand.includes(k) && !why(S,k)){ uses.push({k,i:S.i}); S=use(S,k); moved=true; } }
     if(S.over) break; S = S.pend ? pass(S) : next(S); }
   return {S,uses,v:score(S)}; }
-/* the best timing for this hand: every plan is tried (at most 10 steps and 4 cards) */
+ 
 function best(sc,hand){ const ks=hand.filter(k=>TRAPS.includes(k)), n=SCRIPTS[sc].length; let top=null;
   const rec=(j,plan)=>{ if(j===ks.length){ const r=runPlan(sc,hand,plan); if(!top||r.v>top.v||(r.v===top.v&&r.uses.length<top.uses.length)) top=r; return; }
     for(let i=-1;i<n;i++){ plan[ks[j]]=i; rec(j+1,plan); } delete plan[ks[j]]; };
@@ -803,20 +789,20 @@ return {SCRIPTS,TRAPS,start,advance,why,use,pass,resolve,next,danger,base,score,
 })();
 
 window.DF_LINES={"new": ["Kore", "Their turn. Watch each move. Use a card at the right moment, or let it go."], "prompt": ["Kore", "Use a card, or let it go."], "again": ["Kore", "Use another card, or let it go."], "ns": ["Kore", "They Normal Summon a monster."], "a_search": ["Kore", "Its effect. Add a card from their Deck to their hand."], "spell_ssdeck": ["Kore", "They play the card they added. Special Summon a monster from their Deck."], "b_sshand": ["Kore", "That monster's effect. Special Summon a monster from their hand."], "own": ["Kore", "They Special Summon a monster from their hand, by its own rule. That does not start a chain."], "link": ["Kore", "They use two monsters to summon a Link monster from their Extra Deck."], "boss": ["Kore", "Their boss monster! Once a turn, it can negate a card effect."], "boss_mill": ["Kore", "Their boss monster's effect. Send a card from their Deck to the Graveyard."], "c_ssgy": ["Kore", "That monster's effect. Special Summon a monster from their Graveyard."], "synchro": ["Kore", "They use two monsters to summon a Synchro monster from their Extra Deck."], "syn_search": ["Kore", "The Synchro monster's effect. Add a card from their Deck to their hand."], "boss_ssgy": ["Kore", "Their boss monster's effect. Special Summon a monster from their Graveyard."], "spell_search": ["Kore", "They activate a spell. Add a monster from their Deck to their hand."], "ns_added": ["Kore", "They Normal Summon the monster they added."], "a_ssdeck": ["Kore", "Its effect. Special Summon a monster from their Deck."], "b_mill": ["Kore", "That monster's effect. Send a card from their Deck to the Graveyard."], "gy_self": ["Kore", "The card they sent uses its effect in the Graveyard. It Special Summons itself."], "link_search": ["Kore", "The Link monster's effect. Add a card from their Deck to their hand."], "end": ["Kore", "End of their turn."], "r_ash": ["Puck", "Ash Blossom only stops an effect that adds a card from the Deck, summons from the Deck, or sends a card from the Deck to the Graveyard."], "r_imperm": ["Puck", "Infinite Impermanence needs a face-up monster on their field using its effect."], "r_nibiru": ["Puck", "Nibiru needs them to have summoned five monsters this turn."], "r_turn": ["Puck", "You can only use that card on your own turn."], "u_ash": ["Puck", "Ash Blossom. That effect is cancelled."], "u_imperm": ["Puck", "Infinite Impermanence. That monster's effects are cancelled for the rest of the turn."], "u_nibiru": ["Puck", "Nibiru! Every monster on the field is tributed. They get a Primal Being Token, and their combo is over."], "u_maxx": ["Puck", "Maxx C. Every time they Special Summon this turn, you draw a card."], "negated": ["Kore", "Their boss monster negates your card!"], "best": ["Kore", "Great timing! That is the best you could do with this hand."], "good": ["Kore", "Good. There was a stronger moment. Tap Watch to see it."], "watch": ["Kore", "Watch the best timing for this hand."], "now": ["Kore", "Now!"], "title": ["Kore", "Their turn"]};
-/* == PART: their turn, screen (1.9) == */
+ 
 const DFL=window.DF_LINES||{};
 const dfSay=k=>say((DFL[k]||[])[1]||'');
 const DF_TAG={A:'',B:'',C:'',D:'',E:'',G:'',L:'LINK',S:'SYNCHRO',X:'BOSS'};
 let dfLast=-1;
 function startDefend(){ const my=run,P=$('#panel'); $('#barTitle').textContent='Free play';
-  let S,S0,sc,hand,bestP=null,busy=false,told=0;const oz={};   /* oz: their monster -> its card on the table */
+  let S,S0,sc,hand,bestP=null,busy=false,told=0;const oz={};    
   P.innerHTML=fpModeRow('3')+`<div class="row"><button class="ibtn fpgo on" id="dfGo" aria-label="Let it go" style="width:auto;padding:0 12px;font-weight:900;font-size:15px">Let it go</button><span style="flex:1;min-width:4px"></span><button class="ibtn" id="dfWatch" aria-label="Watch the best timing" style="width:auto;padding:0 9px;font-weight:900;font-size:14px" disabled>Watch</button><button class="ibtn" id="dfAgain" aria-label="Hear it again"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></button></div>
    <p class="dfn" id="dfN">Summons 0 · Drawn 0</p><p class="cap" id="dfcap">Their turn.</p>`;
   const cap=t=>$('#dfcap').textContent=t;
   const label=t=>{const g=$('#dfGo');g.textContent=t;g.setAttribute('aria-label',t)};
   const counts=()=>$('#dfN').textContent=`Summons ${S.summons} · Drawn ${S.draws}`;
   const zoneOf=()=>{ const used=Object.values(oz).map(e=>e.z); return ['o3','o2','o4','o1','o5'].find(z=>!used.includes(z))||'o5'; };
-  /* their field on the table follows the state */
+   
   async function syncOpp(T){ let moved=false;
     for(const m of Object.keys(oz)) if(!T.field.includes(m)){ const e=oz[m].e; e.style.opacity=0; setTimeout(()=>e.remove(),500); delete oz[m]; moved=true; }
     for(const m of T.field) if(!oz[m]){ const z=zoneOf(); const e=ocard(z); e.insertAdjacentHTML('beforeend',`<b class="oatk">${DF_TAG[m]||''}</b>`); oz[m]={e,z}; sfx.whoosh(); moved=true; }
@@ -827,14 +813,14 @@ function startDefend(){ const my=run,P=$('#panel'); $('#barTitle').textContent='
     e.style.transform=to==='hand'?`translate(${r.x+r.w*1.2}px,${r.y-r.h*1.4}px) rotate(-12deg)`:`translate(${r.x}px,${r.y+r.h*1.1}px) rotate(8deg)`; burst(to==='hand'?'?':'GY',r.x+r.w*1.4,r.y+r.h*.3); setTimeout(()=>{e.style.opacity=0;setTimeout(()=>e.remove(),600)},900); await wait(500); };
   const fillers=()=>Object.keys(DECK).filter(k=>!DF.TRAPS.includes(k)&&k!=='called');
   async function drawN(n){ const f=fillers(); for(let j=0;j<n;j++){ const c=spawn(f[Math.random()*f.length|0]); await wait(30); c.o=++seq; c.loc='hand'; layout(); setTimeout(()=>face(c),150); const r=rel(zone('dk')); burst('+1',r.x+r.w/2,r.y); tone(880,.12,'triangle',.1); await wait(260); } }
-  /* show what a step did: the monster it used, the card from their Deck */
+   
   async function showStep(T){ const st=DF.step(T); if(st.mon&&oz[st.mon]){ const e=oz[st.mon].e; e.classList.remove('zap'); void e.offsetWidth; e.classList.add('zap'); sfx.zap(); }
     if(!st.chain) await syncOpp(T); }
   async function landed(before,T){ const st=DF.SCRIPTS[sc][before.i];
     if(st.kind==='search'&&T.done.includes(before.i)) await fromDeck('hand');
     if(st.kind==='mill'&&T.done.includes(before.i)) await fromDeck('gy');
     await syncOpp(T); if(T.draws>before.draws) await drawN(T.draws-before.draws); counts(); }
-  /* the turn goes to the next step that happens */
+   
   async function onward(T){ const b=S; S=T; if(S.pend) return ask(); if(S.over) return endTurn(); S=DF.next(S); counts();
     if(S.draws>b.draws) await drawN(S.draws-b.draws); if(S.over) return endTurn(); return ask(); }
   async function ask(){ busy=true; await showStep(S); counts(); if(my!==run) return; const st=DF.step(S);
@@ -867,7 +853,7 @@ function startDefend(){ const my=run,P=$('#panel'); $('#barTitle').textContent='
     do{ sc=Math.random()*DF.SCRIPTS.length|0 }while(sc===dfLast&&DF.SCRIPTS.length>1); dfLast=sc;
     const tr=DF.TRAPS.slice().sort(()=>Math.random()-.5).slice(0,2+(Math.random()*2|0)); const f=fillers();
     hand=tr.slice(); while(hand.length<5) hand.push(f[Math.random()*f.length|0]);
-    if(window.__dfDeal){ sc=window.__dfDeal.sc; hand=window.__dfDeal.hand.slice(); window.__dfDeal=null; }   /* a fixed turn: tests only */
+    if(window.__dfDeal){ sc=window.__dfDeal.sc; hand=window.__dfDeal.hand.slice(); window.__dfDeal=null; }    
     await setup(); if(my!==run) return; told=0; cap('Their turn. Watch each move. Use a card at the right moment, or let it go.');
     setTimeout(()=>{ if(my===run&&!bestP) bestP=DF.best(sc,hand); },60);
     await dfSay('new'); if(my!==run) return; ask(); }
@@ -884,17 +870,17 @@ function startDefend(){ const my=run,P=$('#panel'); $('#barTitle').textContent='
       const b2=S; S=DF.next(S); counts(); if(S.draws>b2.draws) await drawN(S.draws-b2.draws); }
     await dfSay('end'); counts(); S.over=true; label('New turn'); cap('That is the best timing I know for this hand. New turn for another.'); busy=false; }
   $('#dfWatch').onclick=watch;
-  $('#fp1').onclick=()=>{ sfx.tap(); window.__fpSecond=false; go('free'); }; $('#fp2').onclick=()=>{ sfx.tap(); window.__fpSecond=true; go('free'); };   /* a screen change stops the running turn safely (show() moves run on) */ $('#fp3').onclick=()=>{};
+  $('#fp1').onclick=()=>{ sfx.tap(); window.__fpSecond=false; go('free'); }; $('#fp2').onclick=()=>{ sfx.tap(); window.__fpSecond=true; go('free'); };     $('#fp3').onclick=()=>{};
   $('#dfAgain').onclick=()=>{ if(S&&S.pend&&!busy) dfSay(DF.step(S).say); };
-  window.__df={get S(){return S},get best(){return bestP},get busy(){return busy},get hand(){return hand},get sc(){return sc},tap(k){const c=cards.find(c=>c.k===k&&c.loc==='hand');if(c)c.el.click();return !!c},go(){$('#dfGo').click()}};   /* read by the tests only */
+  window.__df={get S(){return S},get best(){return bestP},get busy(){return busy},get hand(){return hand},get sc(){return sc},tap(k){const c=cards.find(c=>c.k===k&&c.loc==='hand');if(c)c.el.click();return !!c},go(){$('#dfGo').click()}};    
   deal(); }
 
-/* a shared link may carry ?v=n only so chat apps fetch a fresh preview: tidy it off, so a bookmark or home-screen icon keeps the plain address */
+ 
 try{if(location.search)history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 show(ROUTES.includes(location.hash.slice(1))||/^#(combo|solo)-[1-7]$/.test(location.hash)?location.hash.slice(1):'');
 }
 </script>
-<script>/* == PART: usage tracker (GoatCounter, DES-673): visits and parts opened; no cookies, no names == */
+<script> 
 window.countPart=function(part){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:"chaos-max/"+part,title:part,event:true})}catch(e){}};</script>
 <script data-goatcounter="https://glassfiles.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <div style="position:fixed;left:0;right:0;bottom:0;z-index:5000;background:#ffd35a;color:#2a1a00;font:800 13px system-ui;text-align:center;padding:3px;pointer-events:none">Test version 1.11</div>
