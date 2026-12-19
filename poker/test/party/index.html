@@ -8,7 +8,7 @@
 <title>Party Chip Pile (test version)</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237a2b22'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23ffd23c' stroke='%23fff' stroke-width='5' stroke-dasharray='7 5'/%3E%3C/svg%3E">
 <style>
-/* Party Chip Pile (v16.1, 30 Nov 2026): a small app of its own beside the poker game. Guy, 30 Nov 19:38: "a separate little app that isn't related to the other parts". */
+
 :root{--ts:1;--ff:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--gold:#ffd23c;--bg:#140e0a;--card:#241812;--line:rgba(255,255,255,.14)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:#fff;font-family:var(--ff);-webkit-text-size-adjust:100%}
@@ -76,15 +76,15 @@ function SK(name){return PFX+name}
 function lsSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
 function fmtN(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-var PC_DEN=[1,2,5,10,25,50,100,500,1000,5000,10000,25000,100000,500000];/* v16.5 (Guy 2 Dec 2026): a 2 chip added; 500K in place of 1M */
+var PC_DEN=[1,2,5,10,25,50,100,500,1000,5000,10000,25000,100000,500000]; 
 function pcFmt(n){return n>=1000000&&n%1000000===0?(n/1000000)+'M':n>=1000&&n%1000===0?(n/1000)+'K':fmtN(n)}
-function pcLoad(){var s=null;try{s=JSON.parse(localStorage.getItem(SK('party'))||'null')}catch(e){}if(!s||typeof s!=='object')s={};if(!s.c||typeof s.c!=='object')s.c={};/* v16.5: counts for chips no longer in the list (the old 1M) are dropped */Object.keys(s.c).forEach(function(k){if(PC_DEN.indexOf(+k)<0||!(+s.c[k]>=0))delete s.c[k]});return {c:s.c,n:s.n||'',t:s.t||''}}
+function pcLoad(){var s=null;try{s=JSON.parse(localStorage.getItem(SK('party'))||'null')}catch(e){}if(!s||typeof s!=='object')s={};if(!s.c||typeof s.c!=='object')s.c={}; Object.keys(s.c).forEach(function(k){if(PC_DEN.indexOf(+k)<0||!(+s.c[k]>=0))delete s.c[k]});return {c:s.c,n:s.n||'',t:s.t||''}}
 function pcSave(s){lsSet(SK('party'),JSON.stringify(s))}
 function pcNice(x,unit,prev){var best=0,bd=1e9,e,m,v,M=[1,1.5,2,2.5,3,4,5,6,8];for(e=0;e<9;e++)for(m=0;m<M.length;m++){v=Math.round(M[m]*Math.pow(10,e));if(v%unit||v<=prev)continue;var dd=Math.abs(Math.log(v/x));if(dd<bd){bd=dd;best=v}}
  return best||Math.max(prev+unit,Math.ceil(x/unit)*unit)}
 function pcGcd(a,b){while(b){var t=a%b;a=b;b=t}return a}
-/* exact change for one stack S from the chips each player can have (av), as close as possible to a sensible spread:
-   about 10 of the smallest chip, enough of each middle chip to change two of the next one up, the rest in the biggest (a small exact search; S is at most a few hundred chip units) */
+
+
 function pcFill(S,U,av){var r=null;[8,6,4,2].some(function(lb){r=pcFillLb(S,U,av,lb);return !!r});return r}
 function pcFillLb(S,U,av,LB){var g=U.reduce(pcGcd,0),V=S/g,i,d,t={},sum=0;if(V!==Math.floor(V)||V>4000)return null;
  for(i=0;i<U.length;i++){d=U[i];t[d]=i===U.length-1?0:Math.min(av[d],i===0?10:Math.ceil(2*U[i+1]/d),Math.floor(0.4*S/d));sum+=t[d]*d}
@@ -100,10 +100,10 @@ function pcPlan(c,N,T){var out={ok:false};N=Math.floor(N);T=Math.floor(T);
  var av={},U=[],i,d;PC_DEN.forEach(function(x){var k=Math.max(0,Math.floor(+c[x]||0));av[x]=Math.floor(k/N)});
  var D=PC_DEN.filter(function(x){return av[x]>0});if(!D.length){out.msg='Not enough chips yet: type how many of each chip you have.';return out}
  var depth=T<=30?20:T<=60?30:T<=90?40:T<=120?50:T<=180?75:100,best=null;
- /* try each chip as the small blind; keep the plan that reaches the depth wanted with a stack of about 15 to 40 chips; a tie goes to the bigger chip */
+  
  D.forEach(function(u){if(av[u]<4)return;var UU=D.filter(function(x){return x>=u}),sm=0;UU.forEach(function(x){sm+=av[x]*x});var BB=2*u,St=Math.min(depth*BB,sm);if(St<10*BB)return;
   var steps=[100,50,25,10,5,1].map(function(k){return k*u}).filter(function(x){return x<=St/10}),cn=null,SS=0,jj,vv;if(!steps.length)steps=[u];
-  for(jj=0;jj<steps.length&&!cn;jj++)for(vv=Math.floor(St/steps[jj])*steps[jj];vv>=10*BB&&!cn;vv-=steps[jj]){cn=pcFill(vv,UU,av);if(cn&&Object.keys(cn).reduce(function(t,k){return t+cn[k]},0)>60)cn=null;/* v16.5: never more than 60 chips a stack */if(cn)SS=vv}
+  for(jj=0;jj<steps.length&&!cn;jj++)for(vv=Math.floor(St/steps[jj])*steps[jj];vv>=10*BB&&!cn;vv-=steps[jj]){cn=pcFill(vv,UU,av);if(cn&&Object.keys(cn).reduce(function(t,k){return t+cn[k]},0)>60)cn=null; if(cn)SS=vv}
   if(!cn)return;var chips=0;UU.forEach(function(x){chips+=cn[x]||0});var dep=SS/BB,sc=Math.max(0,depth-dep)*2+Math.max(0,chips-40)+Math.max(0,10-chips);
   if(!best||sc<best.sc||(sc===best.sc&&u>best.u))best={u:u,U:UU,S:SS,cnt:cn,sc:sc}});
  if(!best){var any=D.some(function(u){return av[u]>=4});out.msg=any?'Not enough chips for '+N+' players: each would start with under 10 big blinds. Fewer players, or more chips?':'Not enough chips for '+N+' players. Fewer players, or more chips?';return out}
@@ -117,10 +117,10 @@ function pcPlan(c,N,T){var out={ok:false};N=Math.floor(N);T=Math.floor(T);
  out.ok=true;out.N=N;out.T=T;out.S=S;out.cnt=cnt;out.U=U;out.bb0=BB0;out.depth=Math.round(S/BB0);out.L=L;out.k=k;out.levels=lv;out.hands=hpl;out.orbits=Math.max(1,Math.round(hpl/N));out.up=up;out.C=C;
  out.left=PC_DEN.filter(function(x){return (+c[x]||0)>0}).map(function(x){return [x,Math.floor(+c[x]||0)-(cnt[x]||0)*N]}).filter(function(a){return a[1]>0});out.tables=N>10?Math.ceil(N/9):1;return out}
 
-/* chip colours: a common home-set scheme; sets differ, so the value is always printed on the chip */
+ 
 var CC={1:'#f2efe8',2:'#8d6e63',500000:'#bfa14a',5:'#c62828',10:'#1565c0',25:'#2e7d32',50:'#ef6c00',100:'#212121',500:'#6a1b9a',1000:'#f9a825',5000:'#d81b60',10000:'#4fc3f7',25000:'#00897b',100000:'#757575',1000000:'#bfa14a'};
 var LIGHT={1:1,1000:1,10000:1};
-/* v16.5 (Guy 2 Dec 2026): a chip of 1,000 or more shows its short form (5K); a tap turns it over to the full number (5,000), a tap turns it back; hover does the same on a computer */
+ 
 function chip(d,sm){var bg='background:'+CC[d];if(d<1000)return '<span class="chip'+(sm?' sm':'')+(LIGHT[d]?' lt':'')+'" style="'+bg+'">'+pcFmt(d)+'</span>';
  return '<span class="chip flip'+(sm?' sm':'')+'" data-flip="'+d+'" role="button" tabindex="0" aria-label="'+fmtN(d)+' chip, tap to see the full number"><span class="fc f'+(LIGHT[d]?' lt':'')+'" style="'+bg+'">'+pcFmt(d)+'</span><span class="fc b'+(LIGHT[d]?' lt':'')+'" style="'+bg+'">'+fmtN(d)+'</span></span>'}
 var st=pcLoad(),scr='setup',plan=null,clk=null,tick=0,wl=null;
@@ -128,7 +128,7 @@ function clkLoad(){try{var c=JSON.parse(localStorage.getItem(SK('partyclock'))||
 function clkSave(){lsSet(SK('partyclock'),clk?JSON.stringify(clk):null)}
 clk=clkLoad();
 function curPlan(){var p=pcPlan(st.c,+st.n,+st.t);return p}
-/* the steps of the game, worked out from the plan */
+ 
 function stepsOf(p){var L=p.levels,s=[];
  s.push('Give each player <b>'+fmtN(p.S)+'</b> in chips: '+p.U.filter(function(d){return p.cnt[d]>0}).map(function(d){return p.cnt[d]+' × '+pcFmt(d)}).join(', ')+'.'+(p.left.length?' Put the rest back in the box for change.':''));
  if(p.tables>1)s.push(p.N+' players is too many for one table. Use <b>'+p.tables+' tables</b>. As players go out, move someone across so the tables stay about even, and join them into one table at 9 players or fewer.');
@@ -150,9 +150,8 @@ function setupHTML(){var p=curPlan();
  +'<div id="why" class="msg"'+(p.ok?' hidden':'')+'>'+(p.ok?'':esc(p.msg))+'</div>'
  +'<button class="btn" data-go="plan" id="mk">MAKE THE PLAN</button>'}
 
-/* v16.7 (Guy 3 Dec 2026 09:13 "a visiual rep of the chip piles.. to show the proportions.. this could even be2 represents .. chip[ stcks and a pie chart on a chip face"):
-   on the plan, two pictures of the same chips, for one player's stack or for the whole box: towers of chips, one per value, as tall as the count;
-   and a big chip whose face is a pie of the value, each slice in that chip's colour. In the box view the chips handed out are bright and those left in the box faded. */
+
+
 var vis='player';
 function visData(p){var D=PC_DEN.filter(function(d){return vis==='player'?p.cnt[d]>0:(+st.c[d]||0)>0});
  return D.map(function(d){var used=(p.cnt[d]||0)*(vis==='player'?1:p.N),all=vis==='player'?used:Math.floor(+st.c[d]||0);return {d:d,n:all,used:used}})}
@@ -184,7 +183,7 @@ function planHTML(){var p=plan;
  +'<h2>The blinds</h2>'+levelsHTML(p,-1)
  +'<p class="note">Faded levels are for after your time is up. Rather go by hands than by time? Move up a level every <b>'+p.hands+' hands</b> (about '+(p.orbits===1?'once':p.orbits+' times')+' round the table), but then the game may not end on time. Chip colours differ between sets: go by the numbers on yours.</p>'
  +'<div class="row2"><button class="btn plain" data-go="share">SHARE THE PLAN</button><button class="btn plain" data-go="setup">CHANGE THE NUMBERS</button></div>'}
-/* the blinds clock: time is kept as timestamps, so a sleeping device or a reload never loses the level */
+ 
 function clkNow(){if(!clk)return null;var p=clk.p,el=(clk.paused?clk.paused:Date.now())-clk.start-clk.away,L=p.L*60000,i=Math.min(p.levels.length-1,Math.floor(el/L)+clk.skip),left=L-(el%L);if(i===p.levels.length-1&&Math.floor(el/L)+clk.skip>i)left=0;return {i:i,left:left,el:el}}
 function clockHTML(){var c=clkNow();if(!c)return '';var p=clk.p,l=p.levels[c.i],n=p.levels[c.i+1],s=Math.ceil(c.left/1000),mm=Math.floor(s/60),ss=s%60;
  return '<div class="vsel" role="group" aria-label="who calls the blinds">'+['coach','orc','phone'].map(function(k){return '<button class="vbtn'+(voice()===k?' on':'')+'" data-go="voice-'+k+'" aria-pressed="'+(voice()===k)+'">'+VOICES[k].name+'</button>'}).join('')+'</div><div class="clock"><button class="sndb" data-go="snd" aria-label="'+(sndOn()?'sound on, tap to turn off':'sound off, tap to turn on')+'">'+(sndOn()?'🔊':'🔇')+'</button><div class="lvl">LEVEL '+l.n+(l.extra?' · after time\'s up':'')+'</div><div class="bl" id="cb">'+fmtN(l.sb)+' / '+fmtN(l.bb)+'<small>small blind / big blind</small></div>'
@@ -203,7 +202,7 @@ function render(){var b='';
 function go(s,push){if(s==='plan'){plan=curPlan();if(!plan.ok){s='setup'}}
  scr=s;render();if(s==='setup')peek();window.scrollTo(0,0);if(push){try{history.pushState({s:s},'')}catch(e){}}keepAwake(s==='clock')}
 document.addEventListener('keydown',function(e){var f=e.target.closest&&e.target.closest('[data-flip]');if(f&&(e.key==='Enter'||e.key===' ')){e.preventDefault();f.classList.toggle('on')}});
-/* when Your chips opens, the big chips turn over once by themselves, one after another (and back), then stay still; not under reduced motion */
+ 
 function peek(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}var F=[].slice.call(document.querySelectorAll('.grid [data-flip]'));F.forEach(function(f,i){setTimeout(function(){f.classList.add('on')},300+i*260);setTimeout(function(){f.classList.remove('on')},300+i*260+1100)})}
 window.addEventListener('popstate',function(e){var s=e.state&&e.state.s||'setup';scr=s;render();if(s==='setup')peek();keepAwake(s==='clock')});
 try{history.replaceState({s:'setup'},'')}catch(e){}
@@ -211,25 +210,23 @@ function onInput(el){var k=el.getAttribute('data-in'),v=el.value.replace(/[^0-9]
  var p=curPlan(),w=document.getElementById('why'),m=document.getElementById('mk');if(w){w.hidden=!!p.ok;w.textContent=p.ok?'':p.msg;w.classList.remove('flash')}}
 document.addEventListener('input',function(e){if(e.target&&e.target.getAttribute&&e.target.getAttribute('data-in'))onInput(e.target)});
 
-/* v16.5 spoken blinds (Guy 2 Dec 2026): the device's own voice, as in the game; no downloads. Numbers said as words. Sound on by default, a button on the clock turns it off;
-   the same words show on screen for a few seconds either way. */
+
+
 function nWords(n){n=Math.round(n);var U=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],T=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
  function h(x){var r='';if(x>=100){r=U[Math.floor(x/100)]+' hundred';x%=100;if(x)r+=' and '}if(x>=20){r+=T[Math.floor(x/10)];if(x%10)r+='-'+U[x%10]}else if(x||!r)r+=U[x];return r}
  if(n<1000)return h(n);var parts=[],m=Math.floor(n/1000000),k=Math.floor(n/1000)%1000,r=n%1000;if(m)parts.push(h(m)+' million');if(k)parts.push(h(k)+' thousand');if(r)parts.push((r<100&&(m||k)?'and ':'')+h(r));return parts.join(' ')}
 function sndOn(){try{return localStorage.getItem(SK('partysound'))!=='off'}catch(e){return true}}
 function blindsWords(l){return 'Small blind '+nWords(l.sb)+', big blind '+nWords(l.bb)+'.'}
 var sayT=0;function sayIt(t,ids){var e=document.getElementById('say');if(e){e.textContent=t;e.className='say on';clearTimeout(sayT);sayT=setTimeout(function(){e.className='say'},6000)}
- if(!sndOn())return;if(ids&&orcPlay(ids))return;if(ac&&!acLive()){devSay(t);return}if(ids&&ids.every(orcHas)){/* the clips are still loading: wait up to two seconds for them, then the device voice */var n=0,iv=setInterval(function(){n++;if(orcPlay(ids)){clearInterval(iv)}else if(n>13){clearInterval(iv);devSay(t)}},150);return}devSay(t)}
+ if(!sndOn())return;if(ids&&orcPlay(ids))return;if(ac&&!acLive()){devSay(t);return}if(ids&&ids.every(orcHas)){ var n=0,iv=setInterval(function(){n++;if(orcPlay(ids)){clearInterval(iv)}else if(n>13){clearInterval(iv);devSay(t)}},150);return}devSay(t)}
 function devSay(t){try{var S=window.speechSynthesis;if(!S||!sndOn())return;S.cancel();if(S.paused)S.resume();var u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.95;var v=S.getVoices().filter(function(x){return /^en-GB/i.test(x.lang)})[0];if(v)u.voice=v;S.speak(u)}catch(e){}}
-/*TEST-HOOKS-BEGIN*/window.__said=[];window.__orcPlayed=[];var _sayIt=sayIt;sayIt=function(t,ids){window.__said.push(t);_sayIt(t,ids)};/*TEST-HOOKS-END*/
+ window.__said=[];window.__orcPlayed=[];var _sayIt=sayIt;sayIt=function(t,ids){window.__said.push(t);_sayIt(t,ids)}; 
 
-/* v16.6 (Guy 2 Dec 2026 23:59 "id like the voice to be the ork"): the blinds are called by Rusty the orc (Google voice Algenib, as his laughs in the game),
-   from recorded clips at /poker/party/orc/<id>.mp3 (ORDER_FNF_2026-12-03T000427Z): lv_1..lv_40 "Level one.", b_<big blind> "Small blind ..., big blind ...",
-   up "Blinds up!", min "One minute. Blinds go up soon.", swap_<chip> "Time to swap the ... chips for bigger chips.". A line with any clip missing, or before the clips
-   have loaded, falls back to the device's own voice. Played through the same AudioContext as the beeps, opened by the tap that starts the clock. */
+
+
 var ORC_IDS=["b_10", "b_100", "b_1000", "b_10000", "b_100000", "b_1000000", "b_10000000", "b_150", "b_1500", "b_15000", "b_150000", "b_1500000", "b_15000000", "b_2", "b_20", "b_200", "b_2000", "b_20000", "b_200000", "b_2000000", "b_20000000", "b_250", "b_2500", "b_25000", "b_250000", "b_2500000", "b_25000000", "b_30", "b_300", "b_3000", "b_30000", "b_300000", "b_3000000", "b_30000000", "b_4", "b_40", "b_400", "b_4000", "b_40000", "b_400000", "b_4000000", "b_40000000", "b_50", "b_500", "b_5000", "b_50000", "b_500000", "b_5000000", "b_50000000", "b_6", "b_60", "b_600", "b_6000", "b_60000", "b_600000", "b_6000000", "b_60000000", "b_8", "b_80", "b_800", "b_8000", "b_80000", "b_800000", "b_8000000", "b_80000000", "lv_1", "lv_10", "lv_11", "lv_12", "lv_13", "lv_14", "lv_15", "lv_16", "lv_17", "lv_18", "lv_19", "lv_2", "lv_20", "lv_21", "lv_22", "lv_23", "lv_24", "lv_25", "lv_26", "lv_27", "lv_28", "lv_29", "lv_3", "lv_30", "lv_31", "lv_32", "lv_33", "lv_34", "lv_35", "lv_36", "lv_37", "lv_38", "lv_39", "lv_4", "lv_40", "lv_5", "lv_6", "lv_7", "lv_8", "lv_9", "min", "swap_1", "swap_10", "swap_100", "swap_1000", "swap_10000", "swap_100000", "swap_2", "swap_25", "swap_25000", "swap_5", "swap_50", "swap_500", "swap_5000", "up"];
-/* v16.8 (Guy 3 Dec 2026 09:20 "can we change the orc voice on the blinds clock to be the trainer voice.. u can keep the orc voice clips as an option"):
-   three voices, the trainer (the game's coach voice, Achird; ORDER_FNF_2026-12-03T093232Z) first, the orc, and the phone's own voice. Kept under SK('partyvoice'). */
+
+
 var COACH_IDS=["b_10", "b_100", "b_1000", "b_10000", "b_100000", "b_1000000", "b_10000000", "b_150", "b_1500", "b_15000", "b_150000", "b_1500000", "b_15000000", "b_2", "b_20", "b_200", "b_2000", "b_20000", "b_200000", "b_2000000", "b_20000000", "b_250", "b_2500", "b_25000", "b_250000", "b_2500000", "b_25000000", "b_30", "b_300", "b_3000", "b_30000", "b_300000", "b_3000000", "b_30000000", "b_4", "b_40", "b_400", "b_4000", "b_40000", "b_400000", "b_4000000", "b_40000000", "b_50", "b_500", "b_5000", "b_50000", "b_500000", "b_5000000", "b_50000000", "b_6", "b_60", "b_600", "b_6000", "b_60000", "b_600000", "b_6000000", "b_60000000", "b_8", "b_80", "b_800", "b_8000", "b_80000", "b_800000", "b_8000000", "b_80000000", "lv_1", "lv_10", "lv_11", "lv_12", "lv_13", "lv_14", "lv_15", "lv_16", "lv_17", "lv_18", "lv_19", "lv_2", "lv_20", "lv_21", "lv_22", "lv_23", "lv_24", "lv_25", "lv_26", "lv_27", "lv_28", "lv_29", "lv_3", "lv_30", "lv_31", "lv_32", "lv_33", "lv_34", "lv_35", "lv_36", "lv_37", "lv_38", "lv_39", "lv_4", "lv_40", "lv_5", "lv_6", "lv_7", "lv_8", "lv_9", "min", "swap_1", "swap_10", "swap_100", "swap_1000", "swap_10000", "swap_100000", "swap_2", "swap_25", "swap_25000", "swap_5", "swap_50", "swap_500", "swap_5000", "up"];
 var VOICES={coach:{name:'Trainer',ids:COACH_IDS,dir:'coach'},orc:{name:'Orc',ids:ORC_IDS,dir:'orc'},phone:{name:'Phone voice',ids:[],dir:''}};
 function voice(){var v='coach';try{v=localStorage.getItem(SK('partyvoice'))||'coach'}catch(e){}return VOICES[v]?v:'coach'}
@@ -242,7 +239,7 @@ function orcPlay(ids){var vv=voice(),B=function(id){return orcBuf[vv+':'+id]};if
 function levelClips(i,up){var p=clk.p,l=p.levels[i],ids=[up?'up':'lv_'+l.n,'b_'+l.bb];if(p.up&&l.n===p.up.lvl)ids.push('swap_'+p.up.d);return ids}
 function levelWords(i,up){var p=clk.p,l=p.levels[i],t=up?'Blinds up. '+blindsWords(l):'Level '+nWords(l.n)+'. '+blindsWords(l);
  if(p.up&&l.n===p.up.lvl)t+=' Time to swap the '+nWords(p.up.d)+' chips for bigger chips.';return t}
-/* v16.9 (Guy 6 Dec 2026 20:34: the clock said nothing, then every sound played at once on mute and unmute). A phone can pause the sound system while the clock runs untouched; anything scheduled then waits and plays all together on the next tap. Now nothing is scheduled unless the sound system is running (the spoken line falls back to the phone's voice), mute stops what is queued, the beeps obey mute, and every tap wakes the sound and the phone's voice. */
+ 
 var ac=null,liveSrc=[];function acLive(){return !!ac&&ac.state==='running'}
 function track(s){liveSrc.push(s);s.onended=function(){var i=liveSrc.indexOf(s);if(i>=0)liveSrc.splice(i,1)}}
 function stopAll(){liveSrc.slice().forEach(function(s){try{s.stop()}catch(e){}});liveSrc=[];try{speechSynthesis.cancel()}catch(e){}}
@@ -272,7 +269,7 @@ document.addEventListener('click',function(e){var f=e.target.closest&&e.target.c
 });
 if(clk&&clk.p){plan=clk.p;scr='clock';setTimeout(function(){orcPreload(clk&&clk.p)},0)}
 render();keepAwake(scr==='clock');if(scr==='setup')peek();
-/*TEST-HOOKS-BEGIN*/window.__party={voice:voice,coachIds:function(){return COACH_IDS},vis:function(){return vis},visData:function(){return visData(plan)},orcIds:function(){return ORC_IDS},orcHas:orcHas,nWords:nWords,levelWords:levelWords,sndOn:sndOn,pcPlan:pcPlan,plan:function(){return plan},cur:curPlan,steps:stepsOf,text:planText,clk:function(){return clk},now:clkNow,state:function(){return st},go:go,scr:function(){return scr}};/*TEST-HOOKS-END*/
+ window.__party={voice:voice,coachIds:function(){return COACH_IDS},vis:function(){return vis},visData:function(){return visData(plan)},orcIds:function(){return ORC_IDS},orcHas:orcHas,nWords:nWords,levelWords:levelWords,sndOn:sndOn,pcPlan:pcPlan,plan:function(){return plan},cur:curPlan,steps:stepsOf,text:planText,clk:function(){return clk},now:clkNow,state:function(){return st},go:go,scr:function(){return scr}}; 
 })();
 </script>
 </body>
