@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#2b1d4f">
 <style>
-/* == PART: layout and feel == */
+
 :root{--bg:#17112b;--panel:#241a44;--ink:#f4f1ff;--muted:#b9b0d8;--accent:#8f6bff;--good:#3fd18a;--warn:#ffb547;--bad:#ff6b8b;
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box}
@@ -68,7 +68,7 @@ body.guitar #in-midi, body.guitar #names-btn{display:none}
 .lesson .t small{display:block;color:var(--muted)}
 .stars{letter-spacing:2px;color:var(--warn);white-space:nowrap}
 .stars .off{color:#ffffff30}
-/* lesson screen */
+
 #play{height:100svh;height:100dvh}
 .top{display:flex;align-items:center;gap:8px;padding:6px 8px;flex-wrap:wrap}
 .top .title{flex:1;min-width:120px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -114,7 +114,7 @@ textarea{width:100%;font:16px/1.4 inherit;border-radius:10px;border:0;padding:10
 </style>
 </head>
 <body>
-<!-- == PART: screens == -->
+
 <section id="home" class="screen on">
   <div class="band">TEST VERSION: for trying out, scores here are practice only</div>
   <div class="wrap">
@@ -257,19 +257,19 @@ textarea{width:100%;font:16px/1.4 inherit;border-radius:10px;border:0;padding:10
 
 <script>
 "use strict";
-/* == PART: usage tracker (GoatCounter, DES-673): visits and parts opened; no cookies, no names == */
+ 
 function countPart(part,title){ try{ window.goatcounter && window.goatcounter.count && window.goatcounter.count({path:"piano/"+part, title:title||part, event:true}); }catch(e){} }
 const VERSION = "0.3.1";
 const EDITION = "test";
 const STORE = "pno_" + EDITION + "_";
 
-/* == PART: content == */
-// Token: NOTE[:beats][/finger]; R:beats is a rest; | marks a bar line (checked by the tests against
-// the lesson's meter and pickup). Melodies written out by hand for this app from public-domain tunes,
-// each checked against an independent transcription (tests/check); no notes copied from any other app.
-// pos = the right thumb's key, lpos = the left thumb's key (finger numbers are counted from them).
-const NEW_UNTIL = "2026-12-07";   // "New!" markers show to the end of this day (phone games guide §13)
-const GUITAR_NEW_UNTIL = "2026-12-14";   // the guitar switch shows New! for a week from 6 Dec
+ 
+
+
+
+
+const NEW_UNTIL = "2026-12-07";   
+const GUITAR_NEW_UNTIL = "2026-12-14";   
 const MODULES = [
  {id:"m1", title:"First steps", lessons:[
   {id:"l1", title:"Meet C, D and E", sub:"Right hand, three notes", bpm:60,
@@ -378,12 +378,12 @@ function parseTune(L){
 }
 function noteName(m){return NAMES[((m%12)+12)%12];}
 LESSONS.forEach(L=>{ const p=parseTune(L); L.notes=p.notes; L.bars=p.bars; });
-/* == PART: guitar content == */
-// Guitar tokens: S-F[:beats] = string S (6 = low E ... 1 = high E), fret F; CHORD[:beats][v|^] = a strum
-// (v down, ^ up); R:beats rest; X*n repeats a token n times; | bar line. Riffs are written for this app;
-// chord progressions and power-chord patterns are common musical building blocks, not any one song.
-const OPEN = [null,64,59,55,50,45,40];            // string 1..6 open-string MIDI (E4 B3 G3 D3 A2 E2)
-const CHORDS = {                                   // frets low E -> high E, -1 = not played
+ 
+
+
+
+const OPEN = [null,64,59,55,50,45,40];            
+const CHORDS = {                                   
   "E5":[0,2,2,-1,-1,-1], "A5":[-1,0,2,2,-1,-1], "D5":[-1,-1,0,2,3,-1], "B5":[-1,2,4,4,-1,-1],
   "G5":[3,5,5,-1,-1,-1], "C5":[-1,3,5,5,-1,-1], "D5/5":[-1,5,7,7,-1,-1],
   "A5/6":[5,7,7,-1,-1,-1], "C5/6":[8,10,10,-1,-1,-1], "B5/6":[7,9,9,-1,-1,-1],
@@ -392,7 +392,7 @@ const CHORDS = {                                   // frets low E -> high E, -1 
 const chordLabel = k => k.split("/")[0];
 function chordMidis(k){ return CHORDS[k].map((f,i)=> f<0?null: OPEN[6-i]+f).filter(x=>x!==null); }
 function chordPcs(k){ return [...new Set(chordMidis(k).map(m=>m%12))].sort((a,b)=>a-b); }
-const P4 = c => `${c}:1v ${c}:1v ${c}:0.5^ ${c}:1v ${c}:0.5^`;   // down, down, up, down, up
+const P4 = c => `${c}:1v ${c}:1v ${c}:0.5^ ${c}:1v ${c}:0.5^`;   
 const GMODULES = [
  {id:"g1", title:"First notes", lessons:[
   {id:"g1a", title:"The open strings", sub:"Thick to thin and back", bpm:70, meter:4,
@@ -460,7 +460,7 @@ function parseGuitar(L){
   return {notes, bars};
 }
 
-/* == PART: guitar sound (plucked strings made in code, Karplus-Strong; drums made in code) == */
+ 
 const GSound = {
   cache:{}, bus:null,
   ready(){ if(!Audio_.ctx) return false; if(!this.bus){ const c=Audio_.ctx; this.drive=c.createWaveShaper(); const k=new Float32Array(1024);
@@ -481,7 +481,7 @@ const GSound = {
     g.gain.setValueAtTime(kind==="hat"?0.12:0.35,t); g.gain.exponentialRampToValueAtTime(0.001,t+len); s.connect(flt); flt.connect(g); s.start(t); }
 };
 
-/* == PART: guitar listening (chords by chroma, tuner) == */
+ 
 function chromaFrom(db, sr, fft){ const ch=new Float32Array(12); const binHz=sr/fft;
   for(let i=Math.ceil(75/binHz); i<Math.min(db.length, 2000/binHz); i++){ const mag=Math.pow(10,db[i]/20); const f=i*binHz;
     const pc=((Math.round(12*Math.log2(f/440))+69)%12+12)%12; ch[pc]+=mag*mag; }
@@ -495,16 +495,16 @@ GMODULES.forEach(M=>{ M.instrument="guitar"; M.lessons.forEach((L,i)=>{ L.module
 const modsFor = inst => inst==="guitar" ? GMODULES : MODULES;
 function isNewNow(){ const d=new Date(); const today=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); return today<=NEW_UNTIL; }
 
-/* == PART: player record == */
+ 
 const save = {
   get(k,d){try{const v=localStorage.getItem(STORE+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
   set(k,v){try{localStorage.setItem(STORE+k,JSON.stringify(v));}catch(e){}}
 };
-let best = save.get("best",{});   // {lessonId:{stars,score,streak}}  never goes down
+let best = save.get("best",{});   
 const prefs = Object.assign({names:true,mode:"wait",input:"screen",speed:1,tab:"m1",gtab:"g1",instrument:"piano",drums:true}, save.get("prefs",{}));
 const SPEEDS=[0.75,1,1.25,1.5,2];
 
-/* == PART: audio (piano sampler and effects) == */
+ 
 const Audio_ = {
   ctx:null, buffers:{}, loading:null, master:null, voices:{},
   SAMPLES:{48:"C3",51:"Ds3",54:"Fs3",57:"A3",60:"C4",63:"Ds4",66:"Fs4",69:"A4",72:"C5",75:"Ds5",78:"Fs5",81:"A5",84:"C6"},
@@ -524,7 +524,7 @@ const Audio_ = {
   },
   noteOff(m){const v=this.voices[m]; if(!v||!this.ctx) return; const t=this.ctx.currentTime;
     v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value,t); v.g.gain.exponentialRampToValueAtTime(0.001,t+0.35); v.src.stop(t+0.4); delete this.voices[m];},
-  blip(kind){ // effects made in code (no sound files, so no licence)
+  blip(kind){ 
     if(!this.ctx||prefs.input==="mic") return; const t=this.ctx.currentTime; const o=this.ctx.createOscillator(), g=this.ctx.createGain();
     o.type=kind==="bad"?"triangle":"sine"; o.frequency.value=kind==="bad"?150:1320;
     g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(kind==="bad"?0.18:0.08,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+(kind==="bad"?0.25:0.18));
@@ -533,7 +533,7 @@ const Audio_ = {
   fanfare(){[60,64,67,72].forEach((m,i)=>setTimeout(()=>{this.noteOn(m,0.6); setTimeout(()=>this.noteOff(m),700);},i*140));}
 };
 
-/* == PART: input (screen keys, MIDI, microphone) == */
+ 
 const Input = {
   midiAccess:null, micStream:null, analyser:null, micTimer:null, lastMic:{f:0,rms:0},
   onNote:null, onOff:null,
@@ -567,7 +567,7 @@ const Input = {
       if(!m){ st.count=0; return; }
       if(m===st.cand) st.count++; else { st.cand=m; st.count=1; }
       if(st.count<MIC.stable) return;
-      const now=performance.now(), rise = r.rms > st.trough*MIC.attack && st.trough < st.peak*0.5; // a new strike: a clear rise after a real dip
+      const now=performance.now(), rise = r.rms > st.trough*MIC.attack && st.trough < st.peak*0.5; 
       if(m!==st.held || (rise && now-st.lastAt>200)){
         if(st.held && st.held!==m) this.emitOff(st.held,"mic");
         st.held=m; st.lastAt=now; st.peak=r.rms; st.trough=r.rms; this.emit(m,Math.min(1,r.rms*6),"mic");
@@ -575,8 +575,8 @@ const Input = {
     }, 23);
   },
   guitarLoop(){
-    // Guitar: a bigger window for low E (82 Hz) and a frequency view for chords. An onset is a clear rise in level;
-    // 180 ms after it the strum is judged: a chord by its notes (chroma), a single note by its pitch.
+    
+    
     const c=Audio_.ctx; this.analyser.fftSize=4096; this.fan=c.createAnalyser(); this.fan.fftSize=8192; this.fan.smoothingTimeConstant=0; this.micSrc.connect(this.fan);
     const buf=new Float32Array(4096), fb=new Float32Array(this.fan.frequencyBinCount); const st={peak:0,trough:0,lastAt:0,pending:0};
     clearInterval(this.micTimer);
@@ -586,7 +586,7 @@ const Input = {
       if(UI.tunerOn){ const r=detectPitch(buf,c.sampleRate,70,400); this.lastMic=r; UI.tunerShow(r); return; }
       if(rms>st.peak){ st.peak=rms; st.trough=rms; } else st.trough=Math.min(st.trough,rms);
       if(rms>MIC.floor && rms>st.trough*1.5 && st.trough<st.peak*0.8 && now-st.lastAt>140 && !st.pending){ st.pending=now; st.lastAt=now; st.peak=rms; st.trough=rms; }
-      else if(!st.pending && rms>MIC.floor && st.peak===rms && now-st.lastAt>400){ st.pending=now; st.lastAt=now; }   // first sound after quiet
+      else if(!st.pending && rms>MIC.floor && st.peak===rms && now-st.lastAt>400){ st.pending=now; st.lastAt=now; }   
       if(st.pending && now-st.pending>=180){ st.pending=0; this.fan.getFloatFrequencyData(fb); const ch=chromaFrom(fb,c.sampleRate,8192);
         const r=detectPitch(buf,c.sampleRate,70,1000); this.lastMic=r; UI.guitarHeard(ch,r); }
       if(rms<MIC.floor){ st.peak=rms; st.trough=rms; }
@@ -595,7 +595,7 @@ const Input = {
   stopMic(){ clearInterval(this.micTimer); if(this.micStream) this.micStream.getTracks().forEach(t=>t.stop()); this.micStream=null; this.lastMic={f:0,rms:0}; if(window.UI&&UI.micShow) UI.micShow(); }
 };
 const MIC = {floor:0.012, stable:2, attack:2.0};
-// YIN pitch detection (de Cheveigné and Kawahara, 2002), written for this app. Range 150 to 1100 Hz.
+
 function detectPitch(x, sr, lo=150, hi=1100){
   const n=x.length; let rms=0; for(let i=0;i<n;i++) rms+=x[i]*x[i]; rms=Math.sqrt(rms/n);
   if(rms<MIC.floor) return {f:0,rms};
@@ -610,7 +610,7 @@ function detectPitch(x, sr, lo=150, hi=1100){
   return {f: sr/(tau+shift), rms, clarity:1-b};
 }
 
-/* == PART: rules and engine == */
+ 
 const Game = {
   L:null, notes:[], t:0, running:false, mode:"wait", score:0, streak:0, bestStreak:0, hits:0, wrong:0, missed:0, firstTry:0,
   lastTs:0, lead:2, WINDOW:0.35, PERFECT:0.15, waitingSince:0, triedThis:false,
@@ -630,7 +630,7 @@ const Game = {
     const before=this.t; if(!document.hidden) this.t+=adv;
     if(this.L.instrument==="guitar"){ const b0=Math.floor(before*2), b1=Math.floor(this.t*2);
       if(b1>b0){ const eighth=b1, beat=eighth/2;
-        if(this.t<0.01 && eighth%2===0) GSound.drum("hat");   // count-in clicks
+        if(this.t<0.01 && eighth%2===0) GSound.drum("hat");   
         else if(this.mode==="go" && prefs.drums && this.t>0){ if(eighth%2===0 && (beat%4===0||beat%4===2)) GSound.drum("kick"); if(eighth%2===0 && (beat%4===1||beat%4===3)) GSound.drum("snare"); GSound.drum("hat"); } } }
     if(this.mode==="go"){ for(const n of this.notes) if(n.state==="todo" && this.t>n.time+this.WINDOW){ n.state="miss"; this.missed++; this.streak=0; UI.flash("Missed","bad"); UI.hud(); } }
     UI.target(this.mode==="wait"&&nx&&this.t>=nx.time-0.001 ? nx.midi : (nx? nx.midi:null), nx && (nx.time-this.t)<1.0);
@@ -650,35 +650,35 @@ const Game = {
       this.streak++; this.bestStreak=Math.max(this.bestStreak,this.streak);
       const timing = this.mode==="go" ? (Math.abs(cand.time-this.t)<=this.PERFECT?100:70) : 100;
       this.score += timing + Math.min(this.streak,10)*5;
-      if(this.mode==="wait" && this.t<cand.time) this.t=cand.time; // catching it early is fine
+      if(this.mode==="wait" && this.t<cand.time) this.t=cand.time; 
       UI.flash(this.streak>=5&&this.streak%5===0?("Streak "+this.streak+"!"):(timing===100?"Yes!":"Good"),"good"); UI.hud(); return "ok";
     }
     this.wrong++; this.triedThis=true; this.streak=0; UI.flash("That was "+heard+", look for "+cand.name,"bad"); UI.hud(); return "bad";
   },
-  input(m){   // a pitch: piano keys, MIDI, or a picked guitar note (an octave either way counts on guitar)
+  input(m){   
     const cand=this.candidate(); if(!cand) return null;
     if(cand.kind==="chord") return this.judge(cand, false, noteName(m));
     const ok = cand.midi===m || (this.L.instrument==="guitar" && Math.abs(cand.midi-m)===12);
     return this.judge(cand, ok, noteName(m));
   },
-  inputChord(k){   // a strum heard by the microphone, matched by its notes (A5 here = A5 anywhere on the neck)
+  inputChord(k){   
     const cand=this.candidate(); if(!cand) return null;
     const ok = cand.kind==="chord" && chordPcs(k).join()===chordPcs(cand.chord).join();
     return this.judge(cand, ok, chordLabel(k));
   },
-  inputTap(){ const cand=this.candidate(); if(!cand) return null; return this.judge(cand, true, ""); },   // tap pad: timing only
+  inputTap(){ const cand=this.candidate(); if(!cand) return null; return this.judge(cand, true, ""); },   
   finish(){
     this.running=false; const total=this.notes.length;
-    const acc = total? this.firstTry/total : 0;   // right first time, misses and wrong notes count against it
+    const acc = total? this.firstTry/total : 0;   
     const stars = acc>=0.9?3:acc>=0.7?2:1;
     const b = best[this.L.id]||{stars:0,score:0,streak:0};
     best[this.L.id]={stars:Math.max(b.stars,stars),score:Math.max(b.score,this.score),streak:Math.max(b.streak,this.bestStreak)};
-    Input.stopMic();   // the microphone turns itself off after a lesson (Guy, 22 Nov 2026)
+    Input.stopMic();   
     save.set("best",best); Audio_.fanfare(); UI.done(stars,acc,this);
   }
 };
 
-/* == PART: screens (drawing and controls) == */
+ 
 var UI; UI = {
   keyEls:{}, range:[60,67], layout:{},
   init(){
@@ -717,7 +717,7 @@ var UI; UI = {
     document.addEventListener("visibilitychange",()=>{ if(document.hidden){ Game.lastTs=performance.now(); Input.stopMic(); } });
     Input.onNote=(m,v,src)=>this.note(m,v,src); Input.onOff=(m,src)=>this.noteUp(m,src);
     this.appSound=true; this.setInstrument(prefs.instrument); this.micShow(); this.route();
-    // a deliberate import from the test edition (same site, its own storage), never silent
+    
     try{ const tb=localStorage.getItem("pno_test_best"); if(EDITION!=="test" && tb && !localStorage.getItem(STORE+"best")){ $("import-card").style.display="";
       $("import-btn").onclick=()=>{ try{ localStorage.setItem(STORE+"best",tb); const tp=localStorage.getItem("pno_test_prefs"); if(tp) localStorage.setItem(STORE+"prefs",tp); }catch(e){} location.reload(); }; } }catch(e){}
     $("inst-guitar").querySelector(".new").style.display = (new Date().toISOString().slice(0,10) <= GUITAR_NEW_UNTIL) ? "" : "none";
@@ -844,7 +844,7 @@ var UI; UI = {
     const cand=Game.candidate(); const L=this.cur; let heard=null, res=null;
     const keys = L ? [...new Set(L.notes.filter(n=>n.kind==="chord").map(n=>n.chord))] : (Input.chordCandidates||[]);
     if(cand && cand.kind==="chord"){ const b=bestChord(ch, keys.length?keys:[cand.chord]); heard=b.chord; if(b.score>=0.55) res=Game.inputChord(b.chord); }
-    else if(!cand && Input.chordCandidates){ const b=bestChord(ch,Input.chordCandidates); heard=b.chord; }   // test hook: chords heard on the home screen
+    else if(!cand && Input.chordCandidates){ const b=bestChord(ch,Input.chordCandidates); heard=b.chord; }   
     else if(r.f>0){ const m=Math.round(69+12*Math.log2(r.f/440)); heard=m; if(cand) res=Game.input(m); }
     if(res==="ok") Audio_.blip("good"); if(res==="bad") Audio_.blip("bad");
     if($("home").classList.contains("on")){ const s=$("mic-state"); s.textContent="Heard "+(typeof heard==="number"?noteName(heard):(heard?chordLabel(heard):"a sound"))+". Pick a lesson."; s.className="state ok"; }
@@ -854,14 +854,14 @@ var UI; UI = {
     const cv=$("lane"); const r=cv.getBoundingClientRect(); const dpr=this.dpr||Math.min(2,devicePixelRatio||1);
     const w=Math.round(r.width*dpr), h=Math.round(r.height*dpr); if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
     const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,r.width,r.height);
-    const lw=Math.min(70,r.width/6.5), x0=(r.width-lw*6)/2, laneX=s=>x0+(6-s)*lw+lw/2;   // string 6 (low E) on the left
+    const lw=Math.min(70,r.width/6.5), x0=(r.width-lw*6)/2, laneX=s=>x0+(6-s)*lw+lw/2;   
     const hitY=r.height-26, pxb=Math.max(50,Math.min(110,r.height/4));
     ctx.strokeStyle="#ffffff30"; ctx.fillStyle="#cfc7bf"; ctx.font="bold 14px system-ui"; ctx.textAlign="center"; ctx.textBaseline="alphabetic";
     for(let s=6;s>=1;s--){ ctx.lineWidth=1+(s-1)*0.35; ctx.beginPath(); ctx.moveTo(laneX(s),0); ctx.lineTo(laneX(s),hitY); ctx.stroke(); ctx.fillText(STRINGS[6-s][0],laneX(s),r.height-6); }
     ctx.fillStyle="#e0442f88"; ctx.fillRect(x0-6,hitY-3,lw*6+12,3);
     const nx=G.next();
     for(const n of G.notes){
-      const yB=hitY-(n.time-G.t)*pxb, hg=n.kind==="chord"?24:Math.max(22,n.dur*pxb-6), y=yB-hg; if(yB<-10||y>r.height) continue;   // a strum is a moment: a thin bar
+      const yB=hitY-(n.time-G.t)*pxb, hg=n.kind==="chord"?24:Math.max(22,n.dur*pxb-6), y=yB-hg; if(yB<-10||y>r.height) continue;   
       const waiting = n===nx&&G.mode==="wait"&&G.t>=n.time-0.001;
       ctx.fillStyle = n.state==="hit"?"#5fd36b":n.state==="miss"?"#5a5050":(waiting?"#ff9a7a":"#e0442f"); if(n.state==="hit") ctx.globalAlpha=0.35;
       if(n.kind==="chord"){ roundRect(ctx,x0,y,lw*6,hg,8); ctx.fill(); ctx.globalAlpha=1;
@@ -889,7 +889,7 @@ var UI; UI = {
   async tuner(on){
     Audio_.unlock(); this.tunerOn=on; $("tuner").classList.toggle("on",on);
     if(on){ countPart("guitar-tuner","Tuner"); Input.stopMic(); try{ await Input.startMic(); }catch(e){ $("tn-cents").textContent="The microphone was refused ("+(e.name||e.message)+")."; } }
-    else { Input.stopMic(); if(prefs.input==="mic"&&prefs.instrument==="guitar"){ /* turns on again at Start */ } }
+    else { Input.stopMic(); if(prefs.input==="mic"&&prefs.instrument==="guitar"){   } }
   },
   tunerShow(r){
     if(!r.f){ return; } const m=69+12*Math.log2(r.f/440);
@@ -962,14 +962,14 @@ function $(id){ return document.getElementById(id); }
 function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id)); if(id==="play") setTimeout(()=>UI.buildKeys(),0); }
 function alert0(t){ UI.flash(t,"good"); }
 
-/* == PART: debug (?debug=1) == */
+ 
 const DEBUG = /[?&]debug=1/.test(location.search);
 function dbg(){ let el=$("dbg"); if(!el){ el=document.createElement("div"); el.id="dbg"; document.body.appendChild(el); }
   const vv=window.visualViewport; el.textContent=`v${VERSION} ${EDITION}\ninner ${innerWidth}x${innerHeight} dpr ${devicePixelRatio}\nvv ${vv?Math.round(vv.width)+"x"+Math.round(vv.height):"-"}\ninput ${prefs.input}  midi ${Input.hasMidi()}\nmic f ${Input.lastMic.f? Input.lastMic.f.toFixed(1):0} rms ${Input.lastMic.rms.toFixed(3)}\nt ${Game.t.toFixed(2)} mode ${Game.mode}`; }
 if(DEBUG) setInterval(dbg,250);
 
 UI.init();
-/* == PART: test hooks (test edition only) == */
+ 
 window.__pno={Game,UI,Input,detectPitch,LESSONS,MODULES,GMODULES,CHORDS,chordPcs,chromaFrom,bestChord,GSound,MIC,Audio_,prefs,SPEEDS,isNewNow,NEW_UNTIL};
 </script>
 <script data-goatcounter="https://glassfiles.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
