@@ -342,7 +342,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
       </div>
     </section>
   </main>
-  <footer class="foot"><span id="ver">v0.6.1</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
+  <footer class="foot"><span id="ver">v0.6.2</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
   <div id="debugPanel" class="debug" hidden aria-hidden="true"></div>
 </div>
 
@@ -381,7 +381,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
   <div class="setrow wrap"><span class="setlabel">Quick danger check</span><div class="seg" data-setting="quickDanger"><button type="button" data-v="false">Off</button><button type="button" data-v="true">On</button></div>
     <p class="note">On: danger is found by a quick board check (loose pieces only), which is faster on a slow device but finds less. Off is the normal setting.</p></div>
   <div class="setrow wrap"><span class="setlabel">My lights</span><div class="row"><button type="button" class="btn" data-act="mylights">See my lights</button><button type="button" class="btn" data-act="resetLights">Reset my lights</button></div>
-    <p class="note">Each light fades as you spot that kind of move yourself, and comes back for a while if you miss one.</p></div>
+    <p class="note">Each light fades as you deal with that kind of move, and comes back for a while if you miss one.</p></div>
   <p class="note">Colour and opponent changes start with the next game.</p>
   <button type="button" class="btn" data-act="tour">Show me around again</button>
   <button type="button" class="btn primary" data-act="close">Done</button>
@@ -3779,7 +3779,7 @@ return exports; })();
 
 /* == PART: edition == */
 var CH = (globalThis.CH = globalThis.CH || {});
-CH.VERSION = "0.6.1";
+CH.VERSION = "0.6.2";
 CH.EDITION = {"name":"test","storagePrefix":"chess_test_","testHooks":true};
 
 /* == PART: model == */
@@ -3801,7 +3801,7 @@ CH.MODEL = {
   threatMin: 5,
   threatPlies: 6,
   chanceGap: 10,
-  chanceWords: ['fork', 'pin', 'skewer', 'backRank', 'mate'],
+  chanceWords: ['fork', 'pin', 'skewer', 'backRank', 'mate', 'loose'],
   checkCost: 100,
   maxLights: 3,
   pulseHoldMs: 2500,
@@ -5912,7 +5912,7 @@ CH.lfCounts = function () {
 CH.lfViewMode = function () {
   var c = CH.lfCounts();
   if (c.off >= CH.LF.nothingFrom) return 'nothing';
-  if (c.faded >= CH.LF.countFrom) return 'count';
+  if (c.off >= CH.LF.countFrom) return 'count';
   return 'cycle';
 };
 CH.lfAnyOff = function () { return CH.lfCounts().off > 0; };
@@ -5956,7 +5956,7 @@ CH.lfSpot = function (key, day, now) {
 };
 CH.lfMiss = function (key, day, gameStartedAt) {
   var x = CH.lfRec().lights[key];
-  if (x.step === 0) { x.fullMisses++; return null; }
+  if (x.step === 0) { x.fullMisses++; x.days = []; x.spots = 0; return null; }
   if (!(gameStartedAt > x.lastDownAt)) return null;
   if (!CH.after(day, x.lastChange)) return null;
   x.step--; x.lastChange = day; x.days = []; x.spots = 0;
@@ -5965,7 +5965,7 @@ CH.lfMiss = function (key, day, gameStartedAt) {
 CH.lfName = function (key) { var p = key.split('.'); return CH.LF_ONE[p[1]] + ' ' + (p[0] === 'danger' ? 'dangers' : 'chances'); };
 CH.lfWords = function (key, moved) {
   var step = CH.lfStep(key), n = CH.lfName(key);
-  if (moved === 'down') return n + ': ' + step + ' now. You spotted them on two days.';
+  if (moved === 'down') return n + ': ' + step + ' now. You dealt with them on two days.';
   return n + (step === 'full' ? ' are fully lit again for a while: you missed one.' : ' are lit again for a while: you missed one.');
 };
 CH.lfNeg = function (s) {
@@ -6031,7 +6031,7 @@ CH.lfJudgeMove = function (rec, analysis, grade, snap, gameStartedAt, day, now) 
     }
     var ev = { key: key, unlit: unlit, spotted: spotted, missed: missed, moved: null };
     if (missed) ev.moved = CH.lfMiss(key, day, gameStartedAt);
-    else if (spotted && unlit) ev.moved = CH.lfSpot(key, day, now);
+    else if (spotted && (unlit || CH.lfRec().lights[key].step === 0)) ev.moved = CH.lfSpot(key, day, now);
     events.push(ev);
   });
   return events;
@@ -6056,18 +6056,26 @@ CH.lfNeeds = function (key) {
   var x = CH.lfRec().lights[key], today = CH.today(), out = [];
   if (CH.LF_NEVER[key]) return 'A back-rank mate against you is a threat of mate, so this light never fades, like check.';
   if (x.step === 2) {
-    out.push('You spot these yourself. A miss brings the light back faint for a while.');
+    out.push('You deal with these yourself. A miss brings the light back faint for a while.');
   } else {
     var days = x.days.length, spots = x.spots;
-    out.push('Spotted on ' + Math.min(days, CH.LF.spotDays) + ' of ' + CH.LF.spotDays + ' days (' + Math.min(spots, CH.LF.spotsMin) + ' of ' +
+    out.push('Dealt with on ' + Math.min(days, CH.LF.spotDays) + ' of ' + CH.LF.spotDays + ' days (' + Math.min(spots, CH.LF.spotsMin) + ' of ' +
       CH.LF.spotsMin + ' times) to go ' + (x.step === 0 ? 'faint' : 'off') + '.');
-    if (x.lastChange && !CH.after(today, x.lastChange)) out.push('Changed today: spots count again from tomorrow.');
+    if (x.lastChange && !CH.after(today, x.lastChange)) out.push('Changed today: moves count again from tomorrow.');
   }
   return out.join(' ');
 };
 CH.LF_STEP_WORDS = {
-  danger: { full: 'Full: line and ring', faint: 'Faint: ring only', off: 'Off: yours to spot' },
-  chance: { full: 'Full: ring and its kind', faint: 'Faint: paler ring', off: 'Off: yours to spot' }
+  danger: { full: 'Full: line and ring', faint: 'Faint: ring only', off: 'Off: yours to find' },
+  chance: { full: 'Full: ring and its kind', faint: 'Faint: paler ring', off: 'Off: yours to find' },
+  chanceUnnamed: { full: 'Full: bright ring', faint: 'Faint: paler ring', off: 'Off: yours to find' }
+};
+CH.LF_KIND_LABELS = { fork: ['fork'], loose: ['loose'], pinSkewer: ['pin', 'skewer'], discovered: ['discovered'],
+  backRank: ['backRank'], longLine: ['longLine'], backward: ['backward'] };
+CH.lfStepWords = function (side, kind) {
+  if (side === 'danger') return CH.LF_STEP_WORDS.danger;
+  var named = CH.LF_KIND_LABELS[kind].some(function (k) { return CH.MODEL.chanceWords.indexOf(k) >= 0; });
+  return named ? CH.LF_STEP_WORDS.chance : CH.LF_STEP_WORDS.chanceUnnamed;
 };
 CH.openMyLights = function () {
   CH.lfReload();
@@ -6079,14 +6087,14 @@ CH.openMyLights = function () {
       CH.lfFadeKeys().length + ' of your 14 lights can fade. Back-rank mates against you are always lit, like check. Your lights are kept on this device only.';
     body.appendChild(p);
     p = document.createElement('p'); p.className = 'note';
-    p.textContent = 'A spot counts when the light was faint or off, or in Test me, where nothing is lit. So while a light is full, spots count only in Test me.';
+    p.textContent = 'A move that deals with a threat or chance counts towards full to faint whether the light was lit or not; towards faint to off only when the light was faint or off, or in Test me, where nothing is lit. A move that lost a lot never counts. Missing one while the light is full starts its count again.';
     body.appendChild(p);
     var c = CH.lfCounts(), mode = CH.lfViewMode();
     var m = document.createElement('p'); m.className = 'note ml-mode'; m.id = 'mlMode';
     m.textContent = (mode === 'nothing' ? 'Nearly all your lights are off: only check and mate threats are lit now.' :
       mode === 'count' ? 'Most of your lights have faded: the light bar shows how many there are. Tap it to step through them.' :
         'The light bar steps through your lights as usual.') +
-      ' Faint or off: ' + c.faded + ' of 14 (at ' + CH.LF.countFrom + ' the bar shows a count). Off: ' + c.off + ' of 14 (at ' + CH.LF.nothingFrom + ' only check and mate threats show).';
+      ' Off: ' + c.off + ' of 14 (at ' + CH.LF.countFrom + ' the bar shows a count; at ' + CH.LF.nothingFrom + ' only check and mate threats show). Faint: ' + (c.faded - c.off) + '.';
     body.appendChild(m);
     CH.LF_SIDES.forEach(function (side) {
       var h3 = document.createElement('h3'); h3.className = 'ml-head';
@@ -6104,7 +6112,7 @@ CH.openMyLights = function () {
           var pips = document.createElement('span'); pips.className = 'ml-pips'; pips.setAttribute('aria-hidden', 'true');
           for (var i = 0; i < 2; i++) { var b = document.createElement('i'); if (i < lit) b.className = 'on'; pips.appendChild(b); }
           st.appendChild(pips);
-          st.appendChild(document.createTextNode(' ' + CH.LF_STEP_WORDS[side][step] + (step === 'off' ? ' ✓' : '')));
+          st.appendChild(document.createTextNode(' ' + CH.lfStepWords(side, kind)[step] + (step === 'off' ? ' ✓' : '')));
         }
         top.appendChild(name); top.appendChild(st);
         var nx = document.createElement('div'); nx.className = 'ml-next'; nx.textContent = CH.lfNeeds(key);
@@ -6122,7 +6130,7 @@ CH.openMyLights = function () {
 };
 CH.confirmResetLights = function () {
   CH.closeSheet(true);
-  CH.confirmSheet('Reset my lights?', 'All fourteen lights go back to full, and the spots and misses they have counted are cleared. Your games and Start here are not changed.',
+  CH.confirmSheet('Reset my lights?', 'All fourteen lights go back to full, and the moves and misses they have counted are cleared. Your games and Start here are not changed.',
     'Reset my lights', 'Keep them', function () { CH.resetLights(); }, true);
 };
 
