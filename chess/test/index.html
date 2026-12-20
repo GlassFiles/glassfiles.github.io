@@ -110,6 +110,19 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .lb-icon { font-size: 1.1rem; width: 1.2em; text-align: center; }
 .lightbar[data-kind="danger"] .lb-icon, .lightbar[data-kind="check"] .lb-icon { color: var(--danger); }
 .lightbar[data-kind="chance"] .lb-icon { color: var(--chance-ink); }
+.lightbar { flex-wrap: wrap; }
+.lb-note { flex-basis: 100%; font-size: 0.85rem; font-weight: 400; color: var(--muted); }
+.ml-head { margin: 6px 0 0; font-size: 1.05rem; }
+.ml-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.ml-row { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 8px 10px; }
+.ml-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; }
+.ml-name { font-weight: 600; }
+.ml-step { font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ml-pips { display: inline-flex; gap: 3px; }
+.ml-pips i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); background: transparent; }
+.ml-pips i.on { background: var(--chance); border-color: var(--chance-ink); }
+.ml-row[data-step="off"] .ml-step { color: var(--accent); font-weight: 700; }
+.ml-next { font-size: 0.85rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
 .feedback { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); flex-wrap: wrap; }
 .feedback[hidden] { display: none; }
 .mini-target { width: 56px; height: 56px; flex: none; }
@@ -190,6 +203,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .l-halo.l-line { stroke-width: 15; opacity: 0.9; }
 .l-halo.l-ring { stroke-width: 13; }
 .l-halo.l-ring.inner.chance { stroke-width: 8; }
+.light.faint .l-ring { opacity: 0.55; }
+.light.faint .l-halo { opacity: 0.3; }
 .r-arrow { stroke-width: 12; stroke-linecap: round; opacity: 0.85; }
 .r-arrow.move { stroke: var(--move); } .r-arrow.better { stroke: var(--better); }
 .band-best { color: #8a6a00; } .band-depends { color: #5b3f8c; } .band-slip { color: #b3261e; }
@@ -197,6 +212,23 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .star { fill: #f5c400; stroke: #6b4f00; stroke-width: 4; stroke-linejoin: round; pointer-events: none; }
 .ml-full { fill: rgba(31, 95, 191, 0.32); stroke: #1f5fbf; stroke-width: 3; pointer-events: none; }
 .ml-dot { fill: rgba(20, 30, 20, 0.28); pointer-events: none; }
+/* == PART: welcome tour (style) == */
+.tour { position: fixed; inset: 0; z-index: 60; }
+.tour.dim { background: rgba(20, 24, 21, 0.62); }
+.tour-ring { position: fixed; border-radius: 14px; border: 3px solid var(--chance); box-shadow: 0 0 0 9999px rgba(20, 24, 21, 0.62); pointer-events: none; }
+.tour-card { position: fixed; left: 12px; right: 12px; max-width: 460px; margin: 0 auto; background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+  max-height: calc(100% - 32px); overflow: auto; display: block; }
+.tour-card.tour-mid { top: 50%; transform: translateY(-50%); }
+.tour-card.tour-bot { bottom: calc(16px + env(safe-area-inset-bottom)); }
+.tour-card.tour-top { top: calc(16px + env(safe-area-inset-top)); }
+.tour-title { margin: 0; font-size: 1.15rem; color: var(--accent); }
+.tour-text { margin: 6px 0 0; font-size: 1rem; line-height: 1.4; }
+.tour-dots { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
+.tour-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.tour-dots i.on { background: var(--accent); }
+.tour-row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 10px; }
+.tour-row .btn { min-height: 48px; min-width: 96px; }
 </style>
 </head>
 <body>
@@ -238,6 +270,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
         <button type="button" class="btn big" id="btnLearn">Start here: learn the moves</button>
         <button type="button" class="btn primary big" id="btnStart">I know the moves</button>
       </div>
+      <button type="button" class="btn" id="btnMyLights">My lights</button>
       <p class="note">Show me: the lights come before your move. Test me: none come before; after your move you see what there was.</p>
     </section>
 
@@ -254,6 +287,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
         <span class="lb-text"></span>
         <span class="lb-count"></span>
         <span class="lb-next" aria-hidden="true" hidden>›</span>
+        <span class="lb-note" hidden></span>
       </div>
       <div id="feedback" class="feedback" hidden>
         <svg id="miniTarget" class="mini-target" viewBox="-125 -125 250 250" aria-hidden="true"></svg>
@@ -308,7 +342,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
       </div>
     </section>
   </main>
-  <footer class="foot"><span id="ver">v0.4.1</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
+  <footer class="foot"><span id="ver">v0.6.1</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
   <div id="debugPanel" class="debug" hidden aria-hidden="true"></div>
 </div>
 
@@ -346,7 +380,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
   <div class="setrow"><span class="setlabel">Sound</span><div class="seg" data-setting="sound"><button type="button" data-v="true">On</button><button type="button" data-v="false">Off</button></div></div>
   <div class="setrow wrap"><span class="setlabel">Quick danger check</span><div class="seg" data-setting="quickDanger"><button type="button" data-v="false">Off</button><button type="button" data-v="true">On</button></div>
     <p class="note">On: danger is found by a quick board check (loose pieces only), which is faster on a slow device but finds less. Off is the normal setting.</p></div>
+  <div class="setrow wrap"><span class="setlabel">My lights</span><div class="row"><button type="button" class="btn" data-act="mylights">See my lights</button><button type="button" class="btn" data-act="resetLights">Reset my lights</button></div>
+    <p class="note">Each light fades as you spot that kind of move yourself, and comes back for a while if you miss one.</p></div>
   <p class="note">Colour and opponent changes start with the next game.</p>
+  <button type="button" class="btn" data-act="tour">Show me around again</button>
   <button type="button" class="btn primary" data-act="close">Done</button>
 </template>
 
@@ -3742,7 +3779,7 @@ return exports; })();
 
 /* == PART: edition == */
 var CH = (globalThis.CH = globalThis.CH || {});
-CH.VERSION = "0.4.1";
+CH.VERSION = "0.6.1";
 CH.EDITION = {"name":"test","storagePrefix":"chess_test_","testHooks":true};
 
 /* == PART: model == */
@@ -4020,7 +4057,7 @@ CH.attacksFrom = function (chess, sq, color, target) {
 CH.followLine = function (fen, line, maxPlies) {
   var c = CH.newChess(fen), id = {}, b = c.board();
   for (var r = 0; r < 8; r++) for (var f = 0; f < 8; f++) if (b[r][f]) id[b[r][f].square] = b[r][f].square;
-  var caps = [], promos = [], n = Math.min(line.length, maxPlies || line.length);
+  var caps = [], promos = [], moved = {}, n = Math.min(line.length, maxPlies || line.length);
   for (var i = 0; i < n; i++) {
     var mv = CH.play(c, line[i]);
     if (!mv) break;
@@ -4030,6 +4067,7 @@ CH.followLine = function (fen, line, maxPlies) {
       delete id[cs];
     }
     if (mv.promotion) promos.push({ ply: i, by: mv.color, at: mv.to });
+    moved[id[mv.from] || mv.from] = true;
     id[mv.to] = id[mv.from]; delete id[mv.from];
     if (mv.flags.indexOf('k') >= 0 || mv.flags.indexOf('q') >= 0) {
       var rank = mv.from[1], ks = mv.flags.indexOf('k') >= 0;
@@ -4037,7 +4075,7 @@ CH.followLine = function (fen, line, maxPlies) {
       id[rt] = id[rf]; delete id[rf];
     }
   }
-  return { caps: caps, promos: promos, final: c, plies: i };
+  return { caps: caps, promos: promos, final: c, plies: i, moved: moved };
 };
 CH.realGains = function (followed, color) {
   var out = [];
@@ -4049,6 +4087,48 @@ CH.realGains = function (followed, color) {
     out.push(cp);
   });
   return out;
+};
+CH.wonGains = function (followed, color) {
+  return CH.realGains(followed, color).filter(function (g) {
+    var prev = followed.caps.filter(function (o) { return o.ply === g.ply - 1 && o.by !== color && o.at === g.at; })[0];
+    if (!prev || CH.VAL[prev.type] < CH.VAL[g.type]) return true;
+    return followed.caps.some(function (o) { return o.ply === g.ply - 2 && o.by === color && o.at === g.at; });
+  });
+};
+CH.lineAt = function (fen, line, k) {
+  var c = CH.newChess(fen), id = {}, b = c.board();
+  for (var r = 0; r < 8; r++) for (var f = 0; f < 8; f++) if (b[r][f]) id[b[r][f].square] = b[r][f].square;
+  for (var i = 0; i < k && i < line.length; i++) {
+    var mv = CH.play(c, line[i]);
+    if (!mv) break;
+    if (mv.captured) delete id[mv.flags.indexOf('e') >= 0 ? mv.to[0] + mv.from[1] : mv.to];
+    id[mv.to] = id[mv.from]; delete id[mv.from];
+    if (mv.flags.indexOf('k') >= 0 || mv.flags.indexOf('q') >= 0) {
+      var rank = mv.from[1], ks = mv.flags.indexOf('k') >= 0;
+      id[(ks ? 'f' : 'd') + rank] = id[(ks ? 'h' : 'a') + rank]; delete id[(ks ? 'h' : 'a') + rank];
+    }
+  }
+  var where = {};
+  Object.keys(id).forEach(function (sq) { where[id[sq]] = sq; });
+  return { chess: c, where: where };
+};
+CH.pinTakesAMove = function (chess, sq, guards, lineSqs) {
+  var p = chess.get(sq), xy = CH.sqXY(sq), to = [];
+  if (p.type === 'p') {
+    var one = CH.xySq(xy[0], xy[1] + (p.color === 'w' ? 1 : -1));
+    if (!chess.get(one)) to.push(one);
+    guards.forEach(function (t) { var o = chess.get(t); if (o && o.color !== p.color) to.push(t); });
+  } else guards.forEach(function (t) { var o = chess.get(t); if (!o || o.color !== p.color) to.push(t); });
+  return to.some(function (t) { return lineSqs.indexOf(t) < 0; });
+};
+CH.pinStands = function (fen, line, k, pn) {
+  var A = CH.lineAt(fen, line, k), s1 = A.where[pn.byOrig], s2 = A.where[pn.frontOrig], s3 = A.where[pn.backOrig];
+  if (!s1 || !s2 || !s3) return false;
+  var btw = CH.between(s1, s3);
+  if (!btw || btw.indexOf(s2) < 0) return false;
+  var a = CH.sqXY(s1), z = CH.sqXY(s3), diag = a[0] !== z[0] && a[1] !== z[1], t = A.chess.get(s1).type;
+  if (!(t === 'q' || (t === 'b' && diag) || (t === 'r' && !diag))) return false;
+  return btw.every(function (q) { return q === s2 || !A.chess.get(q); });
 };
 CH.pinsInLine = function (fen, line, maxPlies) {
   var c = CH.newChess(fen), mover = c.turn(), enemy = CH.other(mover), id = {}, b = c.board(), out = [], seen = {};
@@ -4082,8 +4162,13 @@ CH.pinsInLine = function (fen, line, maxPlies) {
               var key = kind + id[front.sq] + id[backSq];
               if (kind && !seen[key]) {
                 seen[key] = true;
+                var guards = CH.guardedBy(c, front.sq), lineSqs = CH.between(s.square, backSq).concat([s.square]);
+                var defenders = c.attackers(backSq, enemy).filter(function (a) { return a !== front.sq; }).length;
                 out.push({ kind: kind, by: s.square, front: front.sq, back: backSq, frontOrig: id[front.sq], backOrig: id[backSq],
-                  frontType: front.type, backType: q.type, ply: i });
+                  byOrig: id[s.square], byType: s.type, frontType: front.type, backType: q.type, ply: i, lineSqs: lineSqs,
+                  real: q.type === 'k' || CH.VAL[q.type] > CH.VAL[s.type] || defenders === 0,
+                  takesAMove: CH.pinTakesAMove(c, front.sq, guards, lineSqs),
+                  frontAtRisk: CH.atRisk(c, front.sq, mover), frontGuards: guards });
               }
               break;
             }
@@ -4092,6 +4177,24 @@ CH.pinsInLine = function (fen, line, maxPlies) {
         }
       });
     }
+  }
+  return out;
+};
+CH.atRisk = function (chess, sq, by) {
+  var p = chess.get(sq);
+  if (!p) return false;
+  var att = chess.attackers(sq, by);
+  if (!att.length) return false;
+  if (p.type === 'k') return true;
+  var cheapest = Math.min.apply(null, att.map(function (a) { return CH.VAL[chess.get(a).type]; }));
+  return CH.VAL[p.type] > cheapest || CH.isLoose(chess, sq);
+};
+CH.guardedBy = function (chess, sq) {
+  var p = chess.get(sq), out = [];
+  if (!p) return out;
+  for (var x = 0; x < 8; x++) for (var y = 0; y < 8; y++) {
+    var t = CH.xySq(x, y);
+    if (t !== sq && chess.attackers(t, p.color).indexOf(sq) >= 0) out.push(t);
   }
   return out;
 };
@@ -4114,7 +4217,10 @@ CH.labelLine = function (fen, line, score) {
   if (after.inCheck()) L.check = true;
   if (mate) L.mate = true;
   detail.mate = mate;
-  if (capSq && CH.isLoose(before, capSq)) L.loose = true;
+  var gains = CH.wonGains(followed, mover);
+  var tgt = gains.slice().sort(function (a, b) { return (CH.VAL[b.type] - CH.VAL[a.type]) || (a.ply - b.ply); })[0];
+  if (tgt) { var tp0 = before.get(tgt.orig); if (tp0 && tp0.color === enemy && CH.isLoose(before, tgt.orig)) { L.loose = true; detail.looseSq = tgt.orig; } }
+  if (capSq && CH.isLoose(before, capSq)) { L.loose = true; if (!detail.looseSq) detail.looseSq = capSq; }
   function vulnerable(sq, attackerType) {
     var p = after.get(sq);
     if (!p) return false;
@@ -4131,10 +4237,14 @@ CH.labelLine = function (fen, line, score) {
   });
   var forkHits = detail.hits.filter(function (s) { return after.get(s).type !== 'p'; });
   if (forkHits.length >= 2 && forkHits.some(function (s) { var q = after.get(s); return q.type === 'k' || CH.VAL[q.type] >= 3; })) L.fork = true;
-  var gainsOrig = CH.realGains(followed, mover).map(function (g) { return g.orig; });
+  var gainsOrig = gains.map(function (g) { return g.orig; });
   CH.pinsInLine(fen, line).forEach(function (pn) {
     var matters = gainsOrig.indexOf(pn.frontOrig) >= 0 || gainsOrig.indexOf(pn.backOrig) >= 0 ||
-      (finalMate && pn.kind === 'pin' && pn.backType === 'k');
+      (finalMate && pn.kind === 'pin' && pn.backType === 'k') ||
+      (pn.kind === 'pin' && pn.real && ((pn.frontAtRisk && pn.takesAMove) || (!followed.moved[pn.frontOrig] &&
+        gains.some(function (g) {
+          return g.ply >= pn.ply && pn.frontGuards.indexOf(g.at) >= 0 && pn.lineSqs.indexOf(g.at) < 0 && CH.pinStands(fen, line, g.ply, pn);
+        }))));
     if (!matters) return;
     L[pn.kind] = true;
     detail.pinLines.push(pn);
@@ -4204,8 +4314,17 @@ CH.whatWords = function (chess, squares, owner) {
   return owner + ' ' + names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
 };
 CH.fitLabels = function (lab, targets) {
-  var capSq = lab.detail ? lab.detail.capSq : null;
-  var keys = lab.labels.filter(function (k) { return k !== 'loose' || (capSq && targets.indexOf(capSq) >= 0); });
+  var capSq = lab.detail ? (lab.detail.looseSq || lab.detail.capSq) : null;
+  var pins = (lab.detail && lab.detail.pinLines || []).filter(function (pl) { return pl.kind === 'pin'; });
+  var pinFits = pins.some(function (pl) {
+    return targets.indexOf(pl.frontOrig) >= 0 || targets.indexOf(pl.backOrig) >= 0 ||
+      (pl.frontGuards || []).some(function (g) { return targets.indexOf(g) >= 0; });
+  });
+  var keys = lab.labels.filter(function (k) {
+    if (k === 'loose') return !!(capSq && targets.indexOf(capSq) >= 0);
+    if (k === 'pin') return pinFits;
+    return true;
+  });
   var shown = CH.shownLabels(keys);
   return { all: keys, shown: shown, words: shown.map(function (k) { return CH.LABEL_WORDS[k]; }) };
 };
@@ -4384,12 +4503,13 @@ CH.LightShow = function (board, bar) {
   this.resumeTimer = null;
   this.cycle = 'pulse';
   this.state = 'idle';
+  this.view = 'cycle';
 };
 CH.LightShow.prototype._clearTimers = function () {
   clearTimeout(this.timer); this.timer = null;
   clearTimeout(this.resumeTimer); this.resumeTimer = null;
 };
-CH.LightShow.prototype.autoOn = function () { return this.cycle === 'pulse' && !CH.reducedMotion(); };
+CH.LightShow.prototype.autoOn = function () { return this.cycle === 'pulse' && !CH.reducedMotion() && this.view !== 'count'; };
 CH.LightShow.prototype._schedule = function () {
   clearTimeout(this.timer);
   var self = this;
@@ -4404,6 +4524,7 @@ CH.LightShow.prototype.setCycle = function (c) {
 CH.LightShow.prototype.looking = function () {
   this._clearTimers();
   this.lights = []; this.index = 0; this.pending = null;
+  this.view = 'cycle';
   this.state = 'looking';
   this.board.clearLights();
   this.renderBar();
@@ -4411,6 +4532,7 @@ CH.LightShow.prototype.looking = function () {
 CH.LightShow.prototype.hiddenForTest = function () {
   this._clearTimers();
   this.lights = []; this.index = 0; this.pending = null;
+  this.view = 'cycle';
   this.state = 'hidden';
   this.board.clearLights();
   this.renderBar();
@@ -4422,27 +4544,33 @@ CH.LightShow.prototype.set = function (lights) {
 };
 CH.LightShow.prototype._apply = function (lights) {
   this.pending = null;
-  this.lights = lights;
-  this.index = 0;
-  this.state = lights.length ? 'shown' : 'none';
-  this.board.setLights(lights);
-  this.board.showLight(this._firstCycling());
+  var v = CH.fadeView ? CH.fadeView(lights) : { mode: 'cycle', lights: lights };
+  this.view = v.mode;
+  this.lights = v.lights;
+  this.index = v.mode === 'count' && v.lights.length ? -1 : 0;
+  this.state = this.lights.length ? 'shown' : (v.mode === 'nothing' ? 'quiet' : 'none');
+  this.board.setLights(this.lights);
+  this.board.showLight(this.index);
   this.renderBar();
   this._schedule();
-  if (CH.onLightsShown) CH.onLightsShown(lights);
-};
-CH.LightShow.prototype._firstCycling = function () {
-  return 0;
+  if (CH.onLightsShown) CH.onLightsShown(this.lights);
 };
 CH.LightShow.prototype.clear = function () {
   this._clearTimers();
   this.lights = []; this.index = 0; this.pending = null;
+  this.view = 'cycle';
   this.state = 'idle';
   this.board.clearLights();
   this.renderBar();
 };
 CH.LightShow.prototype.next = function (auto) {
   if (this.held && auto) return;
+  if (this.view === 'count' && this.state === 'shown') {
+    this.index = this.index + 1 >= this.lights.length ? -1 : this.index + 1;
+    this.board.showLight(this.index);
+    this.renderBar();
+    return;
+  }
   if (this.lights.length < 2) { this._schedule(); return; }
   this.index = (this.index + 1) % this.lights.length;
   this.board.showLight(this.index);
@@ -4450,6 +4578,12 @@ CH.LightShow.prototype.next = function (auto) {
   this._schedule();
 };
 CH.LightShow.prototype.prev = function () {
+  if (this.view === 'count' && this.state === 'shown') {
+    this.index = this.index - 1 < -1 ? this.lights.length - 1 : this.index - 1;
+    this.board.showLight(this.index);
+    this.renderBar();
+    return;
+  }
   if (this.lights.length < 2) return;
   this.index = (this.index - 1 + this.lights.length) % this.lights.length;
   this.board.showLight(this.index);
@@ -4469,25 +4603,35 @@ CH.LightShow.prototype.release = function () {
     this.resumeTimer = setTimeout(function () { self.resumeTimer = null; self.next(true); }, CH.MODEL.resumeAfterMs);
   }
 };
-CH.LightShow.prototype.moved = function () { this.held = false; this.clear(); };
+CH.LightShow.prototype.moved = function () { this.held = false; CH.lfNote = ''; this.clear(); };
 CH.LightShow.prototype.renderBar = function () {
   var bar = this.bar;
   var text = bar.querySelector('.lb-text'), count = bar.querySelector('.lb-count'), icon = bar.querySelector('.lb-icon');
-  var nextBtn = bar.querySelector('.lb-next');
+  var nextBtn = bar.querySelector('.lb-next'), note = bar.querySelector('.lb-note');
   bar.dataset.state = this.state;
   bar.dataset.kind = '';
+  bar.dataset.view = this.view;
   count.textContent = '';
   nextBtn.hidden = true;
+  if (note) { note.textContent = CH.lfNote || ''; note.hidden = !CH.lfNote; }
   if (this.state === 'looking') { icon.textContent = ''; text.textContent = 'Looking at the board…'; return; }
   if (this.state === 'hidden') { icon.textContent = ''; text.textContent = 'Test me: look for yourself'; return; }
-  if (this.state === 'none') { icon.textContent = ''; text.textContent = 'Nothing to show'; return; }
+  if (this.state === 'none') { icon.textContent = ''; text.textContent = CH.lfAnyOff && CH.lfAnyOff() ? 'Nothing lit' : 'Nothing to show'; return; }
+  if (this.state === 'quiet') { icon.textContent = ''; text.textContent = 'Look for yourself'; return; }
   if (this.state !== 'shown') { icon.textContent = ''; text.textContent = ''; return; }
+  if (this.index < 0) {
+    bar.dataset.kind = 'count';
+    icon.textContent = '';
+    text.textContent = CH.lfCountWords(this.lights);
+    nextBtn.hidden = false;
+    return;
+  }
   var l = this.lights[this.index];
   bar.dataset.kind = l.kind;
   icon.textContent = l.kind === 'chance' ? '◎' : '●';
   text.textContent = CH.lightText(l);
   count.textContent = (this.index + 1) + ' of ' + this.lights.length;
-  nextBtn.hidden = this.lights.length < 2;
+  nextBtn.hidden = this.lights.length < 2 && this.view !== 'count';
 };
 CH.lightText = function (l, replay) {
   var head = l.kind === 'check' ? 'Check' : (l.kind === 'danger' ? 'Danger' : 'Chance');
@@ -4639,7 +4783,7 @@ CH.saveGame = function (g) {
   try {
     var moves = g.chess.history({ verbose: true }).map(function (m) { return CH.moveUci(m); });
     window.localStorage.setItem(CH.EDITION.storagePrefix + 'game', JSON.stringify({
-      v: 1, startFen: g.startFen, player: g.player, level: g.level, moves: moves, records: g.records.map(CH.plainRecord) }));
+      v: 1, startFen: g.startFen, player: g.player, level: g.level, startedAt: g.startedAt || 0, moves: moves, records: g.records.map(CH.plainRecord) }));
   } catch (e) {  }
 };
 CH.loadSavedGame = function () {
@@ -4860,9 +5004,10 @@ CH.Board.prototype._arrow = function (g, from, to, cls, marker) {
   return CH.el('line', { x1: a[0], y1: a[1], x2: x2, y2: y2, class: cls, 'marker-end': marker ? 'url(#' + marker + this.idSuffix + ')' : null }, g);
 };
 CH.Board.prototype.drawLight = function (light, persistent) {
-  var g = CH.el('g', { class: 'light light-' + light.kind + (persistent ? ' persistent' : ''), 'data-kind': light.kind }, this.gLights);
+  var faint = light.fade === 'faint';
+  var g = CH.el('g', { class: 'light light-' + light.kind + (persistent ? ' persistent' : '') + (faint ? ' faint' : ''), 'data-kind': light.kind }, this.gLights);
   var self = this;
-  if (light.kind !== 'chance') {
+  if (light.kind !== 'chance' && !faint) {
     light.arrows.forEach(function (a) {
       self._arrow(g, a.from, a.to, 'l-halo l-line' + (a.dashed ? ' dashed' : ''), null);
       self._arrow(g, a.from, a.to, 'l-line' + (a.dashed ? ' dashed' : ''), 'ahDanger');
@@ -4883,8 +5028,9 @@ CH.Board.prototype.setLights = function (lights) {
   this.clearLights();
   var self = this;
   this.lightEls = lights.map(function (l) {
-    var g = self.drawLight(l, l.kind === 'check');
-    g.style.opacity = l.kind === 'check' ? '1' : '0';
+    var always = l.kind === 'check' || !!l.persist;
+    var g = self.drawLight(l, always);
+    g.style.opacity = always ? '1' : '0';
     return g;
   });
 };
@@ -5101,6 +5247,9 @@ CH.openSettings = function () {
     body.querySelector('[data-act="lvDown"]').onclick = function () { CH.stepLevel(-1); };
     body.querySelector('[data-act="lvUp"]').onclick = function () { CH.stepLevel(1); };
     body.querySelector('[data-act="close"]').onclick = function () { CH.closeSheet(); };
+    body.querySelector('[data-act="tour"]').onclick = function () { CH.tourAgain(); };
+    body.querySelector('[data-act="mylights"]').onclick = function () { CH.closeSheet(true); CH.openMyLights(); };
+    body.querySelector('[data-act="resetLights"]').onclick = function () { CH.confirmResetLights(); };
   }, { name: 'settings' });
 };
 CH.fillSkinChoices = function (body) {
@@ -5140,13 +5289,13 @@ CH.openLicences = function () {
     body.querySelector('[data-act="close"]').onclick = function () { CH.closeSheet(); };
   }, { name: 'licences' });
 };
-CH.confirmSheet = function (title, text, yesText, noText, onYes) {
+CH.confirmSheet = function (title, text, yesText, noText, onYes, noMain) {
   CH.openSheet(function (body) {
     var h = document.createElement('h2'); h.textContent = title; body.appendChild(h);
     if (text) { var p = document.createElement('p'); p.textContent = text; body.appendChild(p); }
     var row = document.createElement('div'); row.className = 'row';
-    var yes = document.createElement('button'); yes.type = 'button'; yes.className = 'btn primary'; yes.textContent = yesText; yes.id = 'sheetYes';
-    var no = document.createElement('button'); no.type = 'button'; no.className = 'btn'; no.textContent = noText; no.id = 'sheetNo';
+    var yes = document.createElement('button'); yes.type = 'button'; yes.className = noMain ? 'btn' : 'btn primary'; yes.textContent = yesText; yes.id = 'sheetYes';
+    var no = document.createElement('button'); no.type = 'button'; no.className = noMain ? 'btn primary' : 'btn'; no.textContent = noText; no.id = 'sheetNo';
     yes.onclick = function () { CH.closeSheet(); onYes(); };
     no.onclick = function () { CH.closeSheet(); };
     row.appendChild(yes); row.appendChild(no); body.appendChild(row);
@@ -5679,6 +5828,304 @@ CH.bindLearn = function () {
   CH.$('lsNext').onclick = function () { CH.nextStep(); };
 };
 
+/* == PART: light fading == */
+var CH = (globalThis.CH = globalThis.CH || {});
+CH.LF = { spotDays: 2, spotsMin: 4, countFrom: 9, nothingFrom: 12 };
+CH.LF_STEPS = ['full', 'faint', 'off'];
+CH.LF_SIDES = ['danger', 'chance'];
+CH.LF_KINDS = ['fork', 'loose', 'pinSkewer', 'discovered', 'backRank', 'longLine', 'backward'];
+CH.LF_FROM_LABEL = { fork: 'fork', loose: 'loose', pin: 'pinSkewer', skewer: 'pinSkewer', discovered: 'discovered',
+  backRank: 'backRank', longLine: 'longLine', backward: 'backward' };
+CH.LF_NAMES = { fork: 'Forks', loose: 'Loose pieces', pinSkewer: 'Pins and skewers', discovered: 'Discovered attacks',
+  backRank: 'Back-rank mates', longLine: 'Long lines', backward: 'Backward moves' };
+CH.LF_ONE = { fork: 'Fork', loose: 'Loose-piece', pinSkewer: 'Pin and skewer', discovered: 'Discovered-attack',
+  backRank: 'Back-rank', longLine: 'Long-line', backward: 'Backward-move' };
+CH.lfKeys = function () {
+  var out = [];
+  CH.LF_SIDES.forEach(function (s) { CH.LF_KINDS.forEach(function (k) { out.push(s + '.' + k); }); });
+  return out;
+};
+CH.lfFresh = function () { return { step: 0, days: [], spots: 0, lastChange: null, lastDownAt: 0, fullMisses: 0 }; };
+CH.loadLights = function () {
+  var r = null;
+  try { r = JSON.parse(window.localStorage.getItem(CH.EDITION.storagePrefix + 'lights') || 'null'); } catch (e) { r = null; }
+  if (!r || typeof r !== 'object') r = {};
+  r.v = 1;
+  r.lights = r.lights && typeof r.lights === 'object' ? r.lights : {};
+  CH.lfKeys().forEach(function (k) {
+    var x = r.lights[k];
+    if (!x || typeof x !== 'object') x = CH.lfFresh();
+    if (!(x.step === 0 || x.step === 1 || x.step === 2)) x.step = 0;
+    if (!Array.isArray(x.days)) x.days = [];
+    if (!(x.spots >= 0)) x.spots = 0;
+    if (typeof x.lastChange !== 'string') x.lastChange = null;
+    if (!(x.lastDownAt >= 0)) x.lastDownAt = 0;
+    if (!(x.fullMisses >= 0)) x.fullMisses = 0;
+    r.lights[k] = x;
+  });
+  CH.lfRecord = r;
+  return r;
+};
+CH.saveLights = function () {
+  try { window.localStorage.setItem(CH.EDITION.storagePrefix + 'lights', JSON.stringify(CH.lfRecord)); CH.lfStoreOk = true; }
+  catch (e) { CH.lfStoreOk = false;  }
+};
+CH.lfReload = function () {
+  if (CH.lfRecord && CH.lfStoreOk === false) return CH.lfRecord;
+  return CH.loadLights();
+};
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('storage', function (e) {
+    try {
+      if (e.key !== null && e.key !== CH.EDITION.storagePrefix + 'lights') return;
+      CH.loadLights();
+      if (CH.lightShow) CH.lightShow.renderBar();
+    } catch (err) {  }
+  });
+}
+CH.lfRec = function () { return CH.lfRecord || CH.loadLights(); };
+CH.resetLights = function () {
+  CH.lfRecord = { v: 1, lights: {} };
+  CH.lfKeys().forEach(function (k) { CH.lfRecord.lights[k] = CH.lfFresh(); });
+  CH.saveLights();
+  CH.lfNote = '';
+  CH.lfRefresh();
+};
+CH.lfStep = function (key) { return CH.LF_STEPS[CH.lfRec().lights[key].step]; };
+CH.lfAlways = function (l) { return l.kind === 'check' || (l.kind === 'danger' && (!!l.mate || CH.lfKindOf(l) === 'backRank')); };
+CH.LF_NEVER = { 'danger.backRank': 'Always lit (a mate threat)' };
+CH.lfFadeKeys = function () { return CH.lfKeys().filter(function (k) { return !CH.LF_NEVER[k]; }); };
+CH.lfKindOf = function (l) {
+  var first = ((l.replayLabels && l.replayLabels.length ? l.replayLabels : l.labels) || [])[0];
+  return CH.LF_FROM_LABEL[first] || null;
+};
+CH.lfKey = function (l) {
+  if (!l || CH.lfAlways(l) || (l.kind !== 'danger' && l.kind !== 'chance')) return null;
+  var k = CH.lfKindOf(l);
+  return k ? l.kind + '.' + k : null;
+};
+CH.lfCounts = function () {
+  var L = CH.lfRec().lights, faded = 0, off = 0;
+  CH.lfKeys().forEach(function (k) { if (L[k].step > 0) faded++; if (L[k].step === 2) off++; });
+  return { faded: faded, off: off };
+};
+CH.lfViewMode = function () {
+  var c = CH.lfCounts();
+  if (c.off >= CH.LF.nothingFrom) return 'nothing';
+  if (c.faded >= CH.LF.countFrom) return 'count';
+  return 'cycle';
+};
+CH.lfAnyOff = function () { return CH.lfCounts().off > 0; };
+CH.lfCopy = function (l) { var x = {}; for (var k in l) x[k] = l[k]; return x; };
+CH.lfFaint = function (l) {
+  var x = CH.lfCopy(l);
+  x.fade = 'faint'; x.arrows = []; x.labels = []; x.words = [];
+  return x;
+};
+CH.fadeView = function (lights) {
+  var mode = CH.lfViewMode(), out = [];
+  (lights || []).forEach(function (l) {
+    var always = CH.lfAlways(l), key = CH.lfKey(l), step = key ? CH.lfStep(key) : 'full';
+    if (mode === 'nothing' && !always) return;
+    if (step === 'off') return;
+    if (step === 'faint') { out.push(CH.lfFaint(l)); return; }
+    if (mode === 'count' && always && l.kind !== 'check') { var p = CH.lfCopy(l); p.persist = true; out.push(p); return; }
+    out.push(l);
+  });
+  return { mode: mode, lights: out };
+};
+CH.lfCountWords = function (lights) {
+  var t = lights.filter(function (l) { return l.kind !== 'chance'; }).length, c = lights.length - t, parts = [];
+  if (t) parts.push(t + (t === 1 ? ' threat' : ' threats'));
+  if (c) parts.push(c + (c === 1 ? ' chance' : ' chances'));
+  return parts.join(', ');
+};
+CH.lfSpot = function (key, day, now) {
+  var x = CH.lfRec().lights[key];
+  if (x.step >= 2) return null;
+  if (!CH.after(day, x.lastChange)) return null;
+  var last = x.days[x.days.length - 1];
+  if (last && day < last) day = last;
+  x.spots++;
+  if (x.days.indexOf(day) < 0) x.days.push(day);
+  if (x.days.length >= CH.LF.spotDays && x.spots >= CH.LF.spotsMin) {
+    x.step++; x.lastChange = day; x.lastDownAt = now; x.days = []; x.spots = 0;
+    return 'down';
+  }
+  return null;
+};
+CH.lfMiss = function (key, day, gameStartedAt) {
+  var x = CH.lfRec().lights[key];
+  if (x.step === 0) { x.fullMisses++; return null; }
+  if (!(gameStartedAt > x.lastDownAt)) return null;
+  if (!CH.after(day, x.lastChange)) return null;
+  x.step--; x.lastChange = day; x.days = []; x.spots = 0;
+  return 'up';
+};
+CH.lfName = function (key) { var p = key.split('.'); return CH.LF_ONE[p[1]] + ' ' + (p[0] === 'danger' ? 'dangers' : 'chances'); };
+CH.lfWords = function (key, moved) {
+  var step = CH.lfStep(key), n = CH.lfName(key);
+  if (moved === 'down') return n + ': ' + step + ' now. You spotted them on two days.';
+  return n + (step === 'full' ? ' are fully lit again for a while: you missed one.' : ' are lit again for a while: you missed one.');
+};
+CH.lfNeg = function (s) {
+  if (!s) return null;
+  if (s.mate !== undefined && s.mate !== null) return { mate: -s.mate };
+  return { cp: -s.cp };
+};
+CH.lfReply = function (rec, look) {
+  var line = CH.findLine(look, rec.uci);
+  if (line) return { pv: (line.pv || []).slice(1), score: CH.lfNeg(line.score) };
+  var a = rec.afterLook && rec.afterLook.lines && rec.afterLook.lines[0];
+  if (a) return { pv: a.pv || [], score: a.score };
+  return { pv: [], score: null };
+};
+CH.lfReplyKind = function (rec, reply) {
+  if (!reply.pv.length) return null;
+  var line = { pv: reply.pv, score: reply.score };
+  var wins = CH.lineWins(rec.fenAfter, line, CH.MODEL.threatPlies);
+  if (!wins.mate && !(wins.pawns > 0)) return null;
+  var l = CH.dangerFromLine(rec.fenAfter, line, 0, wins);
+  return l ? CH.lfKindOf(l) : null;
+};
+CH.lfChanceWon = function (light, rec, reply) {
+  var t = light.targets[0], before = CH.newChess(rec.fenBefore), me = before.turn(), tp = before.get(t);
+  var pv = [rec.uci].concat(reply.pv || []);
+  var f = CH.followLine(rec.fenBefore, pv);
+  if (tp && tp.type === 'k') {
+    if (CH.newChess(rec.fenAfter).isCheckmate()) return true;
+    if (reply.score && reply.score.mate !== undefined && reply.score.mate !== null && reply.score.mate < 0) return true;
+    return f.plies === pv.length && f.final.isCheckmate() && f.final.turn() !== me;
+  }
+  if (!tp) return f.promos.some(function (p) { return p.by === me && p.at === t && p.ply <= 6; });
+  return CH.realGains(f, me).some(function (cp) { return cp.orig === t && cp.ply <= 6; });
+};
+CH.lfSnapshot = function (turn) {
+  var L = CH.lfRec().lights, steps = {};
+  CH.lfKeys().forEach(function (k) { steps[k] = L[k].step; });
+  return { test: CH.settings.mode === 'test' && !(turn && turn.shownInShow), view: CH.lfViewMode(), steps: steps };
+};
+CH.lfJudgeMove = function (rec, analysis, grade, snap, gameStartedAt, day, now) {
+  var events = [];
+  if (!grade || grade.forced || !analysis || !analysis.grade || !analysis.grade.lines.length) return events;
+  var look = analysis.grade;
+  var reply = CH.lfReply(rec, look), wrong = CH.isWrong(grade.band), replyKind = null, replyRead = false;
+  var near = grade.chanceLost < CH.MODEL.threatMin;
+  var byKey = {};
+  (analysis.lights || []).forEach(function (l) {
+    var key = CH.lfKey(l);
+    if (!key) return;
+    (byKey[key] = byKey[key] || []).push(l);
+  });
+  Object.keys(byKey).forEach(function (key) {
+    var side = key.split('.')[0], kind = key.split('.')[1], ls = byKey[key];
+    var unlit = snap.test || snap.steps[key] > 0 || snap.view === 'nothing';
+    var missed = false, spotted = false;
+    if (side === 'danger') {
+      if (wrong) { if (!replyRead) { replyKind = CH.lfReplyKind(rec, reply); replyRead = true; } missed = replyKind === kind; }
+      spotted = !missed && near;
+    } else {
+      var won = ls.some(function (l) { return CH.lfChanceWon(l, rec, reply); });
+      missed = wrong && !won;
+      spotted = won && near;
+    }
+    var ev = { key: key, unlit: unlit, spotted: spotted, missed: missed, moved: null };
+    if (missed) ev.moved = CH.lfMiss(key, day, gameStartedAt);
+    else if (spotted && unlit) ev.moved = CH.lfSpot(key, day, now);
+    events.push(ev);
+  });
+  return events;
+};
+CH.lfAfterMove = function (rec, g) {
+  try {
+    if (!rec.lfSnap || !rec.turn || !rec.turn.analysis || !rec.grade) return;
+    CH.lfReload();
+    var events = CH.lfJudgeMove(rec, rec.turn.analysis, rec.grade, rec.lfSnap, g.startedAt || 0, CH.today(), Date.now());
+    rec.lfEvents = events;
+    CH.saveLights();
+    var notes = events.filter(function (e) { return e.moved; }).map(function (e) { return CH.lfWords(e.key, e.moved); });
+    if (notes.length && CH.game === g && g.phase !== 'over') { CH.lfNote = notes.join(' '); if (CH.lightShow) CH.lightShow.renderBar(); }
+  } catch (e) {  }
+};
+CH.lfRefresh = function () {
+  var g = CH.game;
+  if (CH.lightShow) CH.lightShow.renderBar();
+  if (g && g.phase === 'player' && g.turn && g.turn.analysis && CH.settings.mode === 'show') CH.lightShow.set(g.turn.analysis.lights);
+};
+CH.lfNeeds = function (key) {
+  var x = CH.lfRec().lights[key], today = CH.today(), out = [];
+  if (CH.LF_NEVER[key]) return 'A back-rank mate against you is a threat of mate, so this light never fades, like check.';
+  if (x.step === 2) {
+    out.push('You spot these yourself. A miss brings the light back faint for a while.');
+  } else {
+    var days = x.days.length, spots = x.spots;
+    out.push('Spotted on ' + Math.min(days, CH.LF.spotDays) + ' of ' + CH.LF.spotDays + ' days (' + Math.min(spots, CH.LF.spotsMin) + ' of ' +
+      CH.LF.spotsMin + ' times) to go ' + (x.step === 0 ? 'faint' : 'off') + '.');
+    if (x.lastChange && !CH.after(today, x.lastChange)) out.push('Changed today: spots count again from tomorrow.');
+  }
+  return out.join(' ');
+};
+CH.LF_STEP_WORDS = {
+  danger: { full: 'Full: line and ring', faint: 'Faint: ring only', off: 'Off: yours to spot' },
+  chance: { full: 'Full: ring and its kind', faint: 'Faint: paler ring', off: 'Off: yours to spot' }
+};
+CH.openMyLights = function () {
+  CH.lfReload();
+  CH.count('my-lights/open');
+  CH.openSheet(function (body) {
+    var h = document.createElement('h2'); h.textContent = 'My lights'; body.appendChild(h);
+    var p = document.createElement('p'); p.className = 'lead';
+    p.textContent = 'Each light fades as you learn to see that kind of move yourself, and comes back for a while if you miss one. ' +
+      CH.lfFadeKeys().length + ' of your 14 lights can fade. Back-rank mates against you are always lit, like check. Your lights are kept on this device only.';
+    body.appendChild(p);
+    p = document.createElement('p'); p.className = 'note';
+    p.textContent = 'A spot counts when the light was faint or off, or in Test me, where nothing is lit. So while a light is full, spots count only in Test me.';
+    body.appendChild(p);
+    var c = CH.lfCounts(), mode = CH.lfViewMode();
+    var m = document.createElement('p'); m.className = 'note ml-mode'; m.id = 'mlMode';
+    m.textContent = (mode === 'nothing' ? 'Nearly all your lights are off: only check and mate threats are lit now.' :
+      mode === 'count' ? 'Most of your lights have faded: the light bar shows how many there are. Tap it to step through them.' :
+        'The light bar steps through your lights as usual.') +
+      ' Faint or off: ' + c.faded + ' of 14 (at ' + CH.LF.countFrom + ' the bar shows a count). Off: ' + c.off + ' of 14 (at ' + CH.LF.nothingFrom + ' only check and mate threats show).';
+    body.appendChild(m);
+    CH.LF_SIDES.forEach(function (side) {
+      var h3 = document.createElement('h3'); h3.className = 'ml-head';
+      h3.textContent = side === 'danger' ? 'Danger: what threatens you' : 'Chance: what you could win';
+      body.appendChild(h3);
+      var ul = document.createElement('ul'); ul.className = 'ml-list'; ul.setAttribute('data-side', side);
+      CH.LF_KINDS.forEach(function (kind) {
+        var key = side + '.' + kind, never = CH.LF_NEVER[key], step = never ? 'always' : CH.lfStep(key), lit = CH.LF_STEPS.indexOf(step);
+        var li = document.createElement('li'); li.className = 'ml-row'; li.setAttribute('data-key', key); li.setAttribute('data-step', step);
+        var top = document.createElement('div'); top.className = 'ml-top';
+        var name = document.createElement('span'); name.className = 'ml-name'; name.textContent = CH.LF_NAMES[kind];
+        var st = document.createElement('span'); st.className = 'ml-step';
+        if (never) st.textContent = never;
+        else {
+          var pips = document.createElement('span'); pips.className = 'ml-pips'; pips.setAttribute('aria-hidden', 'true');
+          for (var i = 0; i < 2; i++) { var b = document.createElement('i'); if (i < lit) b.className = 'on'; pips.appendChild(b); }
+          st.appendChild(pips);
+          st.appendChild(document.createTextNode(' ' + CH.LF_STEP_WORDS[side][step] + (step === 'off' ? ' ✓' : '')));
+        }
+        top.appendChild(name); top.appendChild(st);
+        var nx = document.createElement('div'); nx.className = 'ml-next'; nx.textContent = CH.lfNeeds(key);
+        li.appendChild(top); li.appendChild(nx); ul.appendChild(li);
+      });
+      body.appendChild(ul);
+    });
+    var n = document.createElement('p'); n.className = 'note';
+    n.textContent = 'Check and mate threats are always lit. No ranking, and nothing is compared with anyone else.';
+    body.appendChild(n);
+    var close = document.createElement('button'); close.type = 'button'; close.className = 'btn primary'; close.textContent = 'Close'; close.setAttribute('data-act', 'close');
+    close.onclick = function () { CH.closeSheet(); };
+    body.appendChild(close);
+  }, { name: 'mylights' });
+};
+CH.confirmResetLights = function () {
+  CH.closeSheet(true);
+  CH.confirmSheet('Reset my lights?', 'All fourteen lights go back to full, and the spots and misses they have counted are cleared. Your games and Start here are not changed.',
+    'Reset my lights', 'Keep them', function () { CH.resetLights(); }, true);
+};
+
 /* == PART: game loop == */
 var CH = (globalThis.CH = globalThis.CH || {});
 CH.game = null;
@@ -5710,7 +6157,8 @@ CH.newGame = function (opts) {
     chess: CH.newChess(opts.fen),
     player: opts.colour || CH.settings.colour,
     level: opts.level || CH.settings.level,
-    records: [], timings: [], phase: 'start', turn: null, startFen: opts.fen || null
+    records: [], timings: [], phase: 'start', turn: null, startFen: opts.fen || null,
+    startedAt: opts.resume ? (opts.resume.startedAt || 0) : Date.now()
   };
   if (opts.fen && !opts.colour) g.player = g.chess.turn();
   var last = null;
@@ -5723,6 +6171,7 @@ CH.newGame = function (opts) {
   CH.board.setOrientation(g.player);
   CH.board.setPosition(g.chess, CH.marksFor(g.chess, last));
   CH.$('btnContinue').hidden = true;
+  CH.lfNote = '';
   CH.lightShow.clear();
   CH.lightShow.setCycle(CH.settings.cycle);
   CH.$('feedback').hidden = true;
@@ -5799,7 +6248,7 @@ CH.playerTurn = function (t0) {
         passMs: a.pass && a.pass.ms, passDepth: a.pass && a.pass.depth, lights: a.lights.length, quick: !!CH.settings.quickDanger });
     }
     if (CH.game && CH.game.id === gid && g.turn === turn && g.phase === 'player') {
-      if (CH.settings.mode === 'show') CH.lightShow.set(a.lights);
+      if (CH.settings.mode === 'show') { CH.lightShow.set(a.lights); turn.shownInShow = true; }
     }
     return a;
   });
@@ -5809,7 +6258,7 @@ CH.onModeChange = function () {
   var g = CH.game;
   if (!g || g.phase !== 'player' || !g.turn) return;
   if (CH.settings.mode === 'test') CH.lightShow.hiddenForTest();
-  else if (g.turn.analysis) CH.lightShow.set(g.turn.analysis.lights);
+  else if (g.turn.analysis) { CH.lightShow.set(g.turn.analysis.lights); g.turn.shownInShow = true; }
   else CH.lightShow.looking();
 };
 CH.onBoardMove = function (from, to) {
@@ -5836,17 +6285,19 @@ CH.playerMove = function (uci) {
   if (!mv) return null;
   CH.board.enabled = false;
   CH.board.cancelHold();
+  var lfSnap = CH.lfSnapshot ? CH.lfSnapshot(turn) : null;
   CH.lightShow.moved();
   CH.board.setPosition(g.chess, CH.marksFor(g.chess, mv));
   CH.sound(mv.captured ? 'capture' : 'move');
   var rec = { n: g.records.length, moveNo: Math.ceil(g.chess.history().length / 2), san: mv.san, uci: CH.moveUci(mv),
-    fenBefore: before, fenAfter: g.chess.fen(), legalCount: legalCount, turn: turn, mode: CH.settings.mode };
+    fenBefore: before, fenAfter: g.chess.fen(), legalCount: legalCount, turn: turn, mode: CH.settings.mode, lfSnap: lfSnap };
   g.records.push(rec);
   CH.showFeedback(rec, true);
   CH.saveGame(g);
   rec.gradeP = CH.gradeRecord(rec).then(function (gr) {
     rec.grade = gr;
     if (CH.game === g) { CH.showFeedback(rec, false); CH.saveGame(g); }
+    if (CH.lfAfterMove) CH.lfAfterMove(rec, g);
     return gr;
   });
   var over = CH.gameOver(g.chess);
@@ -6055,6 +6506,91 @@ CH.openMoment = function (rec) {
   }, { name: 'moment' });
 };
 
+/* == PART: welcome tour == */
+var CH = (globalThis.CH = globalThis.CH || {});
+CH.TOUR = [
+  { title: 'Welcome', text: 'A slow game of chess against the computer. Lights show what is in danger and what you could win, and every move you make is graded.' },
+  { sel: '#btnLearn', title: 'New to chess? Start here', text: 'Short lessons, one piece at a time, with no clock. A lesson is learnt when you get it right on two different days.' },
+  { sel: '#home [data-setting="mode"]', title: 'The lights', text: 'A red ring: something of yours is in danger. A gold ring: something you could win. Show me puts the lights up before your move; Test me lets you look first and shows afterwards what there was.' },
+  { sel: '#btnSettings', title: 'Make it yours', text: 'The gear: pieces, board colours, text size, sound, and how strong the computer plays.' },
+  { title: 'Ready when you are', text: 'Pick a lesson or start a game. You can see this again from the gear: "Show me around again".' }
+];
+CH.TOUR_DELAY_MS = 900;
+CH.tourSeen = function () { try { return window.localStorage.getItem(CH.EDITION.storagePrefix + 'tour') === '1'; } catch (e) { return false; } };
+CH.tourMark = function (v) { try { window.localStorage.setItem(CH.EDITION.storagePrefix + 'tour', v ? '1' : '0'); } catch (e) {  } };
+CH.tourMaybe = function () {
+  var force = false;
+  try { force = new URLSearchParams(window.location.search).get('tour') === '1'; } catch (e) { force = false; }
+  if (!force && (CH.tourSeen() || navigator.webdriver)) return;
+  setTimeout(function () { if (CH.screen === 'home' && !CH.sheetOpen && !CH.tourOpen) CH.tourStart(); }, CH.TOUR_DELAY_MS);
+};
+CH.tourStart = function () {
+  if (CH.tourOpen) return;
+  var T = CH.TOUR, i = 0, o = document.createElement('div');
+  o.className = 'tour'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Welcome');
+  document.body.appendChild(o);
+  CH.tourOpen = true;
+  function close(how, fromBack) {
+    if (!CH.tourOpen) return;
+    CH.tourOpen = false;
+    window.removeEventListener('resize', draw);
+    o.remove();
+    CH.tourMark(true);
+    CH.count('tour/' + how);
+    if (!fromBack) CH.popLayer();
+  }
+  function draw() {
+    var c = T[i], tg = c.sel ? document.querySelector(c.sel) : null, last = i === T.length - 1;
+    if (tg && (tg.closest('[hidden]') || !tg.getBoundingClientRect().width)) tg = null;
+    o.textContent = '';
+    var card = document.createElement('div'); card.className = 'tour-card tour-mid';
+    var h = document.createElement('h2'); h.className = 'tour-title'; h.textContent = c.title;
+    var p = document.createElement('p'); p.className = 'tour-text'; p.textContent = c.text;
+    var dots = document.createElement('div'); dots.className = 'tour-dots'; dots.setAttribute('aria-hidden', 'true');
+    T.forEach(function (_, k) { var d = document.createElement('i'); if (k === i) d.className = 'on'; dots.appendChild(d); });
+    var row = document.createElement('div'); row.className = 'tour-row';
+    if (!last) { var sk = document.createElement('button'); sk.type = 'button'; sk.className = 'btn'; sk.setAttribute('data-tour', 'skip'); sk.textContent = 'Skip'; row.appendChild(sk); }
+    var nx = document.createElement('button'); nx.type = 'button'; nx.className = 'btn primary'; nx.setAttribute('data-tour', 'next');
+    nx.textContent = last ? "Let's go" : 'Next'; row.appendChild(nx);
+    card.appendChild(h); card.appendChild(p); card.appendChild(dots); card.appendChild(row);
+    o.appendChild(card);
+    var r = null;
+    if (tg) {
+      var clear = function (cls, block) {
+        tg.scrollIntoView({ block: block, behavior: 'auto' });
+        card.className = 'tour-card ' + cls;
+        var t = tg.getBoundingClientRect(), k = card.getBoundingClientRect();
+        return (cls === 'tour-top' ? k.bottom + 10 <= t.top - 6 : k.top - 10 >= t.bottom + 6) && t.top >= 0 && t.bottom <= window.innerHeight ? t : null;
+      };
+      r = clear('tour-top', 'end') || clear('tour-bot', 'start');
+      if (!r) { card.className = 'tour-card tour-mid'; tg = null; }
+    }
+    o.className = 'tour' + (r ? ' pointing' : ' dim');
+    if (r) {
+      var ring = document.createElement('div'); ring.className = 'tour-ring';
+      ring.style.top = Math.round(r.top - 6) + 'px'; ring.style.left = Math.round(r.left - 6) + 'px';
+      ring.style.width = Math.round(r.width + 12) + 'px'; ring.style.height = Math.round(r.height + 12) + 'px';
+      o.insertBefore(ring, card);
+    }
+    try { nx.focus({ preventScroll: true }); } catch (e) { nx.focus(); }
+  }
+  o.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var b = e.target.closest ? e.target.closest('[data-tour]') : null;
+    if (!b) return;
+    if (b.getAttribute('data-tour') === 'skip') { close('skip'); return; }
+    if (i >= T.length - 1) { close('done'); return; }
+    i++; draw();
+  });
+  CH.pushLayer('tour', function () { close('skip', true); });
+  window.addEventListener('resize', draw);
+  draw();
+};
+CH.tourAgain = function () {
+  CH.closeSheet(true);
+  setTimeout(CH.tourStart, 350);
+};
+
 /* == PART: test hooks == */
 var CH = (globalThis.CH = globalThis.CH || {});
 CH.plainLight = function (l) {
@@ -6096,12 +6632,22 @@ window.__chessTest = {
       lights: ls.lights.map(CH.plainLight), barText: CH.$('lightbar').querySelector('.lb-text').textContent,
       barCount: CH.$('lightbar').querySelector('.lb-count').textContent,
       timerOn: !!ls.timer, resumeOn: !!ls.resumeTimer, sheet: CH.sheetOpen || null,
+      view: ls.view, note: CH.lfNote || '', fade: ls.lights.map(function (l) { return l.fade || (l.persist ? 'persist' : 'full'); }),
       records: g ? g.records.map(function (r) { return { san: r.san, band: r.grade ? r.grade.band : null, lost: r.grade ? r.grade.chanceLost : null }; }) : []
     };
   },
   timings: function () { return CH.game ? CH.game.timings.slice() : []; },
   allTimings: function () { return CH._allTimings || []; },
   setSetting: function (k, v) { CH.setSetting(k, String(v)); return CH.settings; },
+  setLightSteps: function (map) {
+    var r = CH.loadLights();
+    Object.keys(map).forEach(function (k) {
+      (k === '*' ? CH.lfFadeKeys() : [k]).forEach(function (key) { r.lights[key].step = map[k]; });
+    });
+    CH.saveLights(); CH.lfRefresh();
+    return CH.lfCounts();
+  },
+  lightRecord: function () { return JSON.parse(JSON.stringify(CH.lfRec())); },
   endGame: function () { CH.endGame({ kind: 'resign' }); return true; },
   squareCentre: function (sq) {
     var r = CH.$('board').getBoundingClientRect(), c = CH.board.centre(sq), pad = parseFloat(getComputedStyle(CH.$('board')).paddingLeft) || 0;
@@ -6210,6 +6756,8 @@ CH.start = function () {
   Promise.all([CH.judge.ready, CH.opp.ready]).then(function () { CH.engineReadyMs = CH.now(); }, function () { CH.engineFailed(); });
   CH.loadLearn();
   CH.bindLearn();
+  CH.loadLights();
+  CH.$('btnMyLights').onclick = function () { CH.openMyLights(); };
   CH.startDebug();
   CH.$('btnSettings').onclick = function () { CH.openSettings(); };
   CH.$('btnEnd').onclick = function () {
@@ -6224,6 +6772,7 @@ CH.start = function () {
   window.addEventListener('resize', fit);
   fit();
   CH.show('home');
+  CH.tourMaybe();
 };
 if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', CH.start);
