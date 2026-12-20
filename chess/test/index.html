@@ -123,6 +123,32 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 .ml-pips i.on { background: var(--chance); border-color: var(--chance-ink); }
 .ml-row[data-step="off"] .ml-step { color: var(--accent); font-weight: 700; }
 .ml-next { font-size: 0.85rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.row2 { display: flex; gap: 8px; flex-wrap: wrap; }
+.store-note { margin: 0 10px 6px; }
+.store-note[hidden] { display: none; }
+.row2 .btn { flex: 1 1 8em; }
+.fb-say { margin: 4px 0 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+.fb-say:empty { display: none; }
+.rv-avg { font-weight: 600; margin: 2px 0; }
+.rv-chances h3, #review h3 { margin: 8px 0 2px; font-size: 1.05rem; }
+.ch-svg, .pg-svg { width: 100%; max-width: 560px; height: auto; display: block; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.ch-svg { aspect-ratio: 300 / 110; } .pg-svg { aspect-ratio: 300 / 90; }
+.pg-svg[hidden] { display: none; }
+.ch-mid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 4; }
+.ch-line, .pg-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.ch-dot { fill: #111; stroke: #fff; stroke-width: 1.5; } .ch-hit { fill: rgba(0,0,0,0.001); cursor: pointer; }
+.pg-dot { fill: var(--accent); } .pg-axis { stroke: var(--line); }
+.rv-turns { display: flex; flex-wrap: wrap; gap: 6px; }
+.rv-threats { margin: 0; padding-left: 1.2em; } .rv-threats li { padding: 2px 0; }
+.rv-work { font-weight: 600; margin: 4px 0; }
+.rv-moves { display: flex; flex-wrap: wrap; gap: 4px; }
+.rv-moves .mv { min-height: 44px; min-width: 44px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 0.95rem; cursor: pointer; }
+.rv-moves .mv.mine { background: var(--card); font-weight: 600; }
+.rv-moves .mv.band-slip { border-color: #b3261e; } .rv-moves .mv.band-mistake { border-color: #1f4fa0; border-width: 2px; } .rv-moves .mv.band-blunder { border-color: #111; border-width: 3px; }
+.rv-moves .mv.band-best { border-color: #8a6a00; }
+.gm-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.gm-row { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+.gm-top { font-weight: 600; overflow-wrap: anywhere; } .gm-sub { font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
 .feedback { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); flex-wrap: wrap; }
 .feedback[hidden] { display: none; }
 .mini-target { width: 56px; height: 56px; flex: none; }
@@ -239,6 +265,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
     <button id="btnSettings" class="icon-btn" type="button" aria-label="Settings"><span aria-hidden="true">⚙</span></button>
   </header>
 
+  <p class="alert store-note" id="storeNote" role="alert" hidden></p>
   <main>
     <section id="home" class="screen" data-screen="home">
       <p class="lead">A slow game against the computer. The lights show what is in danger, and what you could win. Every move you make is graded.</p>
@@ -270,7 +297,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
         <button type="button" class="btn big" id="btnLearn">Start here: learn the moves</button>
         <button type="button" class="btn primary big" id="btnStart">I know the moves</button>
       </div>
-      <button type="button" class="btn" id="btnMyLights">My lights</button>
+      <div class="row2"><button type="button" class="btn" id="btnGames">My games</button><button type="button" class="btn" id="btnMyLights">My lights</button></div>
       <p class="note">Show me: the lights come before your move. Test me: none come before; after your move you see what there was.</p>
     </section>
 
@@ -294,8 +321,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
         <div class="fb-body">
           <div class="fb-band" id="fbBand"></div>
           <div class="fb-note" id="fbNote"></div>
+          <p class="fb-say" id="fbSay" aria-live="polite"></p>
         </div>
         <button type="button" class="btn small" id="fbSee" hidden>See what was there</button>
+        <button type="button" class="btn small" id="fbMore" hidden>More</button>
       </div>
       <div class="actions">
         <button type="button" class="btn" id="btnEnd">End game</button>
@@ -326,10 +355,25 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
 
     <section id="review" class="screen" data-screen="review" hidden>
       <h2 id="rvResult" class="lettering">Game over</h2>
+      <p class="note" id="rvMeta"></p>
+      <div class="alert" id="rvSaveMsg" role="alert" hidden><span class="rv-save-text"></span> <button type="button" class="btn small" id="rvBackup">Save a backup</button></div>
+      <p class="rv-avg" id="rvAvg"></p>
+      <div id="rvChancesWrap" class="rv-chances">
+        <h3>Your winning chances</h3>
+        <svg id="rvChances" class="ch-svg" role="img" aria-label="Your winning chances through the game, before and after each of your moves"></svg>
+        <p class="note" id="rvTurnsNote"></p>
+        <div class="rv-turns" id="rvTurns"></div>
+      </div>
       <div class="rv-target-wrap">
         <svg id="rvTarget" class="rv-target" viewBox="-125 -125 250 250" role="img" aria-label="The target for this game"></svg>
         <ul id="rvCounts" class="rv-counts"></ul>
       </div>
+      <h3>This game's threats</h3>
+      <ul id="rvThreats" class="rv-threats"></ul>
+      <p class="rv-work" id="rvWork"></p>
+      <h3>Every move</h3>
+      <p class="note">Tap a move to see the board, the grade and what it did. Your moves carry their grade: ?! slip, ? mistake, ?? blunder, ⚖ it depends.</p>
+      <div id="rvMoves" class="rv-moves"></div>
       <h3>Three costliest moments</h3>
       <ol id="rvMoments" class="rv-moments"></ol>
       <details id="rvWorking" class="working">
@@ -338,11 +382,26 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
       </details>
       <div class="actions">
         <button type="button" class="btn primary" id="btnAgain">New game</button>
+        <button type="button" class="btn" id="rvBackGames" hidden>‹ My games</button>
+        <button type="button" class="btn" id="rvPgn">Save as PGN</button>
         <button type="button" class="btn" id="btnHome">Home</button>
       </div>
     </section>
+
+    <section id="games" class="screen" data-screen="games" hidden>
+      <div class="rowhead"><button type="button" class="btn small" id="gmHome">‹ Home</button><h2 class="lettering">My games</h2></div>
+      <p class="note" id="gmSize"></p>
+      <p class="alert" id="gmWarn" role="alert" hidden></p>
+      <div class="row2"><button type="button" class="btn" id="gmBackup">Save a backup</button><button type="button" class="btn" id="gmRestore">Restore</button></div>
+      <input type="file" id="gmFile" accept="application/json,.json" hidden>
+      <p class="note" id="gmMsg" role="status" hidden></p>
+      <p class="note">Your games stay on this device. Nothing leaves it unless you save a backup or a game yourself.</p>
+      <svg id="gmProgress" class="pg-svg" role="img" aria-label="Points lost a move, game by game" hidden></svg>
+      <p class="note" id="gmProgressCap"></p>
+      <ol id="gmList" class="gm-list"></ol>
+    </section>
   </main>
-  <footer class="foot"><span id="ver">v0.6.2</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
+  <footer class="foot"><span id="ver">v0.7.1</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
   <div id="debugPanel" class="debug" hidden aria-hidden="true"></div>
 </div>
 
@@ -3779,7 +3838,7 @@ return exports; })();
 
 /* == PART: edition == */
 var CH = (globalThis.CH = globalThis.CH || {});
-CH.VERSION = "0.6.2";
+CH.VERSION = "0.7.1";
 CH.EDITION = {"name":"test","storagePrefix":"chess_test_","testHooks":true};
 
 /* == PART: model == */
@@ -4287,6 +4346,10 @@ CH.labelLine = function (fen, line, score) {
   var fy = CH.sqXY(from)[1], ty = CH.sqXY(to)[1];
   if ((mover === 'w' && ty < fy) || (mover === 'b' && ty > fy)) L.backward = true;
   var labels = CH.LABEL_ORDER.filter(function (k) { return L[k]; });
+  if (L.loose && capSq && !mate && tgt && tgt.orig === capSq && CH.isLoose(before, capSq)) {
+    labels = ['loose'].concat(labels.filter(function (k) { return k !== 'loose'; }));
+    detail.plainLooseCapture = true;
+  }
   return { labels: labels, shown: CH.shownLabels(labels), words: CH.shownLabels(labels).map(function (k) { return CH.LABEL_WORDS[k]; }), detail: detail, followed: followed };
 };
 CH.shownLabels = function (labels) {
@@ -4776,15 +4839,21 @@ CH.saveSettings = function () {
 };
 CH.plainRecord = function (r) {
   return { n: r.n, moveNo: r.moveNo, san: r.san, uci: r.uci, fenBefore: r.fenBefore, fenAfter: r.fenAfter,
-    legalCount: r.legalCount, mode: r.mode, grade: r.grade || null, lights: r.lights || [] };
+    legalCount: r.legalCount, mode: r.mode, grade: r.grade || null, lights: r.lights || [],
+    ply: r.ply, ms: r.ms || null, fb: r.fb ? { text: r.fb.text || '', line: r.fb.line || null, betterLine: r.fb.betterLine || null, kind: r.fb.kind || (r.fb.allowed && r.fb.allowed.kind) || null } : null,
+    shown: r.shown || [], lfEvents: r.lfEvents || r.ev || [] };
 };
 CH.saveGame = function (g) {
   if (!g || g.phase === 'over') return;
   try {
     var moves = g.chess.history({ verbose: true }).map(function (m) { return CH.moveUci(m); });
     window.localStorage.setItem(CH.EDITION.storagePrefix + 'game', JSON.stringify({
-      v: 1, startFen: g.startFen, player: g.player, level: g.level, startedAt: g.startedAt || 0, moves: moves, records: g.records.map(CH.plainRecord) }));
-  } catch (e) {  }
+      v: 1, gid: g.gid, startFen: g.startFen, player: g.player, level: g.level, mode: g.mode, startedAt: g.startedAt || 0, moves: moves, records: g.records.map(CH.plainRecord) }));
+    if (CH.keptFull) { CH.keptFull = false; if (CH.storeNote) CH.storeNote(); }
+  } catch (e) {
+    CH.keptFull = true;
+    if (CH.storeNote) CH.storeNote();
+  }
 };
 CH.loadSavedGame = function () {
   try {
@@ -5122,6 +5191,229 @@ CH.Board.prototype._deselect = function (putBack) {
 };
 CH.Board.prototype.cancelHold = function () { this.selected = null; this.dests = null; this.gHold.textContent = ''; };
 
+/* == PART: feedback == */
+var CH = (globalThis.CH = globalThis.CH || {});
+CH.FB = { turningPoint: 15, linePlies: 6 };
+CH.fbReply = function (rec, look) {
+  var line = look ? CH.findLine(look, rec.uci) : null;
+  if (line) {
+    var s = line.score, neg = s ? (s.mate !== undefined && s.mate !== null ? { mate: -s.mate } : { cp: -s.cp }) : null;
+    return { pv: (line.pv || []).slice(1), score: neg, from: 'grade' };
+  }
+  var a = rec.afterLook && rec.afterLook.lines && rec.afterLook.lines[0];
+  if (a) return { pv: a.pv || [], score: a.score, from: 'after' };
+  return { pv: [], score: null, from: null };
+};
+CH.fbBackSquare = function (sq, mv) {
+  if (!mv) return sq;
+  if (sq === mv.to) return mv.from;
+  if (mv.flags.indexOf('k') >= 0 || mv.flags.indexOf('q') >= 0) {
+    var ks = mv.flags.indexOf('k') >= 0, rank = mv.from[1];
+    if (sq === (ks ? 'f' : 'd') + rank) return (ks ? 'h' : 'a') + rank;
+  }
+  return sq;
+};
+CH.fbWins = function (fen, line, plies) {
+  var start = CH.newChess(fen), pv = line.pv || [], mover = start.turn(), other = CH.other(mover);
+  var f = CH.followLine(fen, pv, plies + 1);
+  var sq = {}, took = [], gave = [], net = 0, promo = null, promoLost = false;
+  f.caps.forEach(function (cp) {
+    if (cp.ply >= plies && !(cp.ply === plies && cp.by !== mover && sq[cp.at] !== undefined)) return;
+    var v = cp.by === mover ? CH.VAL[cp.type] : -CH.VAL[cp.type];
+    sq[cp.at] = (sq[cp.at] || 0) + v; net += v;
+    var was = start.get(cp.orig), named = was && was.type === 'p' && cp.type !== 'p' ? { type: 'p', orig: cp.orig, ply: cp.ply, by: cp.by, at: cp.at } : cp;
+    if (named !== cp && cp.by !== mover) promoLost = true;
+    if (cp.by === mover) took.push(named); else gave.push(named);
+  });
+  f.promos.forEach(function (p) {
+    if (p.ply >= plies) return;
+    var piece = (pv[p.ply] || '')[4] || 'q', v = CH.VAL[piece] - 1;
+    if (p.by === mover) { net += v; if (!promo) promo = piece; } else net -= v;
+  });
+  if (promoLost) promo = null;
+  var s = line.score, g = CH.followLine(fen, pv, plies);
+  var mate = !!(s && s.mate !== undefined && s.mate !== null && s.mate > 0) ||
+    (g.plies === Math.min(pv.length, plies) && g.final.isCheckmate() && g.final.turn() === other);
+  return { net: net, pawns: net > 0.5 ? net : 0, took: took, gave: gave, promo: promo, mate: mate };
+};
+CH.fbMaterial = function (chess, color) {
+  var m = 0, b = chess.board();
+  for (var r = 0; r < 8; r++) for (var f = 0; f < 8; f++) { var pc = b[r][f]; if (pc && pc.type !== 'k') m += pc.color === color ? CH.VAL[pc.type] : -CH.VAL[pc.type]; }
+  return m;
+};
+CH.FB.backTolerance = 1.5;
+CH.fbGain = function (fen, line, plies) {
+  var w = CH.fbWins(fen, line, plies);
+  if (w.mate || !(w.pawns > 0) || !line.score) return w;
+  var c = CH.newChess(fen), sc = line.score, m = CH.fbMaterial(c, c.turn());
+  var raw = sc.mate !== undefined && sc.mate !== null ? (sc.mate > 0 ? 99 : -99) : sc.cp / 100;
+  if (raw - m < w.pawns - Math.max(CH.FB.backTolerance, w.pawns / 3)) { w.unbacked = { pawns: w.pawns, score: raw, material: m }; w.pawns = 0; }
+  return w;
+};
+CH.NUM_WORDS = ['', 'a', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+CH.fbWhat = function (types, owner) {
+  var count = {};
+  types.forEach(function (t) { count[t] = (count[t] || 0) + 1; });
+  var ts = Object.keys(count).sort(function (a, b) { return CH.VAL[b] - CH.VAL[a]; });
+  if (!ts.length) return null;
+  var parts = ts.map(function (t, i) {
+    var n = count[t];
+    if (n === 1) return i === 0 ? CH.PIECE_WORDS[t] : 'a ' + CH.PIECE_WORDS[t];
+    return (CH.NUM_WORDS[n] || String(n)) + ' ' + CH.PIECE_PLURAL[t];
+  });
+  return owner + ' ' + (parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1]);
+};
+CH.fbGainWords = function (w, owner, otherOwner) {
+  if (!(w.pawns > 0)) return null;
+  var take = w.took.length ? CH.fbWhat(w.took.map(function (cp) { return cp.type; }), owner) : null;
+  var back = w.gave.length ? CH.fbWhat(w.gave.map(function (cp) { return cp.type; }), otherOwner) : null;
+  if (take && back) take += ' for ' + back;
+  var promo = w.promo ? 'a new ' + CH.PIECE_WORDS[w.promo] : null;
+  return take || promo ? { take: take, promo: promo } : null;
+};
+CH.fbKindWord = function (k) { return k ? ' (' + CH.LABEL_WORDS[k].toLowerCase() + ')' : ''; };
+CH.fbPoints = function (x) { var n = Math.round(x); return n === 1 ? '1 point' : n + ' points'; };
+CH.feedbackFacts = function (rec, analysis) {
+  var g = rec.grade, look = analysis && analysis.grade;
+  if (!g || g.forced) return { forced: !!(g && g.forced) };
+  var before = CH.newChess(rec.fenBefore), me = before.turn(), them = CH.other(me);
+  var mv = CH.play(CH.newChess(rec.fenBefore), rec.uci);
+  var after = CH.newChess(rec.fenAfter);
+  var reply = CH.fbReply(rec, look);
+  var f = { band: g.band, wrong: CH.isWrong(g.band), lost: g.chanceLost, reply: reply.pv[0] || null, replyFrom: reply.from,
+    line: [rec.uci].concat(reply.pv.slice(0, CH.FB.linePlies)) };
+  var top = look && look.lines && look.lines[0];
+  if (top) f.betterLine = (top.pv || []).slice(0, CH.FB.linePlies + 1);
+  if (f.wrong) {
+    if (reply.pv.length && !after.isGameOver()) {
+      var rl = { pv: reply.pv, score: reply.score };
+      var w = CH.fbGain(rec.fenAfter, rl, CH.MODEL.threatPlies);
+      if (mv && mv.captured && !w.mate && w.pawns > 0) {
+        w.net -= CH.VAL[mv.captured]; w.pawns = w.net > 0.5 ? w.net : 0;
+        w.gave = w.gave.concat([{ type: mv.captured, by: me, ply: -1 }]);
+      }
+      var words = w.mate ? null : CH.fbGainWords(w, 'your', 'their');
+      if (w.mate || words) {
+        var rm = CH.play(CH.newChess(rec.fenAfter), reply.pv[0]);
+        var l = CH.dangerFromLine(rec.fenAfter, rl, 0, CH.lineWins(rec.fenAfter, rl, CH.MODEL.threatPlies));
+        f.allowed = { uci: reply.pv[0], san: rm ? rm.san : reply.pv[0], mate: !!w.mate, pawns: w.pawns, squares: w.took.map(function (cp) { return cp.orig; }),
+          took: w.took.map(function (cp) { return cp.type; }), gave: w.gave.map(function (cp) { return cp.type; }), promo: w.promo,
+          what: words && words.take, promoWhat: words && words.promo, kind: (l && l.labels && l.labels[0]) || null };
+      }
+    }
+    if (top && g.best && g.best !== rec.uci) {
+      var b = { uci: g.best, san: g.bestSan || g.best };
+      var tw = CH.fbGain(rec.fenBefore, top, CH.FB.linePlies + 1);
+      var tws = tw.mate ? null : CH.fbGainWords(tw, 'their', 'your');
+      if (tw.mate) b.mate = true;
+      else if (tws) { b.what = tws.take; b.promoWhat = tws.promo; b.took = tw.took.map(function (cp) { return cp.type; }); b.gave = tw.gave.map(function (cp) { return cp.type; }); b.pawns = tw.pawns; }
+      else if (f.allowed) {
+        var back = f.allowed.mate ? [CH.kingSquare(before, me)] : f.allowed.squares.map(function (s2) { return CH.fbBackSquare(s2, mv); });
+        var tf = CH.followLine(rec.fenBefore, top.pv || [], CH.FB.linePlies + 1);
+        var lostThere = f.allowed.mate ? (top.score && top.score.mate !== undefined && top.score.mate !== null && top.score.mate < 0) :
+          CH.realGains(tf, them).some(function (cp) { return back.indexOf(cp.orig) >= 0; });
+        var keepTypes = back.map(function (s2) { var pc = before.get(s2); return pc ? pc.type : null; }).filter(Boolean);
+        if (!lostThere && keepTypes.length) { b.keeps = back; b.keepsWhat = CH.fbWhat(keepTypes, 'your'); }
+      }
+      f.better = b;
+    }
+  } else if (g.band === 'best' || g.band === 'depends') {
+    var line = { pv: [rec.uci].concat(reply.pv), score: g.scorePlayed || null };
+    var gw = CH.fbGain(rec.fenBefore, line, CH.FB.linePlies + 1);
+    var gws = gw.mate ? null : CH.fbGainWords(gw, 'their', 'your');
+    if (gw.mate || after.isCheckmate()) f.won = { mate: true };
+    else if (gws) {
+      var most = gw.took.slice().sort(function (a, b2) { return CH.VAL[b2.type] - CH.VAL[a.type]; })[0];
+      f.won = { what: gws.take, promoWhat: gws.promo, took: gw.took.map(function (cp) { return cp.type; }), gave: gw.gave.map(function (cp) { return cp.type; }),
+        now: !!most && most.ply === 0 && !gw.promo, pawns: gw.pawns };
+    } else if (gw.took.length && gw.gave.length && Math.abs(gw.net) <= 0.5) {
+      f.even = { took: CH.fbWhat(gw.took.map(function (cp) { return cp.type; }), 'their'), gave: CH.fbWhat(gw.gave.map(function (cp) { return cp.type; }), 'your') };
+    } else {
+      var d = ((analysis && analysis.lights) || []).filter(function (x) { return x.kind === 'danger'; })[0];
+      if (d) f.stopped = { mate: !!d.mate, what: d.what };
+    }
+  }
+  return f;
+};
+CH.fbVerbs = function (take, promo, wins, makes) {
+  var out = [];
+  if (take) out.push(wins + ' ' + take);
+  if (promo) out.push(makes + ' ' + promo);
+  return out.join(' and ');
+};
+CH.feedbackText = function (f) {
+  if (!f || f.forced) return '';
+  var out = [];
+  if (f.wrong) {
+    var a = f.allowed, b = f.better;
+    if (a) out.push('This allows ' + a.san + (a.mate ? ', which leads to mate' : ', which ' + CH.fbVerbs(a.what, a.promoWhat, 'wins', 'makes')) + CH.fbKindWord(a.kind) + '.');
+    else out.push('This lost ' + CH.fbPoints(f.lost) + ' of your winning chances.');
+    if (b) {
+      if (b.mate) out.push('Better was ' + b.san + ', which leads to mate.');
+      else if (b.what || b.promoWhat) out.push('Better was ' + b.san + ', ' + CH.fbVerbs(b.what, b.promoWhat, 'winning', 'making') + '.');
+      else if (b.keepsWhat) out.push('Better was ' + b.san + ', keeping ' + b.keepsWhat + ' safe.');
+      else if (a) out.push('Better was ' + b.san + ': it keeps ' + CH.fbPoints(f.lost) + ' more of your winning chances.');
+      else out.push('Better was ' + b.san + '.');
+    }
+  } else if (f.won) {
+    if (f.won.mate) out.push('This leads to mate.');
+    else if (f.won.now) out.push('You won ' + f.won.what + (f.won.promoWhat ? ' and made ' + f.won.promoWhat : '') + '.');
+    else out.push('This ' + CH.fbVerbs(f.won.what, f.won.promoWhat, 'wins', 'makes') + '.');
+  } else if (f.even) {
+    out.push('An even trade: ' + f.even.took + ' for ' + f.even.gave + '.');
+  } else if (f.stopped) {
+    out.push(f.stopped.mate ? 'You stopped the mate threat.' : 'You stopped the threat to ' + f.stopped.what + '.');
+  }
+  return out.join(' ');
+};
+CH.feedbackFor = function (rec, analysis) {
+  try {
+    var f = CH.feedbackFacts(rec, analysis);
+    f.text = CH.feedbackText(f);
+    f.kind = f.allowed ? f.allowed.kind || null : null;
+    return f;
+  } catch (e) { return { text: '' }; }
+};
+CH.openFeedbackMore = function (rec, orient) {
+  var g = rec.grade || {}, fb = rec.fb || {};
+  var seqs = [{ name: 'Your move and the engine\'s best play after it', pv: fb.line || [rec.uci] }];
+  if (CH.isWrong(g.band) && fb.betterLine && fb.betterLine.length) seqs.push({ name: 'The better line', pv: fb.betterLine });
+  var which = 0, k = 0, mb;
+  CH.openSheet(function (body) {
+    var h = document.createElement('h2'); h.textContent = 'Move ' + rec.moveNo + ', ' + rec.san; body.appendChild(h);
+    var p = document.createElement('p'); p.id = 'fbMoreChances';
+    p.textContent = g.chanceBest !== undefined && g.chancePlayed !== undefined ?
+      'Your winning chances: ' + Math.round(g.chanceBest) + ' before this move, ' + Math.round(g.chancePlayed) + ' after it (out of 100).' : 'Only move: not graded.';
+    body.appendChild(p);
+    if (fb.text) { var s = document.createElement('p'); s.className = 'note'; s.textContent = fb.text; body.appendChild(s); }
+    var cap = document.createElement('div'); cap.className = 'moment-cap'; cap.id = 'fbMoreCap'; body.appendChild(cap);
+    var svg = document.createElementNS(CH.SVGNS, 'svg'); svg.setAttribute('class', 'board moment-board'); svg.id = 'fbMoreBoard'; body.appendChild(svg);
+    var nav = document.createElement('div'); nav.className = 'moment-nav';
+    var prev = document.createElement('button'); prev.type = 'button'; prev.className = 'btn'; prev.textContent = '‹ Back'; prev.id = 'fbMorePrev';
+    var next = document.createElement('button'); next.type = 'button'; next.className = 'btn primary'; next.textContent = 'Next ›'; next.id = 'fbMoreNext';
+    nav.appendChild(prev); nav.appendChild(next);
+    var sw = null;
+    if (seqs.length > 1) { sw = document.createElement('button'); sw.type = 'button'; sw.className = 'btn'; sw.id = 'fbMoreSwitch'; nav.appendChild(sw); }
+    var close = document.createElement('button'); close.type = 'button'; close.className = 'btn'; close.textContent = 'Close'; close.id = 'fbMoreClose';
+    nav.appendChild(close); body.appendChild(nav);
+    mb = new CH.Board(svg, { interactive: false, idSuffix: 'f' });
+    mb.setOrientation(orient || CH.newChess(rec.fenBefore).turn());
+    function render() {
+      var seq = seqs[which].pv, c = CH.newChess(rec.fenBefore), last = null, sans = [];
+      for (var i = 0; i < k; i++) { last = CH.play(c, seq[i]); if (!last) break; sans.push(last.san); }
+      mb.setPosition(c, CH.marksFor(c, last));
+      cap.textContent = seqs[which].name + (k ? ': ' + sans.join(' ') : ': the position before your move') + ' (' + k + ' of ' + seq.length + ')';
+      prev.disabled = k === 0; next.disabled = k >= seq.length;
+      if (sw) sw.textContent = which ? 'Your line' : 'Better line';
+    }
+    prev.onclick = function () { if (k > 0) { k--; render(); } };
+    next.onclick = function () { if (k < seqs[which].pv.length) { k++; render(); } };
+    if (sw) sw.onclick = function () { which = 1 - which; k = 0; render(); };
+    close.onclick = function () { CH.closeSheet(); };
+    render();
+  }, { name: 'fbmore' });
+};
+
 /* == PART: screens == */
 var CH = (globalThis.CH = globalThis.CH || {});
 CH.$ = function (id) { return document.getElementById(id); };
@@ -5189,7 +5481,7 @@ document.addEventListener('visibilitychange', function () {
   try { if (CH.audio) { if (document.hidden) CH.audio.suspend(); else CH.audio.resume(); } } catch (e) {}
 });
 CH.show = function (name) {
-  ['home', 'game', 'review', 'learn', 'lesson'].forEach(function (s) { CH.$(s).hidden = s !== name; });
+  ['home', 'game', 'review', 'learn', 'lesson', 'games'].forEach(function (s) { CH.$(s).hidden = s !== name; });
   CH.screen = name;
   window.scrollTo(0, 0);
 };
@@ -6166,13 +6458,16 @@ CH.newGame = function (opts) {
     player: opts.colour || CH.settings.colour,
     level: opts.level || CH.settings.level,
     records: [], timings: [], phase: 'start', turn: null, startFen: opts.fen || null,
-    startedAt: opts.resume ? (opts.resume.startedAt || 0) : Date.now()
+    startedAt: opts.resume ? (opts.resume.startedAt || 0) : Date.now(),
+    gid: (opts.resume && opts.resume.gid) || CH.newGameId(),
+    mode: (opts.resume && opts.resume.mode) || CH.settings.mode
   };
+  if (!opts.resume && CH.game && CH.game.phase !== 'over' && CH.game.records.length && CH.recordGame) CH.recordGame(CH.game, null);
   if (opts.fen && !opts.colour) g.player = g.chess.turn();
   var last = null;
   if (opts.resume) {
     opts.resume.moves.forEach(function (u) { last = CH.play(g.chess, u) || last; });
-    g.records = opts.resume.records.map(function (r) { var x = {}; for (var k in r) x[k] = r[k]; x.gradeP = Promise.resolve(r.grade); return x; });
+    g.records = opts.resume.records.map(function (r) { var x = {}; for (var k in r) x[k] = r[k]; x.gradeP = Promise.resolve(r.grade); if (r.lfEvents) x.lfEvents = r.lfEvents; return x; });
   }
   CH.game = g;
   CH.board.cancelHold();
@@ -6210,6 +6505,7 @@ CH.gameBack = function () {
   CH.confirmSheet('End this game?', 'You will see the review of the game so far.', 'End game', 'Keep playing', function () { CH.endGame({ kind: 'resign' }); });
 };
 CH.goHome = function () {
+  if (CH.screenLayer === 'review-saved') CH.popLayer();
   if (CH.screenLayer) { CH.screenLayer = null; CH.popLayer(); }
   if (CH.game) CH.game.phase = 'over';
   CH.lightShow.clear();
@@ -6222,6 +6518,7 @@ CH.refreshHome = function () {
   var beginner = !L.played && !Object.keys(L.lessons).some(function (k) { return L.lessons[k].learnt; });
   CH.$('btnContinue').hidden = !kept;
   CH.$('btnStart').classList.toggle('primary', !kept && !beginner);
+  if (CH.storeNote) CH.storeNote();
   CH.$('btnLearn').classList.toggle('primary', !kept && beginner);
 };
 CH.engineFailed = function () {
@@ -6241,7 +6538,7 @@ CH.setStatus = function (t) { CH.$('status').textContent = t; };
 CH.playerTurn = function (t0) {
   var g = CH.game;
   g.phase = 'player';
-  var turn = { id: (g.turn ? g.turn.id : 0) + 1, fen: g.chess.fen(), t0: t0 };
+  var turn = { id: (g.turn ? g.turn.id : 0) + 1, fen: g.chess.fen(), t0: t0, tStart: CH.now() };
   g.turn = turn;
   CH.board.turnColor = g.player;
   CH.board.enabled = true;
@@ -6294,18 +6591,22 @@ CH.playerMove = function (uci) {
   CH.board.enabled = false;
   CH.board.cancelHold();
   var lfSnap = CH.lfSnapshot ? CH.lfSnapshot(turn) : null;
+  var shown = CH.lightShow.state === 'shown' ? CH.lightShow.lights.map(function (l) { return CH.lightText(l); }) : [];
+  var ms = turn.tStart ? Math.round(CH.now() - turn.tStart) : null;
   CH.lightShow.moved();
   CH.board.setPosition(g.chess, CH.marksFor(g.chess, mv));
   CH.sound(mv.captured ? 'capture' : 'move');
   var rec = { n: g.records.length, moveNo: Math.ceil(g.chess.history().length / 2), san: mv.san, uci: CH.moveUci(mv),
-    fenBefore: before, fenAfter: g.chess.fen(), legalCount: legalCount, turn: turn, mode: CH.settings.mode, lfSnap: lfSnap };
+    fenBefore: before, fenAfter: g.chess.fen(), legalCount: legalCount, turn: turn, mode: CH.settings.mode, lfSnap: lfSnap,
+    ply: g.chess.history().length - 1, ms: ms, shown: shown };
   g.records.push(rec);
   CH.showFeedback(rec, true);
   CH.saveGame(g);
   rec.gradeP = CH.gradeRecord(rec).then(function (gr) {
     rec.grade = gr;
-    if (CH.game === g) { CH.showFeedback(rec, false); CH.saveGame(g); }
+    rec.fb = CH.feedbackFor ? CH.feedbackFor(rec, rec.turn.analysis) : null;
     if (CH.lfAfterMove) CH.lfAfterMove(rec, g);
+    if (CH.game === g) { CH.showFeedback(rec, false); CH.saveGame(g); }
     return gr;
   });
   var over = CH.gameOver(g.chess);
@@ -6344,7 +6645,8 @@ CH.gradeRecord = function (rec) {
 CH.showFeedback = function (rec, pending) {
   var fb = CH.$('feedback');
   fb.hidden = false;
-  var band = CH.$('fbBand'), note = CH.$('fbNote'), see = CH.$('fbSee');
+  var band = CH.$('fbBand'), note = CH.$('fbNote'), see = CH.$('fbSee'), say = CH.$('fbSay'), more = CH.$('fbMore');
+  say.textContent = ''; more.hidden = true;
   var grades = CH.game.records.map(function (r) { return r.grade; });
   CH.drawTarget(CH.$('miniTarget'), grades, { highlightLast: true });
   see.hidden = true;
@@ -6356,6 +6658,9 @@ CH.showFeedback = function (rec, pending) {
     band.className = 'fb-band band-' + g.band;
     band.textContent = rec.san + ': ' + (g.band === 'depends' ? '⚖ ' : '') + CH.BAND_WORDS[g.band];
     note.textContent = CH.BAND_NOTES[g.band];
+    say.textContent = rec.fb && rec.fb.text || '';
+    more.hidden = false;
+    more.onclick = function () { CH.openFeedbackMore(rec, CH.game ? CH.game.player : null); };
   }
   if (rec.mode === 'test') {
     var n = (rec.lights || []).length;
@@ -6394,12 +6699,14 @@ CH.endGame = function (over) {
   if (!g || g.phase === 'over') return;
   g.phase = 'over';
   g.over = over;
+  g.rec = CH.recordGame(g, over);
   CH.clearSavedGame();
   CH.count('game-end/' + (over.kind === 'resign' ? 'ended' : over.kind === 'mate' ? (over.loser === g.player ? 'loss' : 'win') : 'draw'));
   CH.board.enabled = false;
   CH.lightShow.clear();
   CH.setStatus(CH.OVER_WORDS[over.kind] || 'Game over');
   Promise.all(g.records.map(function (r) { return r.gradeP; })).then(function () {
+    g.rec = CH.recordGame(g, over) || g.rec;
     if (CH.game !== g) return;
     CH.showReview(g);
   });
@@ -6425,43 +6732,8 @@ CH.showReview = function (g) {
   if (CH.screenLayer === 'game') CH.replaceLayer('review', CH.reviewBack);
   else if (!CH.screenLayer) CH.pushLayer('review', CH.reviewBack);
   CH.screenLayer = 'review';
-  CH.$('rvResult').textContent = CH.resultWords(g);
-  var grades = g.records.map(function (r) { return r.grade; });
-  CH.drawTarget(CH.$('rvTarget'), grades);
-  var counts = CH.$('rvCounts'); counts.textContent = '';
-  ['best', 'depends', 'stillWinning', 'stillLosing', 'slip', 'mistake', 'blunder'].forEach(function (b) {
-    var n = grades.filter(function (x) { return x && x.band === b; }).length;
-    var li = document.createElement('li');
-    if (!n && (b === 'stillWinning' || b === 'stillLosing')) return;
-    li.innerHTML = '<span style="color:' + CH.BAND_COLOURS[b] + '">' + (b === 'depends' ? '⚖' : '●') + '</span> ';
-    li.appendChild(document.createTextNode(CH.BAND_WORDS[b] + ': ' + n));
-    counts.appendChild(li);
-  });
-  var forced = grades.filter(function (x) { return x && x.forced; }).length;
-  if (forced) { var lf = document.createElement('li'); lf.textContent = 'Only move (not graded): ' + forced; counts.appendChild(lf); }
-  var list = CH.$('rvMoments'); list.textContent = '';
-  var worst = CH.costliest(g.records);
-  if (!worst.length) { var none = document.createElement('li'); none.textContent = 'No slips, mistakes or blunders in this game.'; list.appendChild(none); }
-  worst.forEach(function (r) {
-    var li = document.createElement('li');
-    var row = document.createElement('div'); row.className = 'mrow';
-    var s = document.createElement('span');
-    s.innerHTML = 'Move ' + r.moveNo + ', ' + r.san + ': <strong class="band-' + r.grade.band + '">' + CH.BAND_WORDS[r.grade.band] + '</strong>';
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = 'Replay';
-    b.onclick = function () { CH.openMoment(r); };
-    row.appendChild(s); row.appendChild(b); li.appendChild(row); list.appendChild(li);
-  });
-  var w = CH.$('rvWorkingBody'); w.textContent = '';
-  var html = '<p class="note">Chance: the chance of winning, 0 to 100, on Lichess\'s published curve. Engine: the score in pawns from your side, for the best move and for yours. Depth: how far the engine looked.</p><ul class="work-list">';
-  g.records.forEach(function (r) {
-    var x = r.grade;
-    if (!x || x.forced) { html += '<li><strong>' + r.moveNo + ' ' + r.san + '</strong>: ' + (x ? 'only move, ' : '') + 'not graded</li>'; return; }
-    html += '<li><strong>' + r.moveNo + ' ' + r.san + '</strong>: ' + CH.BAND_WORDS[x.band] + '. Chance ' + x.chanceBest.toFixed(1) + ' → ' + x.chancePlayed.toFixed(1) +
-      ' (lost ' + x.chanceLost.toFixed(1) + '). Best ' + x.bestSan + '. Engine ' + CH.fmtScore(x.scoreBest) + ' / ' + CH.fmtScore(x.scorePlayed) + '. Depth ' + x.depth +
-      (x.closeCall ? '. Close call' : '') + (x.decided ? '. Decided game' : '') + '.</li>';
-  });
-  w.innerHTML = html + '</ul>';
-  CH.$('rvWorking').open = false;
+  var rec = g.rec || CH.recordGame(g, g.over) || CH.gameRecord(g, g.over);
+  CH.renderReview(rec, { resultWords: CH.resultWords(g) });
 };
 CH.reviewBack = function () { CH.screenLayer = null; CH.show('home'); CH.refreshHome(); };
 CH.openMoment = function (rec) {
@@ -6483,7 +6755,7 @@ CH.openMoment = function (rec) {
     nav.appendChild(prev); nav.appendChild(next); nav.appendChild(close); body.appendChild(nav);
     mb = new CH.Board(svg, { interactive: false, idSuffix: 'm' });
     CH.momentBoard = mb;
-    mb.setOrientation(CH.game ? CH.game.player : 'w');
+    mb.setOrientation(rec.player || (CH.game ? CH.game.player : 'w'));
     function render() {
       var s = steps[k];
       var before = CH.newChess(rec.fenBefore);
@@ -6512,6 +6784,225 @@ CH.openMoment = function (rec) {
     close.onclick = function () { CH.closeSheet(); };
     render();
   }, { name: 'moment' });
+};
+
+/* == PART: game review == */
+var CH = (globalThis.CH = globalThis.CH || {});
+CH.BAND_MARK = { best: '', depends: '⚖', stillWinning: '', stillLosing: '', slip: '?!', mistake: '?', blunder: '??' };
+CH.gameView = function (game) {
+  var c = CH.newChess(game.startFen || undefined), plies = [];
+  var byPly = {};
+  game.pm.forEach(function (p) { if (p.i !== null && p.i !== undefined) byPly[p.i] = p; });
+  game.moves.forEach(function (m, i) {
+    var before = c.fen();
+    CH.play(c, m.u);
+    plies.push({ i: i, u: m.u, s: m.s, by: m.by, fenBefore: before, fenAfter: c.fen(), moveNo: Math.ceil((i + 1) / 2), pm: byPly[i] || null });
+  });
+  var recs = plies.filter(function (x) { return x.pm; }).map(function (x) {
+    var p = x.pm;
+    return { moveNo: x.moveNo, san: x.s, uci: x.u, fenBefore: x.fenBefore, fenAfter: x.fenAfter,
+      player: game.colour, ply: x.i, lights: p.lights || [], mode: p.mode, ms: p.ms,
+      grade: p.band ? { band: p.band, chanceLost: p.lost, chanceBest: p.cb, chancePlayed: p.cp, best: p.best, bestSan: p.bestSan, scoreBest: p.sb, scorePlayed: p.sp,
+        depth: p.dep, forced: p.forced, closeCall: p.cc, decided: p.dec } : (p.forced ? { forced: true } : null),
+      fb: { text: p.say, line: p.line, betterLine: p.bline, kind: p.kind || null }, ev: p.ev || [] };
+  });
+  return { plies: plies, recs: recs };
+};
+CH.drawChances = function (svg, recs, onTurn) {
+  svg.textContent = '';
+  var pts = [];
+  recs.forEach(function (r) {
+    var g = r.grade;
+    if (!g || g.forced || g.chanceBest === null || g.chanceBest === undefined) return;
+    pts.push({ v: g.chanceBest, r: null }); pts.push({ v: g.chancePlayed, r: r });
+  });
+  var W = 300, H = 110;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  if (pts.length < 2) return 0;
+  var x = function (i) { return 6 + i * (W - 12) / (pts.length - 1); }, y = function (v) { return 5 + (H - 10) * (1 - v / 100); };
+  CH.el('line', { x1: 0, y1: y(50), x2: W, y2: y(50), class: 'ch-mid' }, svg);
+  CH.el('polyline', { points: pts.map(function (p, i) { return x(i).toFixed(1) + ',' + y(p.v).toFixed(1); }).join(' '), class: 'ch-line' }, svg);
+  var n = 0;
+  pts.forEach(function (p, i) {
+    if (!p.r || !(p.r.grade.chanceLost >= CH.FB.turningPoint)) return;
+    n++;
+    var g = CH.el('g', { class: 'ch-turn', 'data-ply': p.r.ply }, svg);
+    CH.el('circle', { cx: x(i), cy: y(p.v), r: 23, class: 'ch-hit' }, g);
+    CH.el('circle', { cx: x(i), cy: y(p.v), r: 4.5, class: 'ch-dot' }, g);
+    g.addEventListener('click', function () { onTurn(p.r); });
+  });
+  return n;
+};
+CH.missKeys = function (r) {
+  var g = r.grade;
+  if (!g || !CH.isWrong(g.band)) return [];
+  var keys = (r.ev || []).filter(function (e) { return e.m; }).map(function (e) { return e.k; });
+  if (keys.length) return keys;
+  var kind = r.fb && r.fb.kind;
+  if (!kind) {
+    var m = /\(([a-z -]+)\)\./.exec(r.fb && r.fb.text || '');
+    kind = m ? Object.keys(CH.LABEL_WORDS).filter(function (k) { return CH.LABEL_WORDS[k].toLowerCase() === m[1]; })[0] : null;
+  }
+  var lf = kind ? CH.LF_FROM_LABEL[kind] : null;
+  return lf ? ['danger.' + lf] : [];
+};
+CH.gameThreats = function (recs) {
+  var dealt = {}, missed = {}, moved = [];
+  recs.forEach(function (r) {
+    (r.ev || []).forEach(function (e) {
+      if (e.d) dealt[e.k] = (dealt[e.k] || 0) + 1;
+      if (e.mv) moved.push(e);
+    });
+    CH.missKeys(r).forEach(function (k) { missed[k] = (missed[k] || 0) + 1; });
+  });
+  return { dealt: dealt, missed: missed, moved: moved };
+};
+CH.workOn = function (recs) {
+  var cost = {}, moves = {}, worst = null, turn = null;
+  recs.forEach(function (r) {
+    var g = r.grade;
+    if (!g || g.forced || g.chanceLost === null || g.chanceLost === undefined) return;
+    if (g.chanceLost >= CH.FB.turningPoint && (!turn || g.chanceLost > turn.grade.chanceLost)) turn = r;
+    if (!CH.isWrong(g.band)) return;
+    if (!worst || g.chanceLost > worst.grade.chanceLost) worst = r;
+    var keys = CH.missKeys(r);
+    keys.forEach(function (k) { cost[k] = (cost[k] || 0) + g.chanceLost / keys.length; moves[k] = (moves[k] || 0) + 1; });
+  });
+  var top = Object.keys(cost).sort(function (a, b) { return cost[b] - cost[a]; })[0];
+  if (top) return 'One thing to work on: ' + CH.lfName(top).toLowerCase() + '. They cost you ' + CH.fbPoints(cost[top]) + ' of winning chances over ' +
+    moves[top] + (moves[top] === 1 ? ' move.' : ' moves.');
+  var r0 = turn || worst;
+  if (r0) return 'One thing to work on: no one kind of threat stood out. Your costliest move was ' + r0.moveNo + '. ' + r0.san + ', which lost ' + CH.fbPoints(r0.grade.chanceLost) + '.';
+  return 'Nothing stood out: no slip, mistake or blunder.';
+};
+CH.reviewGame = null;
+CH.renderReview = function (game, opts) {
+  opts = opts || {};
+  CH.reviewGame = game;
+  var view = CH.gameView(game), recs = view.recs;
+  CH.$('rvResult').textContent = opts.resultWords || (CH.RESULT_WORDS[game.result] + (game.over === 'mate' ? ' by checkmate' : ''));
+  var full = Math.ceil(game.moves.length / 2);
+  CH.$('rvMeta').textContent = game.date + ' · Level ' + game.level + ' · ' + (game.colour === 'w' ? 'White' : 'Black') + ' · ' +
+    full + (full === 1 ? ' move' : ' moves') + ' (' + game.moves.length + (game.moves.length === 1 ? ' half-move)' : ' half-moves)');
+  var saveMsg = CH.$('rvSaveMsg');
+  saveMsg.hidden = game.saved !== false;
+  saveMsg.querySelector('.rv-save-text').textContent = CH.gamesUnreadable ? 'The saved games could not be read, so this game has not been written over them. Save a backup now so nothing is lost.' :
+    'This device\'s storage is full, so this game is not saved yet. Save a backup now so nothing is lost.';
+  var grades = recs.map(function (r) { return r.grade; });
+  CH.drawTarget(CH.$('rvTarget'), grades);
+  var counts = CH.$('rvCounts'); counts.textContent = '';
+  ['best', 'depends', 'stillWinning', 'stillLosing', 'slip', 'mistake', 'blunder'].forEach(function (b) {
+    var n = grades.filter(function (x) { return x && x.band === b; }).length;
+    if (!n && (b === 'stillWinning' || b === 'stillLosing')) return;
+    var li = document.createElement('li');
+    li.innerHTML = '<span style="color:' + CH.BAND_COLOURS[b] + '">' + (b === 'depends' ? '⚖' : '●') + '</span> ';
+    li.appendChild(document.createTextNode(CH.BAND_WORDS[b] + ': ' + n));
+    counts.appendChild(li);
+  });
+  var forced = grades.filter(function (x) { return x && x.forced; }).length;
+  if (forced) { var lf = document.createElement('li'); lf.textContent = 'Only move (not graded): ' + forced; counts.appendChild(lf); }
+  var st = CH.gameStats(game);
+  CH.$('rvAvg').textContent = CH.avgWords(st.avg);
+  var turns = CH.$('rvTurns'); turns.textContent = '';
+  var n = CH.drawChances(CH.$('rvChances'), recs, function (r) { CH.openGameMove(game, r.ply); });
+  CH.$('rvChancesWrap').hidden = recs.filter(function (r) { return r.grade && !r.grade.forced; }).length < 1;
+  recs.filter(function (r) { return r.grade && r.grade.chanceLost >= CH.FB.turningPoint; }).forEach(function (r) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small';
+    b.textContent = 'Move ' + r.moveNo + ', ' + r.san + ': lost ' + CH.fbPoints(r.grade.chanceLost);
+    b.onclick = function () { CH.openGameMove(game, r.ply); };
+    turns.appendChild(b);
+  });
+  CH.$('rvTurnsNote').textContent = n ? 'Turning points (a move that lost ' + CH.FB.turningPoint + ' points or more): tap one to see it.' : 'No turning points: no move lost ' + CH.FB.turningPoint + ' points or more.';
+  var ml = CH.$('rvMoves'); ml.textContent = '';
+  view.plies.forEach(function (x) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'mv' + (x.by === game.colour ? ' mine' : ''); b.setAttribute('data-ply', x.i);
+    var no = (x.by === 'w' ? x.moveNo + '. ' : '');
+    var band = x.pm && x.pm.band;
+    if (band) b.classList.add('band-' + band);
+    b.textContent = no + x.s + (band ? CH.BAND_MARK[band] : '');
+    b.setAttribute('aria-label', (x.by === game.colour ? 'Your move ' : 'Their move ') + x.s + (band ? ', ' + CH.BAND_WORDS[band] : ''));
+    b.onclick = function () { CH.openGameMove(game, x.i); };
+    ml.appendChild(b);
+  });
+  var th = CH.gameThreats(recs), tl = CH.$('rvThreats'); tl.textContent = '';
+  var row = function (label, map) {
+    var keys = Object.keys(map); if (!keys.length) return;
+    var li = document.createElement('li');
+    li.textContent = label + ': ' + keys.map(function (k) { return CH.lfName(k) + (map[k] > 1 ? ' ×' + map[k] : ''); }).join(', ') + '.';
+    tl.appendChild(li);
+  };
+  row('Dealt with', th.dealt); row('Missed', th.missed);
+  th.moved.forEach(function (e) { var li = document.createElement('li'); li.textContent = 'Light moved: ' + CH.lfName(e.k) + (e.mv === 'down' ? ' faded a step.' : ' lit again a step.'); tl.appendChild(li); });
+  if (!tl.children.length) { var none = document.createElement('li'); none.textContent = 'No threat or chance of the fourteen kinds came up.'; tl.appendChild(none); }
+  CH.$('rvWork').textContent = CH.workOn(recs);
+  var list = CH.$('rvMoments'); list.textContent = '';
+  var worst = CH.costliest(recs);
+  if (!worst.length) { var no0 = document.createElement('li'); no0.textContent = 'No slips, mistakes or blunders in this game.'; list.appendChild(no0); }
+  worst.forEach(function (r) {
+    var li = document.createElement('li');
+    var rw = document.createElement('div'); rw.className = 'mrow';
+    var s = document.createElement('span');
+    s.innerHTML = 'Move ' + r.moveNo + ', ' + r.san + ': <strong class="band-' + r.grade.band + '">' + CH.BAND_WORDS[r.grade.band] + '</strong>';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = 'Replay';
+    b.onclick = function () { CH.openMoment(r); };
+    rw.appendChild(s); rw.appendChild(b); li.appendChild(rw); list.appendChild(li);
+  });
+  var w = CH.$('rvWorkingBody'); w.textContent = '';
+  var html = '<p class="note">Chance: the chance of winning, 0 to 100, on Lichess\'s published curve. Engine: the score in pawns from your side, for the best move and for yours. Depth: how far the engine looked. Time: how long you took.</p><ul class="work-list">';
+  recs.forEach(function (r) {
+    var x = r.grade, t = r.ms ? ' Time ' + (r.ms / 1000).toFixed(1) + ' s.' : '';
+    if (!x || x.forced) { html += '<li><strong>' + r.moveNo + ' ' + r.san + '</strong>: ' + (x ? 'only move, ' : '') + 'not graded.' + t + '</li>'; return; }
+    html += '<li><strong>' + r.moveNo + ' ' + r.san + '</strong>: ' + CH.BAND_WORDS[x.band] + '. Chance ' + x.chanceBest.toFixed(1) + ' → ' + x.chancePlayed.toFixed(1) +
+      ' (lost ' + x.chanceLost.toFixed(1) + '). Best ' + x.bestSan + '. Engine ' + CH.fmtScore(x.scoreBest) + ' / ' + CH.fmtScore(x.scorePlayed) + '. Depth ' + x.depth +
+      (x.closeCall ? '. Close call' : '') + (x.decided ? '. Decided game' : '') + '.' + t + '</li>';
+  });
+  w.innerHTML = html + '</ul>';
+  CH.$('rvWorking').open = false;
+  CH.$('btnAgain').hidden = !!opts.saved;
+  CH.$('rvBackGames').hidden = !opts.saved;
+};
+CH.openSavedReview = function (id) {
+  var game = CH.findGame(id);
+  if (!game) return;
+  CH.renderReview(game, { saved: true });
+  CH.show('review');
+  CH.pushLayer('review', CH.savedReviewBack);
+  CH.screenLayer = 'review-saved';
+  CH.count('review/open');
+};
+CH.savedReviewBack = function () { CH.screenLayer = 'games'; CH.renderGames(); CH.show('games'); };
+CH.openGameMove = function (game, ply) {
+  var view = CH.gameView(game), k = Math.max(0, Math.min(view.plies.length - 1, ply)), mb;
+  CH.openSheet(function (body) {
+    var h = document.createElement('h2'); h.id = 'gmvTitle'; body.appendChild(h);
+    var cap = document.createElement('div'); cap.className = 'moment-cap'; cap.id = 'gmvCap'; body.appendChild(cap);
+    var say = document.createElement('p'); say.className = 'note'; say.id = 'gmvSay'; body.appendChild(say);
+    var svg = document.createElementNS(CH.SVGNS, 'svg'); svg.setAttribute('class', 'board moment-board'); svg.id = 'gmvBoard'; body.appendChild(svg);
+    var nav = document.createElement('div'); nav.className = 'moment-nav';
+    var prev = document.createElement('button'); prev.type = 'button'; prev.className = 'btn'; prev.textContent = '‹ Back'; prev.id = 'gmvPrev';
+    var next = document.createElement('button'); next.type = 'button'; next.className = 'btn primary'; next.textContent = 'Next ›'; next.id = 'gmvNext';
+    var close = document.createElement('button'); close.type = 'button'; close.className = 'btn'; close.textContent = 'Close'; close.id = 'gmvClose';
+    nav.appendChild(prev); nav.appendChild(next); nav.appendChild(close); body.appendChild(nav);
+    mb = new CH.Board(svg, { interactive: false, idSuffix: 'g' });
+    mb.setOrientation(game.colour);
+    function render() {
+      var x = view.plies[k], mine = x.by === game.colour, p = x.pm;
+      var before = CH.newChess(x.fenBefore), o = CH.uciToObj(x.u);
+      mb.setPosition(before, CH.marksFor(before, null));
+      var arrows = [{ from: o.from, to: o.to, cls: 'move' }];
+      if (mine && p && p.band && CH.isWrong(p.band) && p.best && p.best !== x.u) { var bo = CH.uciToObj(p.best); arrows.push({ from: bo.from, to: bo.to, cls: 'better' }); }
+      mb.showArrows(arrows);
+      h.textContent = 'Move ' + x.moveNo + (x.by === 'w' ? ', White' : ', Black') + ': ' + x.s + ' (' + (k + 1) + ' of ' + view.plies.length + ')';
+      cap.textContent = (mine ? 'Your move' : 'Their move') + (mine && p && p.band ? ': ' + CH.BAND_WORDS[p.band] + (CH.isWrong(p.band) && p.bestSan ? '. Better was ' + p.bestSan : '') :
+        mine && p && p.forced ? ': only move' : '');
+      say.textContent = mine && p ? (p.say || '') : '';
+      prev.disabled = k === 0; next.disabled = k === view.plies.length - 1;
+    }
+    prev.onclick = function () { if (k > 0) { k--; render(); } };
+    next.onclick = function () { if (k < view.plies.length - 1) { k++; render(); } };
+    close.onclick = function () { CH.closeSheet(); };
+    render();
+  }, { name: 'gamemove' });
 };
 
 /* == PART: welcome tour == */
@@ -6599,6 +7090,262 @@ CH.tourAgain = function () {
   setTimeout(CH.tourStart, 350);
 };
 
+/* == PART: games record == */
+var CH = (globalThis.CH = globalThis.CH || {});
+CH.GAMES_SCHEMA = 1;
+CH.GAMES = { warnChars: 3500000 };
+CH.gamesPending = {};
+CH.gamesKey = function () { return CH.EDITION.storagePrefix + 'games'; };
+CH.newGameId = function () { return 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
+CH.loadGames = function () {
+  var raw = null, st = null;
+  CH.gamesUnreadable = false;
+  try { raw = window.localStorage.getItem(CH.gamesKey()); } catch (e) { raw = null; }
+  if (raw) {
+    try { st = JSON.parse(raw); } catch (e) { st = null; }
+    if (!st || !Array.isArray(st.games)) { CH.gamesUnreadable = true; st = null; }
+  }
+  return st || { v: CH.GAMES_SCHEMA, games: [] };
+};
+CH.allGames = function () {
+  var st = CH.loadGames(), have = {}, out = [];
+  st.games.forEach(function (g) { have[g.id] = 1; out.push(g); });
+  Object.keys(CH.gamesPending).forEach(function (id) { if (!have[id]) out.push(CH.gamesPending[id]); });
+  out.sort(function (a, b) { return (a.endedAt || a.startedAt || 0) - (b.endedAt || b.startedAt || 0); });
+  return out;
+};
+CH.findGame = function (id) { return CH.allGames().filter(function (g) { return g.id === id; })[0] || null; };
+CH.writeGames = function (games) {
+  var st = CH.loadGames();
+  var byId = {};
+  st.games.forEach(function (g, i) { byId[g.id] = i; });
+  Object.keys(CH.gamesPending).forEach(function (id) { if (byId[id] === undefined) { byId[id] = st.games.length; st.games.push(CH.gamesPending[id]); } });
+  games.forEach(function (g) { if (byId[g.id] !== undefined) st.games[byId[g.id]] = g; else { byId[g.id] = st.games.length; st.games.push(g); } });
+  st.v = CH.GAMES_SCHEMA;
+  if (CH.gamesUnreadable) { games.forEach(function (g) { CH.gamesPending[g.id] = g; }); CH.gamesFull = true; if (CH.storeNote) CH.storeNote(); return false; }
+  try {
+    window.localStorage.setItem(CH.gamesKey(), JSON.stringify(st));
+    CH.gamesPending = {}; CH.gamesFull = false;
+    if (CH.storeNote) CH.storeNote();
+    return true;
+  } catch (e) {
+    games.forEach(function (g) { CH.gamesPending[g.id] = g; });
+    CH.gamesFull = true;
+    if (CH.storeNote) CH.storeNote();
+    return false;
+  }
+};
+CH.gamesSize = function () {
+  var n = 0;
+  try { n = (window.localStorage.getItem(CH.gamesKey()) || '').length; } catch (e) { n = 0; }
+  return n;
+};
+CH.gamesShort = function () { return CH.gamesFull || CH.gamesUnreadable || CH.gamesSize() > CH.GAMES.warnChars; };
+CH.storeWords = function () {
+  var pending = Object.keys(CH.gamesPending).length;
+  if (CH.gamesUnreadable) return 'The saved games could not be read, so nothing has been written over them. Save a backup from My games.';
+  if (pending) return 'This device\'s storage is full: ' + pending + (pending === 1 ? ' game is' : ' games are') + ' not saved yet. Save a backup from My games so nothing is lost.';
+  if (CH.keptFull) return 'This device\'s storage is full, so the game in progress is kept only while this page is open.';
+  return '';
+};
+CH.storeNote = function () {
+  var el = CH.$('storeNote'); if (!el) return;
+  var t = CH.storeWords();
+  el.textContent = t; el.hidden = !t;
+};
+CH.compactLight = function (l) {
+  return { kind: l.kind, targets: (l.targets || []).slice(), arrows: (l.arrows || []).map(function (a) { return { from: a.from, to: a.to, dashed: !!a.dashed }; }),
+    what: l.what || null, words: (l.words || []).slice(), replayWords: (l.replayWords || []).slice(), mate: !!l.mate };
+};
+CH.RESULT_WORDS = { win: 'Won', loss: 'Lost', draw: 'Drawn', ended: 'Ended early', unfinished: 'Unfinished' };
+CH.resultOf = function (g, over) {
+  if (!over) return 'unfinished';
+  if (over.kind === 'resign') return 'ended';
+  if (over.kind === 'mate') return over.loser === g.player ? 'loss' : 'win';
+  return 'draw';
+};
+CH.recPly = function (g, rec, hist) {
+  if (rec.ply !== undefined && rec.ply !== null) return rec.ply;
+  var c = CH.newChess(g.startFen || undefined);
+  for (var i = 0; i < hist.length; i++) { if (c.fen() === rec.fenBefore && hist[i].u === rec.uci) return i; CH.play(c, hist[i].u); }
+  return null;
+};
+CH.gameRecord = function (g, over) {
+  var hist = g.chess.history({ verbose: true }).map(function (m) { return { u: CH.moveUci(m), s: m.san, by: m.color }; });
+  var pm = g.records.map(function (r) {
+    var x = r.grade || {}, fb = r.fb || {};
+    return { i: CH.recPly(g, r, hist), ms: r.ms || null, band: x.band || null, lost: x.chanceLost !== undefined ? Math.round(x.chanceLost * 100) / 100 : null,
+      cb: x.chanceBest !== undefined ? Math.round(x.chanceBest * 100) / 100 : null, cp: x.chancePlayed !== undefined ? Math.round(x.chancePlayed * 100) / 100 : null,
+      best: x.best || null, bestSan: x.bestSan || null, sb: x.scoreBest || null, sp: x.scorePlayed || null, dep: x.depth || null,
+      forced: !!x.forced, cc: !!x.closeCall, dec: !!x.decided, mode: r.mode, say: fb.text || '', line: fb.line || null, bline: fb.betterLine || null,
+      kind: fb.kind || (fb.allowed && fb.allowed.kind) || null,
+      shown: r.shown || [], lights: (r.lights || []).map(CH.compactLight),
+      ev: (r.lfEvents || r.ev || []).map(function (e) { return { k: e.key || e.k, d: !!(e.spotted || e.d), m: !!(e.missed || e.m), u: e.unlit !== undefined ? !!e.unlit : !!e.u, mv: e.moved || e.mv || null }; }) };
+  });
+  var d = new Date(g.startedAt || Date.now());
+  return { id: g.gid, startedAt: g.startedAt || null, endedAt: Date.now(),
+    date: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'),
+    colour: g.player, level: g.level, mode: g.mode || null, startFen: g.startFen || null, result: CH.resultOf(g, over), over: over ? over.kind : null,
+    moves: hist, pm: pm };
+};
+CH.recordGame = function (g, over) {
+  if (!g || !g.gid || !g.chess.history().length) return null;
+  var rec = CH.gameRecord(g, over);
+  rec.saved = CH.writeGames([rec]);
+  return rec;
+};
+CH.gameFromKept = function (s) {
+  var c = CH.newChess(s.startFen || undefined);
+  s.moves.forEach(function (u) { CH.play(c, u); });
+  return { gid: s.gid || ('k' + (s.startedAt || 0).toString(36)), startedAt: s.startedAt || null, player: s.player, level: s.level, mode: s.mode || null,
+    startFen: s.startFen || null, chess: c, records: (s.records || []).map(function (r) { var x = {}; for (var k in r) x[k] = r[k]; return x; }) };
+};
+CH.gameStats = function (game) {
+  var graded = game.pm.filter(function (p) { return p.band && !p.forced && p.lost !== null; });
+  var sum = graded.reduce(function (a, p) { return a + p.lost; }, 0);
+  var n = function (b) { return game.pm.filter(function (p) { return p.band === b; }).length; };
+  return { moves: graded.length, avg: graded.length ? sum / graded.length : null, slips: n('slip'), mistakes: n('mistake'), blunders: n('blunder') };
+};
+CH.avgWords = function (avg) {
+  if (avg === null) return 'No graded moves.';
+  if (avg < 0.5) return 'You lost less than 1 point a move on average.';
+  return 'You lost ' + CH.fbPoints(avg) + ' a move on average.';
+};
+CH.gamePgn = function (game) {
+  var c = CH.newChess(game.startFen || undefined);
+  var res = game.result === 'win' ? (game.colour === 'w' ? '1-0' : '0-1') : game.result === 'loss' ? (game.colour === 'w' ? '0-1' : '1-0') :
+    game.result === 'draw' ? '1/2-1/2' : '*';
+  var who = function (col) { return col === game.colour ? 'You' : 'Computer (Level ' + game.level + ')'; };
+  var byPly = {};
+  game.pm.forEach(function (p) { if (p.i !== null) byPly[p.i] = p; });
+  game.moves.forEach(function (m, i) {
+    CH.play(c, m.u);
+    var p = byPly[i];
+    if (p && p.band) c.setComment(CH.BAND_WORDS[p.band] + (p.say ? '. ' + p.say : ''));
+  });
+  c.setHeader('Event', 'Game against the computer');
+  c.setHeader('Site', '-');
+  c.setHeader('Date', (game.date || '????-??-??').replace(/-/g, '.'));
+  c.setHeader('Round', '-');
+  c.setHeader('White', who('w'));
+  c.setHeader('Black', who('b'));
+  c.setHeader('Result', res);
+  if (game.startFen) { c.setHeader('SetUp', '1'); c.setHeader('FEN', game.startFen); }
+  var txt = c.pgn();
+  return /(1-0|0-1|1\/2-1\/2|\*)\s*$/.test(txt) ? txt : txt + ' ' + res;
+};
+CH.giveFile = function (text, name, type) {
+  var file = null;
+  try { file = new File([text], name, { type: type }); } catch (e) { file = null; }
+  function download() {
+    try {
+      var url = URL.createObjectURL(new Blob([text], { type: type }));
+      var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1000);
+      return Promise.resolve('downloaded');
+    } catch (e) { return Promise.resolve('failed'); }
+  }
+  try {
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: name }).then(function () { return 'shared'; }, function (e) {
+        return e && e.name === 'AbortError' ? 'cancelled' : download();
+      });
+    }
+  } catch (e) {  }
+  return download();
+};
+CH.backupText = function () {
+  return JSON.stringify({ kind: 'chess-games-backup', v: CH.GAMES_SCHEMA, edition: CH.EDITION.storagePrefix, made: new Date().toISOString(), games: CH.allGames() });
+};
+CH.saveBackup = function () {
+  return CH.giveFile(CH.backupText(), 'chess-games-' + CH.today() + '.json', 'application/json').then(function (how) {
+    CH.gamesMsg(how === 'shared' ? 'Backup made: ' + CH.allGames().length + ' games.' : how === 'downloaded' ? 'Backup saved as a download: ' + CH.allGames().length + ' games.' :
+      how === 'cancelled' ? 'No backup made.' : 'The backup could not be made on this device.');
+    return how;
+  });
+};
+CH.restoreGames = function (text) {
+  var d = null;
+  try { d = JSON.parse(text); } catch (e) { d = null; }
+  if (!d || d.kind !== 'chess-games-backup' || !Array.isArray(d.games) || !(d.v <= CH.GAMES_SCHEMA)) return { ok: false };
+  var have = {};
+  CH.allGames().forEach(function (g) { have[g.id] = 1; });
+  var add = d.games.filter(function (g) { return g && g.id && Array.isArray(g.moves) && Array.isArray(g.pm) && !have[g.id]; });
+  var written = add.length ? CH.writeGames(add) : true;
+  return { ok: true, added: add.length, skipped: d.games.length - add.length, written: written };
+};
+CH.savePgn = function (game) {
+  return CH.giveFile(CH.gamePgn(game), 'chess-game-' + (game.date || CH.today()) + '-' + game.id + '.pgn', 'text/plain');
+};
+CH.gamesMsg = function (t) { var m = CH.$('gmMsg'); if (m) { m.textContent = t || ''; m.hidden = !t; } };
+CH.openGames = function () {
+  CH.renderGames();
+  CH.show('games');
+  if (CH.screenLayer !== 'games') { CH.pushLayer('games', CH.gamesBack); CH.screenLayer = 'games'; }
+  CH.count('games/open');
+};
+CH.gamesBack = function () { CH.screenLayer = null; CH.show('home'); CH.refreshHome(); };
+CH.renderGames = function () {
+  var games = CH.allGames(), list = CH.$('gmList');
+  list.textContent = '';
+  CH.gamesMsg('');
+  var size = CH.gamesSize();
+  CH.$('gmSize').textContent = games.length + (games.length === 1 ? ' game' : ' games') + ' on this device, about ' + Math.max(1, Math.round(size / 1024)) + ' KB.';
+  var warn = CH.$('gmWarn');
+  var pending = Object.keys(CH.gamesPending).length;
+  warn.hidden = !CH.gamesShort();
+  CH.storeNote();
+  warn.textContent = CH.gamesUnreadable ? 'The saved games could not be read, so nothing has been written over them. Save a backup of the games here first.' :
+    pending ? 'This device\'s storage is full: ' + pending + (pending === 1 ? ' game is' : ' games are') + ' not saved yet. Save a backup now so nothing is lost.' :
+      'Space for games is running short. Save a backup first. No game is ever deleted without asking.';
+  CH.drawProgress(CH.$('gmProgress'), games);
+  if (!games.length) { var li0 = document.createElement('li'); li0.className = 'note'; li0.textContent = 'No games yet. Every game you play is kept here.'; list.appendChild(li0); return; }
+  games.slice().reverse().forEach(function (g) {
+    var s = CH.gameStats(g), li = document.createElement('li');
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn gm-row'; b.setAttribute('data-id', g.id);
+    var t = document.createElement('span'); t.className = 'gm-top';
+    t.textContent = g.date + ' · ' + CH.RESULT_WORDS[g.result] + ' · Level ' + g.level + ' · ' + (g.colour === 'w' ? 'White' : 'Black');
+    var d = document.createElement('span'); d.className = 'gm-sub';
+    d.textContent = s.mistakes + (s.mistakes === 1 ? ' mistake, ' : ' mistakes, ') + s.blunders + (s.blunders === 1 ? ' blunder' : ' blunders') +
+      (s.avg !== null ? ' · ' + (s.avg < 0.5 ? 'under 1 point' : CH.fbPoints(s.avg)) + ' lost a move' : '');
+    b.appendChild(t); b.appendChild(d);
+    b.onclick = function () { CH.openSavedReview(g.id); };
+    li.appendChild(b); list.appendChild(li);
+  });
+};
+CH.drawProgress = function (svg, games) {
+  svg.textContent = '';
+  var pts = games.map(function (g) { return CH.gameStats(g).avg; }).filter(function (v) { return v !== null; });
+  var cap = CH.$('gmProgressCap');
+  if (pts.length < 2) { svg.setAttribute('hidden', ''); cap.textContent = pts.length ? 'Play another game to see a progress line.' : ''; return; }
+  svg.removeAttribute('hidden');
+  var W = 300, H = 90, max = Math.max(10, Math.ceil(Math.max.apply(null, pts) / 5) * 5);
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  CH.el('line', { x1: 0, y1: H - 1, x2: W, y2: H - 1, class: 'pg-axis' }, svg);
+  var xy = pts.map(function (v, i) { return [8 + i * (W - 16) / (pts.length - 1), 8 + (H - 16) * (v / max)]; });
+  CH.el('polyline', { points: xy.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '), class: 'pg-line' }, svg);
+  xy.forEach(function (p) { CH.el('circle', { cx: p[0], cy: p[1], r: 3, class: 'pg-dot' }, svg); });
+  cap.textContent = 'Points lost a move, game by game (lower is better): first ' + Math.round(pts[0]) + ', latest ' + Math.round(pts[pts.length - 1]) + '.';
+};
+CH.bindGames = function () {
+  CH.loadGames(); CH.storeNote();
+  CH.$('btnGames').onclick = function () { CH.openGames(); };
+  CH.$('gmHome').onclick = function () { CH.screenLayer = null; CH.popLayer(); CH.show('home'); CH.refreshHome(); };
+  CH.$('gmBackup').onclick = function () { CH.saveBackup(); };
+  CH.$('gmRestore').onclick = function () { CH.$('gmFile').value = ''; CH.$('gmFile').click(); };
+  CH.$('gmFile').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    f.text().then(function (t) {
+      var r = CH.restoreGames(t);
+      CH.renderGames();
+      CH.gamesMsg(!r.ok ? 'That file is not a backup of these games: nothing was changed.' :
+        'Restored ' + r.added + (r.added === 1 ? ' game' : ' games') + (r.skipped ? '; ' + r.skipped + ' already here were skipped' : '') + '.' +
+        (r.written ? '' : ' Storage is full: they are kept until the page closes. Save a backup.'));
+    });
+  };
+};
+
 /* == PART: test hooks == */
 var CH = (globalThis.CH = globalThis.CH || {});
 CH.plainLight = function (l) {
@@ -6656,6 +7403,19 @@ window.__chessTest = {
     return CH.lfCounts();
   },
   lightRecord: function () { return JSON.parse(JSON.stringify(CH.lfRec())); },
+  feedback: function (fen, uci) {
+    return CH.analyseTurn(fen).then(function (a) {
+      var c = CH.newChess(fen), legal = c.moves().length, mv = CH.play(c, uci);
+      if (!mv) return { error: 'illegal' };
+      var rec = { fenBefore: fen, fenAfter: c.fen(), uci: CH.moveUci(mv), san: mv.san, legalCount: legal, turn: { analysisP: Promise.resolve(a), analysis: a } };
+      return CH.gradeRecord(rec).then(function (g) {
+        rec.grade = g;
+        var f = CH.feedbackFor(rec, a);
+        return { facts: f, text: f.text, band: g.band, lost: g.chanceLost, grade: a.grade, afterLook: rec.afterLook || null, inLines: !!CH.findLine(a.grade, rec.uci), san: mv.san };
+      });
+    });
+  },
+  games: function () { return CH.allGames(); },
   endGame: function () { CH.endGame({ kind: 'resign' }); return true; },
   squareCentre: function (sq) {
     var r = CH.$('board').getBoundingClientRect(), c = CH.board.centre(sq), pad = parseFloat(getComputedStyle(CH.$('board')).paddingLeft) || 0;
@@ -6747,7 +7507,9 @@ CH.start = function () {
   CH.$('lvUp').onclick = function () { CH.stepLevel(1); };
   CH.$('btnStart').onclick = function () {
     if (CH.loadSavedGame()) {
-      CH.confirmSheet('Start a new game?', 'The game you have not finished will be lost.', 'Start new', 'Keep my game', function () {
+      CH.confirmSheet('Start a new game?', 'The game you have not finished will be kept in My games, marked unfinished.', 'Start new', 'Keep my game', function () {
+        var s = CH.loadSavedGame();
+        if (s && s.records && s.records.length) CH.recordGame(CH.gameFromKept(s), null);
         CH.clearSavedGame(); CH.newGame();
       });
       return;
@@ -6766,6 +7528,10 @@ CH.start = function () {
   CH.bindLearn();
   CH.loadLights();
   CH.$('btnMyLights').onclick = function () { CH.openMyLights(); };
+  CH.bindGames();
+  CH.$('rvBackGames').onclick = function () { CH.popLayer(); CH.savedReviewBack(); };
+  CH.$('rvPgn').onclick = function () { if (CH.reviewGame) CH.savePgn(CH.reviewGame); };
+  CH.$('rvBackup').onclick = function () { CH.saveBackup(); };
   CH.startDebug();
   CH.$('btnSettings').onclick = function () { CH.openSettings(); };
   CH.$('btnEnd').onclick = function () {
