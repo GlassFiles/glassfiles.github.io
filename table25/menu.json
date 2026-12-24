@@ -1,0 +1,86 @@
+{
+ "note": "The only file to change when the menu changes. a = with alcohol, b = no or low alcohol.",
+ "courses": [
+  {
+   "title": "Warm things up",
+   "img": [
+    "snacks"
+   ],
+   "food": [
+    "Parmesan sprout crisps",
+    "Charred sprouts with hot honey",
+    "Olives, crisps and nuts"
+   ],
+   "drinks": [
+    {
+     "a": "Mulled wine",
+     "b": "Alcohol-free mulled wine"
+    }
+   ]
+  },
+  {
+   "title": "Let’s get sparkling",
+   "img": [
+    "starter"
+   ],
+   "food": [
+    "Pâtés with Melba toast",
+    "Parma ham and melon",
+    "King prawn cocktail"
+   ],
+   "drinks": [
+    {
+     "a": "Champagne",
+     "b": "Bucks Fizz",
+     "bn": "low, not alcohol-free"
+    }
+   ]
+  },
+  {
+   "title": "Main event",
+   "img": [
+    "main"
+   ],
+   "food": [
+    "Roast turkey with herb butter",
+    "Wagyu tomahawk beef",
+    "Roast potatoes and parsnips",
+    "Chilli honey carrots",
+    "Pigs in blankets and stuffing",
+    "Sprouts, chestnuts and bacon",
+    "Savoy cabbage and broccoli",
+    "Yorkshire puddings and gravy"
+   ],
+   "drinks": [
+    {
+     "with": "With the turkey",
+     "a": "White wine",
+     "b": "Lemon and mint fizz"
+    },
+    {
+     "with": "With the beef",
+     "a": "Red wine",
+     "b": "Alcohol-free red wine"
+    }
+   ]
+  },
+  {
+   "title": "To finish",
+   "img": [
+    "dessert",
+    "cheese"
+   ],
+   "food": [
+    "Lemon meringue roulade",
+    "Christmas pudding and custard",
+    "Cheese, oatcakes and pickled walnuts"
+   ],
+   "drinks": [
+    {
+     "a": "Maple New York Sour",
+     "b": "Ginger and lime fizz"
+    }
+   ]
+  }
+ ]
+}
