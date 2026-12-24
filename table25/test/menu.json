@@ -1,36 +1,10 @@
 {
- "note": "The only file to change when the menu changes. Items marked with ? at the end are shown as 'maybe'.",
- "food": [
-  {"title": "Welcome", "items": ["Crispy sprouts, bacon and chestnuts", "Olives, crisps and nuts"]},
-  {"title": "Starter", "items": ["Pâtés and Melba toast", "Parma ham and melon", "King prawn cocktail", "Scallops?", "Smoked salmon?"]},
-  {"title": "Dinner", "items": ["Turkey and beef", "Roast potatoes and parsnips", "Chilli honey carrots", "Pigs in blankets and stuffing", "Savoy cabbage", "Yorkshires and gravy", "Broccoli?"]},
-  {"title": "Dessert", "items": ["Lemon meringue roulade", "Christmas pudding and custard", "Berries?", "Brandy sauce?"]},
-  {"title": "Cheese", "items": ["Cheese and oatcakes", "Pickled walnuts"]}
- ],
- "drinks": [
-  {"title": "Warm things up", "when": "with the snacks",
-   "full": ["Mulled wine", "a small glass"],
-   "low": ["Light mulled wine", "1 part mulled wine, 3 parts spiced Earl Grey"],
-   "none": ["No-alcohol mulled wine", "alcohol-free red, Earl Grey, orange, spices"]},
-  {"title": "Let’s get sparkling", "when": "with the starters",
-   "full": ["Champagne", "for the toast"],
-   "low": ["Bucks Fizz", "instead of champagne, only about 2%"],
-   "none": ["Lemon fizz", "lemon and soda, if you’re driving"]},
-  {"title": "Palate cleanser", "when": "just before dinner",
-   "full": ["Sgroppino", "lemon sorbet whisked with champagne"],
-   "low": ["Light sgroppino", "lemon sorbet whisked with Bucks Fizz"],
-   "none": ["Lemon ice", "lemon sorbet with soda and mint"]},
-  {"title": "Main event, part one", "when": "with the turkey",
-   "full": ["White wine", "the nice bottle"],
-   "low": ["White wine spritz", "1 part wine, 3 parts soda, lemon"],
-   "none": ["Lemon and mint fizz", "lemon, mint, soda"]},
-  {"title": "Main event, part two", "when": "with the beef",
-   "full": ["Red wine", "the nice bottle"],
-   "low": ["Red wine spritz", "1 part wine, 3 parts soda, orange"],
-   "none": ["Alcohol-free red wine", "or spiced iced tea"]},
-  {"title": "One for later", "when": "towards the end",
-   "full": ["Maple New York Sour", "maple bourbon, lemon, red wine"],
-   "low": ["Light Maple Mule", "2 tsp maple bourbon, ginger beer, lime"],
-   "none": ["Ginger and lime fizz", "fresh ginger, lime, soda"]}
+ "note": "The only file to change when the menu changes. a = with alcohol, b = no or low alcohol.",
+ "courses": [
+  {"title": "Warm things up", "img": ["snacks"], "food": ["Parmesan sprout crisps", "Olives, crisps and nuts"], "drinks": [{"a": "Mulled wine", "b": "Alcohol-free mulled wine"}]},
+  {"title": "Let’s get sparkling", "img": ["starter"], "food": ["Pâtés with Melba toast", "Parma ham and melon", "King prawn cocktail"], "drinks": [{"a": "Champagne", "b": "Bucks Fizz", "bn": "low, not alcohol-free"}]},
+  {"title": "Palate cleanser", "img": ["sorbet"], "food": ["Whisked lemon sorbet"], "drinks": [{"a": "With champagne", "b": "With soda and mint", "same": true}]},
+  {"title": "Main event", "img": ["main"], "food": ["Roast turkey with herb butter", "Roast beef and Yorkshire puddings", "Roast potatoes and parsnips", "Chilli honey carrots", "Pigs in blankets and stuffing", "Savoy cabbage and broccoli", "Gravy"], "drinks": [{"with": "With the turkey", "a": "White wine", "b": "Lemon and mint fizz"}, {"with": "With the beef", "a": "Red wine", "b": "Alcohol-free red wine"}]},
+  {"title": "To finish", "img": ["dessert", "cheese"], "food": ["Lemon meringue roulade", "Christmas pudding and custard", "Cheese, oatcakes and pickled walnuts"], "drinks": [{"a": "Maple New York Sour", "b": "Ginger and lime fizz"}]}
  ]
 }
