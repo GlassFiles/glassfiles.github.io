@@ -283,7 +283,9 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
 .coord { font-size: 27px; font-weight: 700; pointer-events: none; font-family: system-ui, sans-serif; }
 .coord.on-l { fill: var(--co-l, #1a1a1a); } .coord.on-d { fill: var(--co-d, #1a1a1a); }
 .hl-last { fill: var(--hl-last); } .hl-sel { fill: var(--hl-sel); } .hl-check { fill: var(--hl-check); }
-.pc, .ghost { pointer-events: none; }
+.pc, .ghost, .hl-aim, .aim-ring { pointer-events: none; }
+.hl-aim { fill: var(--hl-sel); stroke: var(--move); stroke-width: 6; }
+.aim-ring { fill: none; stroke: var(--move); stroke-width: 7; opacity: 0.9; }
 .dest-dot { fill: rgba(20, 30, 20, 0.35); }
 .dest-cap { fill: none; stroke: rgba(20, 30, 20, 0.35); stroke-width: 8; }
 .dest.unsafe .dest-dot { fill: rgba(200, 16, 46, 0.25); }
@@ -541,7 +543,7 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
       </div>
     </section>
   </main>
-  <footer class="foot"><span id="ver">v0.9.3</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
+  <footer class="foot"><span id="ver">v0.9.4</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
   <div id="debugPanel" class="debug" hidden aria-hidden="true"></div>
 </div>
 
@@ -3981,7 +3983,7 @@ return exports; })();
 
 /* == PART: edition == */
 var CH = (globalThis.CH = globalThis.CH || {});
-CH.VERSION = "0.9.3";
+CH.VERSION = "0.9.4";
 CH.EDITION = {"name":"test","storagePrefix":"chess_test_","testHooks":true};
 
 /* == PART: model == */
@@ -5106,12 +5108,14 @@ CH.Board = function (svg, opts) {
   this.idSuffix = opts.idSuffix || '';
   this.gSq = CH.el('g', { class: 'b-squares' }, svg);
   this.gHl = CH.el('g', { class: 'b-hl' }, svg);
+  this.gAim = CH.el('g', { class: 'b-aim' }, svg);
   this.gStars = CH.el('g', { class: 'b-stars' }, svg);
   this.gCoords = CH.el('g', { class: 'b-coords' }, svg);
   this.gPieces = CH.el('g', { class: 'b-pieces' }, svg);
   this.gHold = CH.el('g', { class: 'b-hold' }, svg);
   this.gLights = CH.el('g', { class: 'b-lights' }, svg);
   this.gArrows = CH.el('g', { class: 'b-arrows' }, svg);
+  this.gRing = CH.el('g', { class: 'b-ring' }, svg);
   this.gDrag = CH.el('g', { class: 'b-drag' }, svg);
   this._drawSquares();
   if (this.interactive) this._bindInput();
@@ -5281,60 +5285,94 @@ CH.Board.prototype._pt = function (ev) {
   var pad = parseFloat(getComputedStyle(this.svg).paddingLeft) || 0;
   return [(ev.clientX - r.left - pad) / (r.width - 2 * pad) * 800, (ev.clientY - r.top - pad) / (r.height - 2 * pad) * 800];
 };
+CH.AIM_HOLD = 12;
+CH.Board.prototype._aim = function (p, big) {
+  var sq = this.sqAt(p[0], p[1]);
+  if (this.aimed) {
+    var a = this.xyOf(this.aimed), h = CH.AIM_HOLD;
+    if (p[0] >= a[0] - h && p[0] <= a[0] + 100 + h && p[1] >= a[1] - h && p[1] <= a[1] + 100 + h) sq = this.aimed;
+  }
+  if (!sq || !this.dests || this.dests.indexOf(sq) < 0) sq = null;
+  if (sq === this.aimed) return sq;
+  this._unaim();
+  this.aimed = sq;
+  if (!sq) return null;
+  var xy = this.xyOf(sq);
+  CH.el('rect', { x: xy[0], y: xy[1], width: 100, height: 100, class: 'hl-aim', 'data-sq': sq }, this.gAim);
+  CH.el('circle', { cx: xy[0] + 50, cy: xy[1] + 50, r: big ? 92 : 47, class: 'aim-ring' }, this.gRing);
+  return sq;
+};
+CH.Board.prototype._unaim = function () { this.aimed = null; this.gAim.textContent = ''; this.gRing.textContent = ''; };
 CH.Board.prototype._bindInput = function () {
-  var self = this, drag = null, touched = false;
+  var self = this, act = null;
   this.svg.addEventListener('touchstart', function (ev) { if (ev.cancelable) ev.preventDefault(); }, { passive: false });
+  function grab(ev) { try { self.svg.setPointerCapture(ev.pointerId); } catch (e) {} }
   this.svg.addEventListener('pointerdown', function (ev) {
+    if (act && !ev.isPrimary) { ev.preventDefault(); return; }
+    if (act) end({ pointerId: act.id, clientX: -1, clientY: -1 }, false);
     var now = CH.now();
     if (!self.enabled || (self.deadTap && now - self.deadTap < CH.TAP_GUARD_MS)) { self.deadTap = now; return; }
     var p = self._pt(ev), sq = self.sqAt(p[0], p[1]);
     if (!sq) return;
     if (self.tapOnly) { ev.preventDefault(); self._emit('tap', sq); return; }
     ev.preventDefault();
-    var pc = self.chess && self.chess.get(sq);
-    if (self.selected && self.dests && self.dests.indexOf(sq) >= 0) {
-      var from = self.selected;
-      self._deselect(false);
-      self._emit('move', from, sq);
-      return;
-    }
+    var pc = self.chess && self.chess.get(sq), big = ev.pointerType === 'touch';
     if (pc && pc.color === self.turnColor) {
-      if (self.selected === sq) { drag = { sq: sq, x: p[0], y: p[1], moved: false, wasSelected: true }; }
-      else { self._select(sq); drag = { sq: sq, x: p[0], y: p[1], moved: false, wasSelected: false }; }
-      try { self.svg.setPointerCapture(ev.pointerId); } catch (e) {}
+      var was = self.selected === sq;
+      if (!was) self._select(sq);
+      act = { id: ev.pointerId, kind: 'drag', sq: sq, x: p[0], y: p[1], moved: false, wasSelected: was, big: big };
+      grab(ev);
       return;
     }
-    if (self.selected && self.keepOnMiss && sq !== self.selected) { self._emit('miss', self.selected, sq); return; }
-    if (self.selected) { var was = self.selected; self._deselect(true); self._emit('refused', was, sq); }
-    if (pc) { touched = true; self._emit('touch'); try { self.svg.setPointerCapture(ev.pointerId); } catch (e) {} }
+    if (self.selected) {
+      act = { id: ev.pointerId, kind: 'aim', sq: sq, big: big };
+      self._aim(p, big);
+      grab(ev);
+      return;
+    }
+    if (pc) { act = { id: ev.pointerId, kind: 'touch' }; self._emit('touch'); grab(ev); }
   });
   this.svg.addEventListener('pointermove', function (ev) {
-    if (!drag) return;
+    if (!act || ev.pointerId !== act.id || act.kind === 'touch') return;
     var p = self._pt(ev);
-    if (!drag.moved && Math.abs(p[0] - drag.x) + Math.abs(p[1] - drag.y) < 18) return;
-    if (!drag.moved) {
-      drag.moved = true;
-      var el = self.pieceEl(drag.sq);
-      if (el) { el.style.opacity = '0.35'; drag.ghost = CH.el('image', { href: el.getAttribute('href'), width: 110, height: 110, class: 'ghost' }, self.gDrag); }
+    if (act.kind === 'aim') { self._aim(p, act.big); return; }
+    if (!act.moved && Math.abs(p[0] - act.x) + Math.abs(p[1] - act.y) < 18) return;
+    var w = act.big ? 150 : 110;
+    if (!act.moved) {
+      act.moved = true;
+      var el = self.pieceEl(act.sq);
+      if (el) { el.style.opacity = '0.35'; act.ghost = CH.el('image', { href: el.getAttribute('href'), width: w, height: w, class: 'ghost' }, self.gDrag); }
     }
-    if (drag.ghost) { drag.ghost.setAttribute('x', p[0] - 55); drag.ghost.setAttribute('y', p[1] - 80); }
+    if (act.ghost) { act.ghost.setAttribute('x', p[0] - w / 2); act.ghost.setAttribute('y', p[1] - w / 2); }
+    self._aim(p, act.big);
   });
-  function end(ev) {
-    if (touched) { touched = false; self._emit('untouch'); }
-    if (!drag) return;
-    var d = drag; drag = null;
+  function end(ev, lifted) {
+    if (!act || ev.pointerId !== act.id) return;
+    var d = act; act = null;
+    if (d.kind === 'touch') { self._emit('untouch'); return; }
     if (d.ghost) d.ghost.remove();
-    var el = self.pieceEl(d.sq); if (el) el.style.opacity = '';
-    if (!d.moved) {
+    var el = d.kind === 'drag' && self.pieceEl(d.sq); if (el) el.style.opacity = '';
+    var p = self._pt(ev), to = lifted && self.enabled && self.selected && (d.kind === 'aim' || d.moved) ? self._aim(p, d.big) : null;
+    var sq = self.sqAt(p[0], p[1]), from = self.selected;
+    self._unaim();
+    if (!from) return;
+    if (to) { self._deselect(false); self._emit('move', from, to); return; }
+    if (!lifted) { if (d.kind === 'drag' && d.moved) self._deselect(true); return; }
+    if (d.kind === 'aim') {
+      if (sq !== d.sq) return;
+      if (self.keepOnMiss) { self._emit('miss', from, sq); return; }
+      self._deselect(true); self._emit('refused', from, sq);
+      return;
+    }
+    if (!d.moved || sq === d.sq) {
       if (d.wasSelected) self._deselect(true);
       return;
     }
-    var p = self._pt(ev), sq = self.sqAt(p[0], p[1]);
-    if (sq && self.dests && self.dests.indexOf(sq) >= 0) { self._deselect(false); self._emit('move', d.sq, sq); }
-    else { self._deselect(true); if (sq && sq !== d.sq) self._emit('refused', d.sq, sq); }
+    self._deselect(true); if (sq) self._emit('refused', d.sq, sq);
   }
-  this.svg.addEventListener('pointerup', end);
-  this.svg.addEventListener('pointercancel', end);
+  this.svg.addEventListener('pointerup', function (ev) { end(ev, true); });
+  this.svg.addEventListener('pointercancel', function (ev) { end(ev, false); });
+  this.svg.addEventListener('lostpointercapture', function (ev) { end(ev, false); });
 };
 CH.Board.prototype._select = function (sq) {
   this.selected = sq;
@@ -5352,7 +5390,7 @@ CH.Board.prototype._deselect = function (putBack) {
   this.setPosition(this.chess, this.marks);
   if (putBack) this._emit('release');
 };
-CH.Board.prototype.cancelHold = function () { this.selected = null; this.dests = null; this.gHold.textContent = ''; };
+CH.Board.prototype.cancelHold = function () { this._unaim(); this.selected = null; this.dests = null; this.gHold.textContent = ''; };
 
 /* == PART: words == */
 var CH = (globalThis.CH = globalThis.CH || {});
