@@ -98,7 +98,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-
   border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.25);
   padding: var(--frame-w, 0px); background: var(--board-frame, transparent);
 }
-body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen="game"] .foot, body[data-screen="lesson"] .foot { display: none; }
+body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen="game"] .foot, body[data-screen="lesson"] .foot, body[data-screen="practice"] .top, body[data-screen="practice"] .foot { display: none; }
 :root { --insx: calc(env(safe-area-inset-left, 0px) + env(safe-area-inset-right, 0px)); --insy: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)); }
 .bscreen { gap: 6px; padding: 4px 0 6px; }
 .bscreen .side { display: contents; }
@@ -116,19 +116,33 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
   .bscreen .boardwrap { margin: 0; width: auto; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 4px); }
   .bscreen .side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .bscreen .board { min-width: 0; width: min(calc(var(--vvh, 100dvh) - var(--insy) - 8px), calc(100vw - var(--insx) - 262px), 720px); }
-  body[data-screen="game"] #app, body[data-screen="lesson"] #app { max-width: 1140px; }
+  body[data-screen="game"] #app, body[data-screen="lesson"] #app, body[data-screen="practice"] #app { max-width: 1140px; }
 }
 @media (min-width: 900px) and (min-height: 560px) and (min-aspect-ratio: 1/1) {
   .bscreen { column-gap: 16px; } .bscreen .side { gap: 10px; }
   .bscreen .board { width: min(calc(var(--vvh, 100dvh) - var(--insy) - 12px), calc(100vw - var(--insx) - 336px), 720px); }
 }
 @media (max-width: 640px) and (min-aspect-ratio: 1/1) { .gamebar .seg { display: none; } }   
+#game.shortbar .gamebar .seg { display: none; } .gamebar #btnEnd { padding: 4px 10px; }   
+.rv-given { margin: 2px 0; } .rv-kept { flex: 1 1 100%; }
+.pr-ask { min-height: 0; } .pr-out .note { margin: 4px 0 0; } .pr-right { color: var(--accent); }
+.pr-row { display: flex; gap: 8px; } .pr-row .btn { flex: none; } .pr-row #prNext, .pr-row #prKnow { flex: 1 1 auto; }
+.pr-row .btn[hidden] { display: none; }
+@media (max-aspect-ratio: 1/1) { #practice.answered .board { min-width: 200px; width: min(100%, max(200px, calc(var(--vvh, 100dvh) - var(--insy) - 18.5rem)), 800px); } }
 .gametip { margin: 0; padding: 4px 10px; font-size: 0.9rem; border-left: 4px solid var(--move); background: var(--card); border-radius: 0 8px 8px 0; }
 .gametip[hidden] { display: none; }
 .gameend { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 12px 10px; border: 2px solid var(--accent); border-radius: 10px; background: var(--card); }
 .gameend[hidden] { display: none; }
 .ge-title { font-weight: 700; font-size: 1.15rem; } .ge-why { margin: 0 0 4px; }
 #game.ended .lightbar, #game.ended .actions { display: none; }
+@media (max-height: 700px) {
+  .gameend:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 0; align-items: center; padding: 5px 8px 5px 10px; }
+  .ge-title { font-size: 1rem; line-height: 1.2; } .ge-why { margin: 0; font-size: 0.85rem; line-height: 1.25; }
+  .gameend .btn { grid-column: 2; grid-row: 1 / span 2; padding: 4px 10px; }
+  #game.ended .band-note { display: none; }
+}
+@media (max-height: 599px) { #game.ended .row1 { display: none; } }   
+@media (max-width: 640px) and (min-aspect-ratio: 1/1) { .gameend:not([hidden]) { display: flex; gap: 2px; } #game .fb-head { flex-wrap: wrap; gap: 2px 8px; } #game .fb-body { flex-basis: 5.5em; } }   
 .w-list { margin: 0; } .w-list dt { font-weight: 700; margin-top: 8px; } .w-list dd { margin: 0; }
 .lightbar {
   display: flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--line); background: var(--card);
@@ -167,14 +181,14 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
 .ch-mid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 4; }
 .ch-line, .pg-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
 .ch-dot { fill: #111; stroke: #fff; stroke-width: 1.5; } .ch-hit { fill: rgba(0,0,0,0.001); cursor: pointer; }
-.pg-dot { fill: var(--accent); } .pg-axis { stroke: var(--line); }
+.pg-dot { fill: var(--accent); } .pg-no { fill: var(--ink); font-size: 11px; font-weight: 700; } .pg-axis { stroke: var(--line); }
 .rv-turns { display: flex; flex-wrap: wrap; gap: 6px; }
 .rv-threats { margin: 0; padding-left: 1.2em; } .rv-threats li { padding: 2px 0; }
 .rv-work { font-weight: 600; margin: 4px 0; }
 .rv-moves { display: flex; flex-wrap: wrap; gap: 4px; }
 .rv-moves .mv { min-height: 44px; min-width: 44px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 0.95rem; cursor: pointer; }
 .rv-moves .mv.mine { background: var(--card); font-weight: 600; }
-.rv-moves .mv.band-slip { border-color: #b3261e; } .rv-moves .mv.band-mistake { border-color: #1f4fa0; border-width: 2px; } .rv-moves .mv.band-blunder { border-color: #111; border-width: 3px; }
+.rv-moves .mv.band-slip { border-color: #4a86c5; } .rv-moves .mv.band-mistake { border-color: #1c4a94; border-width: 2px; } .rv-moves .mv.band-blunder { border-color: #111; border-width: 3px; }
 .rv-moves .mv.band-best { border-color: #8a6a00; }
 .gm-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .gm-row { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
@@ -184,7 +198,7 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
 .rp-why { display: flex; flex-direction: column; gap: 6px; }
 .rp-why .btn { text-align: left; }
 .rp-why .btn[aria-pressed="true"] { border: 2px solid var(--accent); background: #e6efe9; font-weight: 600; }
-.rp-label { display: block; margin-top: 8px; font-weight: 600; }
+.rp-label { scroll-margin: 6px; display: block; margin-top: 8px; font-weight: 600; }
 .rp-note { display: block; width: 100%; margin-top: 4px; font: inherit; font-weight: 400; font-size: max(16px, 1rem); padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); resize: vertical; min-height: 60px; }
 .rp-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 0; user-select: text; -webkit-user-select: text; }
 .rp-msg { margin: 6px 0; font-weight: 600; } .rp-msg:empty { display: none; }
@@ -196,7 +210,7 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
 .mini-target { width: 40px; height: 40px; flex: none; }
 .fb-body { flex: 1; min-width: 0; }
 .fb-band { font-weight: 700; font-size: 1.1rem; line-height: 1.2; overflow-wrap: anywhere; }
-.fb-note { font-size: 0.85rem; line-height: 1.25; color: var(--muted); } .fb-note:empty { display: none; }
+.fb-note { font-size: 0.85rem; line-height: 1.25; color: var(--muted); } .fb-note:empty { display: none; } .fb-lit { margin: 2px 0 0; }
 .fb-back { margin-top: 6px; }
 @media (max-height: 599px) { .band-note { display: none; } .fb-head:has(#fbSee:not([hidden])) .mini-target { display: none; } .fb-btns .btn { padding: 4px 8px; } }
 @media (max-width: 480px) and (max-height: 700px), (max-height: 480px) {
@@ -214,6 +228,18 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
 .overlay[hidden] { display: none; }
 .sheet { background: var(--bg); width: 100%; max-width: 560px; max-height: calc(100% - 20px); overflow: auto; border-radius: 16px 16px 0 0; padding: 14px 14px 18px; display: flex; flex-direction: column; gap: 10px; }
 .sheet h2 { margin: 0 0 4px; font-size: 1.2rem; }
+.sheet { overflow: hidden; } #sheetBody { overflow: auto; min-height: 0; margin: 0 -14px -18px; padding: 0 14px 18px; overscroll-behavior: contain; }
+.sheet-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -6px -6px -6px 0; } .sheet-head[hidden] { display: none; }
+.sheet-head h2 { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.sheet-x { flex: none; margin-left: auto; font-size: 1.15rem; }
+.sheet .moment-board { margin-left: auto; margin-right: auto; }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {   
+  .sheet.with-board { max-width: 860px; padding: 8px 6px 8px 12px; flex-direction: row-reverse; gap: 4px; }
+  .sheet.with-board .sheet-head { margin: 0; align-items: flex-start; }
+  .sheet.with-board #sheetBody { flex: 1; margin: 0; padding: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: start; grid-auto-rows: min-content; }
+  .sheet.with-board #sheetBody > * { grid-column: 2; margin-top: 0; margin-bottom: 0; }
+  .sheet.with-board #sheetBody > .moment-board { grid-column: 1; grid-row: 1 / span 12; align-self: start; margin: 0; min-width: 0; width: min(calc(var(--vvh, 100dvh) - 40px), 50vw); }
+}
 .sheet .row { display: flex; gap: 8px; flex-wrap: wrap; }
 .promo-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .promo-row button { width: 72px; height: 72px; padding: 4px; }
@@ -237,6 +263,7 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
 .work-list { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; }
 .work-list li { border-bottom: 1px solid var(--line); padding: 4px 0; overflow-wrap: anywhere; }
 .moment-board { width: min(100%, 420px, calc(100dvh - 300px)); min-width: 220px; aspect-ratio: 1 / 1; align-self: center; }
+.moment-board.less { width: min(100%, 420px, calc(100dvh - 24rem)); }
 .moment-cap { font-weight: 600; min-height: 2.6em; }
 .moment-nav { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) {
@@ -279,8 +306,8 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
 .light.faint .l-halo { opacity: 0.3; }
 .r-arrow { stroke-width: 12; stroke-linecap: round; opacity: 0.85; }
 .r-arrow.move { stroke: var(--move); } .r-arrow.better { stroke: var(--better); }
-.band-best { color: #8a6a00; } .band-depends { color: #5b3f8c; } .band-slip { color: #b3261e; }
-.band-mistake { color: #1f4fa0; } .band-blunder { color: #111; }
+.band-best { color: #8a6a00; } .band-depends { color: #5b3f8c; } .band-slip { color: #2f6da8; }
+.band-mistake { color: #1c4a94; } .band-blunder { color: #111; }
 .star { fill: #f5c400; stroke: #6b4f00; stroke-width: 4; stroke-linejoin: round; pointer-events: none; }
 .ml-full { fill: rgba(31, 95, 191, 0.32); stroke: #1f5fbf; stroke-width: 3; pointer-events: none; }
 .ml-dot { fill: rgba(20, 30, 20, 0.28); pointer-events: none; }
@@ -343,6 +370,7 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
         <button type="button" class="btn big" id="btnLearn">Start here: learn the moves</button>
         <button type="button" class="btn primary big" id="btnStart">I know the moves</button>
       </div>
+      <button type="button" class="btn" id="btnPractice" hidden>Practise my misses</button>
       <div class="row2"><button type="button" class="btn" id="btnGames">My games</button><button type="button" class="btn" id="btnMyLights">My lights</button></div>
       <p class="note">Show me: the lights come before your move. Test me: none come before; after your move you see what there was.</p>
     </section>
@@ -386,10 +414,11 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
             </div>
           </div>
           <p class="fb-say" id="fbSay" aria-live="polite"></p>
+          <p class="fb-note band-note fb-lit" id="fbLit"></p>
           <button type="button" class="btn small fb-back" id="fbBack" hidden>Take this move back</button>
         </div>
         <div class="actions">
-          <button type="button" class="btn" id="btnEnd">End game</button>
+          <button type="button" class="btn" id="btnEnd">Leave or end</button>
           <div class="seg compact" data-setting="mode">
             <button type="button" data-v="show">Show me</button><button type="button" data-v="test">Test me</button>
           </div>
@@ -425,8 +454,12 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
       <p class="note" id="rvMeta"></p>
       <div class="alert" id="rvSaveMsg" role="alert" hidden><span class="rv-save-text"></span> <button type="button" class="btn small" id="rvBackup">Save a backup</button></div>
       <p class="rv-work" id="rvWork"></p>
+      <button type="button" class="btn" id="rvPractise" hidden>Practise the misses of this game</button>
+      <p class="note" id="rvLeft" hidden></p>
       <p class="rv-avg" id="rvAvg"></p>
       <p class="note" id="rvTaken" hidden></p>
+      <p class="rv-given" id="rvGiven" hidden></p>
+      <p class="rv-given" id="rvFree" hidden></p>
       <div id="rvChancesWrap" class="rv-chances">
         <h3>Your winning chances</h3>
         <svg id="rvChances" class="ch-svg" role="img" aria-label="Your winning chances through the game, before and after each of your moves"></svg>
@@ -450,6 +483,7 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
         <div id="rvWorkingBody"></div>
       </details>
       <div class="actions stick">
+        <p class="note rv-kept" id="rvKept" role="status" hidden></p>
         <button type="button" class="btn primary" id="btnAgain">New game</button>
         <button type="button" class="btn" id="rvBackGames" hidden>‹ My games</button>
         <button type="button" class="btn" id="rvPgn">Save this game</button>
@@ -465,17 +499,55 @@ body[data-screen="game"] .top, body[data-screen="lesson"] .top, body[data-screen
       <input type="file" id="gmFile" accept="application/json,.json" hidden>
       <p class="note" id="gmMsg" role="status" hidden></p>
       <p class="note">Your games stay on this device. Nothing leaves it unless you save a backup or a game yourself.</p>
-      <svg id="gmProgress" class="pg-svg" role="img" aria-label="Points lost a move, game by game" hidden></svg>
+      <svg id="gmProgress" class="pg-svg" role="img" aria-label="Mistakes and blunders, game by game" hidden></svg>
       <p class="note" id="gmProgressCap"></p>
+      <p class="note" id="gmPractice" hidden>When one of your moves is graded Mistake or Blunder, a button on the first page, "Practise my misses", asks you that position again.</p>
       <ol id="gmList" class="gm-list"></ol>
     </section>
+
+    <section id="practice" class="screen bscreen" data-screen="practice" hidden>
+      <div class="boardwrap"><svg id="practiceBoard" class="board" aria-label="Practice board"></svg></div>
+      <div class="side">
+        <div class="rowhead row1" data-gear><button type="button" class="btn small" id="prBack">‹ Home</button><h2 class="lettering" id="prTitle">Practise my misses</h2></div>
+        <p class="ls-say pr-ask" id="prAsk" aria-live="polite"></p>
+        <p class="gametip" id="prTip" role="status" hidden></p>
+        <div class="feedback pr-out" id="prOut" aria-live="polite" hidden>
+          <div class="fb-band" id="prBand"></div>
+          <p class="fb-say" id="prSay"></p>
+          <p class="fb-say" id="prThen"></p>
+          <p class="note" id="prKey"></p>
+        </div>
+        <div class="pr-row" id="prButtons">
+          <button type="button" class="btn" id="prKnow" hidden>I don't know, show me</button>
+          <button type="button" class="btn primary" id="prNext" hidden>Next</button>
+          <button type="button" class="btn" id="prMore" hidden>More</button>
+          <button type="button" class="btn rp-flag" id="prReport" aria-label="Report this sentence" title="Report this sentence" hidden><span aria-hidden="true">⚑</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="practiceEnd" class="screen" data-screen="practiceEnd" hidden>
+      <h2 id="peTitle" class="lettering"></h2>
+      <p class="rv-avg" id="peLearnt"></p>
+      <p id="peWhy" class="lead"></p>
+      <p id="peWhen" class="lead"></p>
+      <p class="alert" id="peStore" role="alert" hidden></p>
+      <ol id="peList" class="gm-list"></ol>
+      <p class="note" id="peHow">Learnt means right first time on two different days, after the day of the game. Each position comes back after 1, 3, 7 and 21 days.</p>
+      <div class="actions stick">
+        <button type="button" class="btn primary" id="peAgain" hidden>Another round</button>
+        <button type="button" class="btn" id="peBack" hidden>‹ Review</button>
+        <button type="button" class="btn" id="peHome">Home</button>
+      </div>
+    </section>
   </main>
-  <footer class="foot"><span id="ver">v0.8.1</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
+  <footer class="foot"><span id="ver">v0.9.3</span> · <button type="button" class="linkbtn" id="btnLicences">Licences</button></footer>
   <div id="debugPanel" class="debug" hidden aria-hidden="true"></div>
 </div>
 
 <div id="overlay" class="overlay" hidden>
   <div class="sheet" role="dialog" aria-modal="true" id="sheet">
+    <div class="sheet-head" id="sheetHead"><button type="button" class="icon-btn sheet-x" id="sheetX" aria-label="Close"><span aria-hidden="true">✕</span></button></div>
     <div id="sheetBody"></div>
   </div>
 </div>
@@ -3909,7 +3981,7 @@ return exports; })();
 
 /* == PART: edition == */
 var CH = (globalThis.CH = globalThis.CH || {});
-CH.VERSION = "0.8.1";
+CH.VERSION = "0.9.3";
 CH.EDITION = {"name":"test","storagePrefix":"chess_test_","testHooks":true};
 
 /* == PART: model == */
@@ -4910,8 +4982,8 @@ CH.saveSettings = function () {
 };
 CH.plainRecord = function (r) {
   return { n: r.n, moveNo: r.moveNo, san: r.san, uci: r.uci, fenBefore: r.fenBefore, fenAfter: r.fenAfter,
-    legalCount: r.legalCount, mode: r.mode, grade: r.grade || null, lights: r.lights || [],
-    ply: r.ply, ms: r.ms || null, fb: r.fb ? { text: r.fb.text || '', line: r.fb.line || null, betterLine: r.fb.betterLine || null, kind: r.fb.kind || (r.fb.allowed && r.fb.allowed.kind) || null } : null,
+    legalCount: r.legalCount, mode: r.mode, hit: r.hit || undefined, grade: r.grade || null, lights: r.lights || [],
+    ply: r.ply, ms: r.ms || null, fb: r.fb ? { text: r.fb.text || '', line: r.fb.line || null, betterLine: r.fb.betterLine || null, kind: r.fb.kind || (r.fb.allowed && r.fb.allowed.kind) || null, mate: r.fb.mate || undefined, gives: r.fb.gives || undefined, free: r.fb.free || undefined } : null,
     shown: r.shown || [], lfEvents: r.lfEvents || r.ev || [],
     snap: r.grade ? null : r.lfSnap || null, again: r.again || undefined };
 };
@@ -5233,7 +5305,7 @@ CH.Board.prototype._bindInput = function () {
       return;
     }
     if (self.selected && self.keepOnMiss && sq !== self.selected) { self._emit('miss', self.selected, sq); return; }
-    if (self.selected) self._deselect(true);
+    if (self.selected) { var was = self.selected; self._deselect(true); self._emit('refused', was, sq); }
     if (pc) { touched = true; self._emit('touch'); try { self.svg.setPointerCapture(ev.pointerId); } catch (e) {} }
   });
   this.svg.addEventListener('pointermove', function (ev) {
@@ -5259,7 +5331,7 @@ CH.Board.prototype._bindInput = function () {
     }
     var p = self._pt(ev), sq = self.sqAt(p[0], p[1]);
     if (sq && self.dests && self.dests.indexOf(sq) >= 0) { self._deselect(false); self._emit('move', d.sq, sq); }
-    else self._deselect(true);
+    else { self._deselect(true); if (sq && sq !== d.sq) self._emit('refused', d.sq, sq); }
   }
   this.svg.addEventListener('pointerup', end);
   this.svg.addEventListener('pointercancel', end);
@@ -5293,11 +5365,12 @@ CH.WORDS = [
   ['Grades and points', [
     ['Winning chances', 'Out of 100. An even game is 50. A move that loses 10 points takes you from 50 to 40.'],
     ['Best, Slip, Mistake, Blunder', 'How many points your move lost against the best one: 2 or fewer, up to 5, up to 15, more.'],
-    ['It depends', 'The best moves were too close to tell apart, so it is never marked wrong.'],
-    ['Still winning, Still losing', 'The game was already decided, and your move did not change that.']]],
+    ['It depends', 'Two or more moves were about equally good. Yours is not marked wrong, even if it gave up a little.'],
+    ['Still winning, Still losing', 'The game was as good as decided before your move, and still is. You may have given some of it away, even a piece, but it is not marked wrong.']]],
   ['Dangers and chances', [
     ['Pulse, Step', 'How the lights change. Pulse shows them one after another by itself. Step waits for you to tap the bar.'],
-    ['Nothing to show', 'Nothing would cost you 5 points or more. When you are far ahead or far behind, even a lost piece may not, so check for yourself.'],
+    ['Nothing to show', 'The lights found no threat that costs you 5 points or more, and no single piece to win. There can still be a better move, and when you are far ahead or far behind even a piece may go unlit. So look for yourself.'],
+    ['Solid and dashed lines', 'A dashed line shows the move that would come first. A solid line joins a piece to what it could take after that.'],
     ['Loose piece', 'A piece that can be taken for nothing, or for less than it is worth.'],
     ['Fork', 'One piece attacks two at once, and only one of them can get away.'],
     ['Pin', 'A piece that should not move, because something worth more stands behind it.'],
@@ -5305,9 +5378,9 @@ CH.WORDS = [
     ['Discovered attack', 'One piece steps aside, and the piece behind it attacks.'],
     ['Back rank', 'A king shut in on its own first row by its own pawns, open to mate there by a rook or queen.'],
     ['Long line', 'A bishop, rook or queen attacking from far across the board.'],
-    ['Backward move', 'A piece going back towards its own side: easy to miss.']]]
+    ['Backward move', 'A piece that goes back towards its own side to attack or take. Easy to miss.']]]
 ];
-CH.openWords = function () {
+CH.openWords = function (back) {
   CH.openSheet(function (body) {
     var add = function (tag, cls, text, to) { var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; (to || body).appendChild(e); return e; };
     add('h2', '', 'What the words mean');
@@ -5317,7 +5390,7 @@ CH.openWords = function () {
       g[1].forEach(function (w) { add('dt', '', w[0], dl); add('dd', '', w[1], dl); });
     });
     var b = add('button', 'btn primary', 'Close'); b.type = 'button'; b.id = 'wordsClose'; b.onclick = function () { CH.closeSheet(); };
-  }, { name: 'words' });
+  }, { name: 'words', onClose: typeof back === 'function' ? back : null });
 };
 
 /* == PART: feedback == */
@@ -5342,43 +5415,6 @@ CH.fbBackSquare = function (sq, mv) {
   }
   return sq;
 };
-CH.fbWins = function (fen, line, plies) {
-  var start = CH.newChess(fen), pv = line.pv || [], mover = start.turn(), other = CH.other(mover);
-  var f = CH.followLine(fen, pv, plies + 1);
-  var sq = {}, took = [], gave = [], net = 0, promo = null, promoPly = null, promoLost = false;
-  f.caps.forEach(function (cp) {
-    if (cp.ply >= plies && !(cp.ply === plies && cp.by !== mover && sq[cp.at] !== undefined)) return;
-    var v = cp.by === mover ? CH.VAL[cp.type] : -CH.VAL[cp.type];
-    sq[cp.at] = (sq[cp.at] || 0) + v; net += v;
-    var was = start.get(cp.orig), named = was && was.type === 'p' && cp.type !== 'p' ? { type: 'p', orig: cp.orig, ply: cp.ply, by: cp.by, at: cp.at } : cp;
-    if (named !== cp && cp.by !== mover) promoLost = true;
-    if (cp.by === mover) took.push(named); else gave.push(named);
-  });
-  f.promos.forEach(function (p) {
-    if (p.ply >= plies) return;
-    var piece = (pv[p.ply] || '')[4] || 'q', v = CH.VAL[piece] - 1;
-    if (p.by === mover) { net += v; if (!promo) { promo = piece; promoPly = p.ply; } } else net -= v;
-  });
-  if (promoLost) promo = promoPly = null;
-  var s = line.score, g = CH.followLine(fen, pv, plies);
-  var mate = !!(s && s.mate !== undefined && s.mate !== null && s.mate > 0) ||
-    (g.plies === Math.min(pv.length, plies) && g.final.isCheckmate() && g.final.turn() === other);
-  return { net: net, pawns: net > 0.5 ? net : 0, took: took, gave: gave, promo: promo, promoPly: promoPly, mate: mate };
-};
-CH.fbMaterial = function (chess, color) {
-  var m = 0, b = chess.board();
-  for (var r = 0; r < 8; r++) for (var f = 0; f < 8; f++) { var pc = b[r][f]; if (pc && pc.type !== 'k') m += pc.color === color ? CH.VAL[pc.type] : -CH.VAL[pc.type]; }
-  return m;
-};
-CH.FB.backTolerance = 1.5;
-CH.fbGain = function (fen, line, plies) {
-  var w = CH.fbWins(fen, line, plies);
-  if (w.mate || !(w.pawns > 0) || !line.score) return w;
-  var c = CH.newChess(fen), sc = line.score, m = CH.fbMaterial(c, c.turn());
-  var raw = sc.mate !== undefined && sc.mate !== null ? (sc.mate > 0 ? 99 : -99) : sc.cp / 100;
-  if (raw - m < w.pawns - Math.max(CH.FB.backTolerance, w.pawns / 3)) { w.unbacked = { pawns: w.pawns, score: raw, material: m }; w.pawns = 0; }
-  return w;
-};
 CH.NUM_WORDS = ['', 'a', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
 CH.fbWhat = function (types, owner) {
   var count = {};
@@ -5391,14 +5427,6 @@ CH.fbWhat = function (types, owner) {
     return (CH.NUM_WORDS[n] || String(n)) + ' ' + CH.PIECE_PLURAL[t];
   });
   return owner + ' ' + (parts.length === 1 ? parts[0] : parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1]);
-};
-CH.fbGainWords = function (w, owner, otherOwner) {
-  if (!(w.pawns > 0)) return null;
-  var take = w.took.length ? CH.fbWhat(w.took.map(function (cp) { return cp.type; }), owner) : null;
-  var back = w.gave.length ? CH.fbWhat(w.gave.map(function (cp) { return cp.type; }), otherOwner) : null;
-  if (take && back) take += ' for ' + back;
-  var promo = w.promo ? 'a new ' + CH.PIECE_WORDS[w.promo] : null;
-  return take || promo ? { take: take, promo: promo, later: !!promo && w.promoPly > 0 } : null;
 };
 CH.fbKindWord = function (k) { return k ? ' (' + CH.LABEL_WORDS[k].toLowerCase() + ')' : ''; };
 CH.fbLost = function (lost, band) {
@@ -5457,163 +5485,411 @@ CH.fbBackRank = function (fen, pv) {
   var side = c.turn(), ks = CH.kingSquare(c, side), row = side === 'w' ? '1' : '8';
   return ks[1] === row && c.attackers(ks, CH.other(side)).some(function (s) { return s[1] === row && (c.get(s).type === 'r' || c.get(s).type === 'q'); });
 };
-CH.fbThreatTo = function (chess, d) {
-  var types = (d.targets || []).map(function (s) { var p = chess.get(s); return p ? p.type : null; }).filter(Boolean), seen = {}, twice = false;
-  types.forEach(function (t) { if (seen[t]) twice = true; seen[t] = 1; });
-  return twice && Object.keys(seen).length > 1 ? CH.fbWhat(types, 'your') : d.what;
+CH.fbHit = function (ms) {
+  var last = ms[ms.length - 1];
+  if (!last || !last.captured) return null;
+  var h = { at: last.to, type: last.captured, lost: [last.captured], got: [] };
+  for (var i = ms.length - 2; i >= 0 && ms[i].captured && ms[i].to === last.to; i--) (ms[i].color === last.color ? h.lost : h.got).push(ms[i].captured);
+  return h;
+};
+CH.fbTakes = function (c, uci) {
+  var mv = CH.play(c, uci);
+  if (!mv) return null;
+  return { uci: uci, san: mv.san, piece: mv.promotion ? 'p' : mv.piece, from: mv.from, to: mv.to, type: mv.captured || null,
+    at: mv.flags.indexOf('e') >= 0 ? mv.to[0] + mv.from[1] : mv.to, promo: mv.promotion || null, mate: c.isCheckmate(), v: (mv.captured ? CH.VAL[mv.captured] : 0) + (mv.promotion ? CH.VAL[mv.promotion] - 1 : 0) };
+};
+CH.play2 = function (fen, uci) { var c = CH.newChess(fen); CH.play(c, uci); return c; };
+CH.fbWinsOn = function (c, sq) {
+  return c.moves({ verbose: true }).reduce(function (best, m) { return m.captured && m.to === sq ? Math.max(best, CH.see(c, m.from, sq)) : best; }, 0);
+};
+CH.fbRest = function (fen, pv) {
+  var c = CH.newChess(fen), net = 0, last = null, us = c.turn();
+  for (var i = 0; i < pv.length; i++) {
+    var t = CH.fbTakes(c, pv[i]);
+    if (!t) break;
+    net += (i % 2 ? -1 : 1) * t.v; last = t.type ? t : null;
+  }
+  if (last && !c.isGameOver()) net += (c.turn() === us ? 1 : -1) * CH.fbWinsOn(c, last.to);
+  return net;
+};
+CH.fbNow = function (fen, pv, less) {
+  var c = CH.newChess(fen), t = pv[0] ? CH.fbTakes(c, pv[0]) : null;
+  if (!t || !(t.type || t.promo)) return null;
+  var b = pv[1] && !c.isGameOver() ? CH.fbTakes(c, pv[1]) : null, back = !!(b && b.type && b.to === t.to);
+  var out = { uci: t.uci, san: t.san, type: t.type, at: t.at, promo: back ? null : t.promo, gave: back ? (t.promo ? 'p' : t.piece) : null, from: t.from };
+  out.net = (t.type ? CH.VAL[t.type] : 0) + (out.promo ? CH.VAL[t.promo] - 1 : 0) - (back ? CH.VAL[out.gave] : 0) - (less ? CH.VAL[less] : 0);
+  out.holds = out.net > 0.5 && CH.fbRest(fen, pv) - (less ? CH.VAL[less] : 0) >= Math.max(0.6, out.net * 0.6);
+  return out;
+};
+CH.fbNext = function (fen, pv, less, loose) {
+  if (pv.length < 3) return null;
+  var c = CH.newChess(fen), us = c.turn(), a = CH.fbTakes(c, pv[0]);
+  if (!a || c.isGameOver()) return null;
+  var p1 = CH.newChess(c.fen()), r = CH.fbTakes(c, pv[1]);
+  if (!r || c.isGameOver()) return null;
+  var m = CH.fbTakes(c, pv[2]);
+  if (!m || !(m.type || m.promo)) return null;
+  var fled = !!(m.type && r.to === m.to);
+  var forced = m.type && !fled && p1.inCheck() && p1.moves({ verbose: true }).every(function (x) {
+    var y = CH.newChess(p1.fen()); y.move(x);
+    var pc = y.get(m.at);
+    return pc && pc.color !== us && CH.fbWinsOn(y, m.at) > 0.5;
+  });
+  if (m.type && !forced && !(CH.hangs(p1, fled ? r.from : m.at) > 0.5)) return null;
+  var b = pv[3] && !c.isGameOver() ? CH.fbTakes(c, pv[3]) : null, back = !!(b && b.type && b.to === m.to);
+  if (m.promo && back) return null;
+  if (fled && back && r.type) return null;
+  var out = { san: m.san, type: m.type, at: m.at, promo: m.promo, gave: back ? m.piece : fled ? r.type : null, by: a.san, fled: fled, check: p1.inCheck() };
+  out.net = m.v - (out.gave ? CH.VAL[out.gave] : 0);
+  var rest = CH.fbRest(fen, pv) - a.v - (less ? CH.VAL[less] : 0) + (r.to === a.to && r.type ? Math.min(a.v, CH.VAL[r.type]) : 0);
+  if (!(out.net > 0.5 && rest >= (loose ? 0.6 : Math.max(0.6, out.net * 0.6)))) return null;
+  return out;
+};
+CH.fbNextWords = function (n, whose, gave, can) {
+  return n.promo && !n.type ? 'next ' + (can === 'you' ? 'your' : 'their') + ' pawn can become a ' + CH.PIECE_WORDS[n.promo] : 'next ' + can + ' can take ' + CH.fbWhat([n.type], whose) + (n.gave ? ' for ' + CH.fbWhat([n.gave], gave) : '');
+};
+CH.fbSafe = function (c, sq) { return !(CH.hangs(c, sq) > 0.5); };
+CH.fbMateIn1 = function (c) {
+  return c.moves({ verbose: true }).some(function (m) { if (!/#$/.test(m.san)) return false; return true; });
+};
+CH.fbKindTrue = function (kind, fen, uci, now) {
+  var c = CH.newChess(fen), mv = CH.play(c, uci);
+  if (!kind || !mv) return null;
+  if (kind === 'loose') return now ? kind : null;
+  if (kind === 'fork') {
+    var n = 0;
+    c.board().forEach(function (row) { row.forEach(function (pc) { if (pc && pc.color !== mv.color && pc.type !== 'p' && c.attackers(pc.square, mv.color).indexOf(mv.to) >= 0 && (pc.type === 'k' || CH.atRisk(c, pc.square, mv.color))) n++; }); });
+    return n >= 2 ? kind : null;
+  }
+  if (kind === 'skewer') return /[brq]/.test(mv.promotion || mv.piece) ? kind : null;
+  return kind === 'backRank' ? kind : null;
+};
+CH.fbReason = function (fen, pv, score, o) {
+  o = o || {};
+  var out = { words: '', mate: false }, c = CH.newChess(fen), me = c.turn(), them = CH.other(me);
+  if (!pv || !pv[0]) return out;
+  var t = CH.fbTakes(c, pv[0]);
+  if (!t) return out;
+  if (t.mate) { out.mate = true; out.words = ': checkmate'; return out; }
+  if (score && score.mate !== undefined && score.mate !== null && score.mate > 0) { out.mate = true; out.words = ', which leads to mate'; return out; }
+  var now = CH.fbNow(fen, pv), back = o.hit && t.type && o.hit.at === t.to;
+  if (now && now.type && now.holds) out.words = ', ' + (back ? 'taking back ' : 'taking ') + CH.fbWhat([now.type], 'their') + (now.gave ? ' for ' + CH.fbWhat([now.gave], 'your') : '') + (now.promo ? ' and making a new ' + CH.PIECE_WORDS[now.promo] : '');
+  else if (now && now.promo && now.holds) out.words = ', making a new ' + CH.PIECE_WORDS[now.promo];
+  else if (t.promo && !(pv[1] && pv[1].slice(2, 4) === t.to)) out.words = ', making a new ' + CH.PIECE_WORDS[t.promo];
+  if (out.words) { out.gain = true; out.worth = now && now.type && now.holds ? CH.VAL[now.type] : 9; return out; }
+  var does = CH.fbDoes(fen, pv, o.hit ? o.hit.at : null, o.hit ? o.hit.type : null), dw = null;
+  if (does && (does.attacks || does.uncovers)) { does.check = false; dw = CH.fbDoesWords(does, 'your', 'their'); }
+  var next = CH.fbNext(fen, pv);
+  if (next && (!(does && does.attacks) || dw === o.playedDoes)) { out.words = ', and ' + CH.fbNextWords(next, 'their', 'your', 'you'); out.gain = true; out.worth = 0; return out; }
+  if (dw && dw !== o.playedDoes) { out.words = ', ' + dw; return out; }
+  var before = CH.newChess(fen), played = o.played ? CH.newChess(fen) : null, pm = played ? CH.play(played, o.played) : null, bm = CH.play(CH.newChess(fen), pv[0]);
+  var where = function (sq, mv) { return mv && mv.from === sq ? mv.to : sq; }, mine = [];
+  before.board().forEach(function (row) { row.forEach(function (p) { if (p && p.color === me && p.type !== 'k' && p.type !== 'p') mine.push(p); }); });
+  var lostFrom = o.lostSq && pm ? CH.fbBackSquare(o.lostSq, pm) : null, lp = lostFrom && before.get(lostFrom);
+  if (lp && lp.type === 'p') mine.push({ type: 'p', square: lostFrom });
+  var saved = mine.filter(function (p) {
+    return !CH.fbSafe(before, p.square) && CH.fbSafe(c, where(p.square, bm)) && !(pv[1] && pv[1].slice(2, 4) === where(p.square, bm)) && (!pm || (played.get(where(p.square, pm)) && !CH.fbSafe(played, where(p.square, pm))));
+  });
+  if (saved.length && !t.type) {
+    var movedOut = saved.filter(function (p) { return p.square === bm.from; });
+    out.words = ', ' + (movedOut.length ? 'moving your ' + CH.PIECE_WORDS[movedOut[0].type] + ' out of danger' : 'keeping ' + CH.fbWhat(saved.map(function (p) { return p.type; }), 'your') + ' safe');
+    return out;
+  }
+  if (o.mateNow && !before.inCheck() && CH.fbMateIn1(CH.newChess(CH.passFen(fen))) && !CH.fbMateIn1(c)) out.words = ', keeping your king safe';
+  else if (does && (does.takes || does.back) && CH.fbTrade(does) !== 'costs' && !(does.takes && !does.gives)) out.words = ', ' + CH.fbDoesWords({ takes: does.takes, gives: does.gives, back: does.back }, 'your', 'their');
+  else if (o.lostSq && pm && !t.type && !c.inCheck()) {
+    var sq = CH.fbBackSquare(o.lostSq, pm), pc = before.get(sq);
+    if (pc && pc.type !== 'k' && CH.fbSafe(before, sq)) {
+      var quiet = before.moves({ verbose: true }).filter(function (m) { return !m.captured && CH.moveUci(m) !== o.played; });
+      var good = quiet.filter(function (m) { var x = CH.newChess(fen); x.move(m); return CH.fbSafe(x, where(sq, m)); });
+      if (good.length * 2 > quiet.length && CH.fbSafe(c, where(sq, bm))) out.words = ' (most quiet moves keep your ' + CH.PIECE_WORDS[pc.type] + ' safe)';
+    }
+  }
+  if (!out.words && pm && (dw = CH.fbCompare(before, c, bm, played, pm, o.reply, me, pv))) out.words = ', ' + dw;
+  return out;
+};
+CH.fbCompare = function (before, c, bm, played, pm, reply, me, pv) {
+  var them = CH.other(me), where = function (sq, m) { return CH.fbForward(sq, m); }, all = [];
+  before.board().forEach(function (row) { row.forEach(function (p) { if (p) all.push(p); }); });
+  if (c.isGameOver() || played.isGameOver()) return '';
+  var pawn = !bm.captured && all.filter(function (p) {
+    return p.color === me && p.type === 'p' && !CH.fbSafe(before, p.square) && CH.fbSafe(c, where(p.square, bm)) && played.get(where(p.square, pm)) && !CH.fbSafe(played, where(p.square, pm));
+  })[0];
+  if (pawn) return 'keeping your pawn safe';
+  if (reply) {
+    var r = CH.play(CH.newChess(played.fen()), reply);
+    if (r && (!r.captured || r.captured === 'p') && /[nbrq]/.test(r.piece) && CH.fbThere(before, reply, r)) {
+      var d = CH.newChess(c.fen()), r2 = d.get(r.from) && d.get(r.from).type === r.piece ? CH.play(d, reply) : null;
+      if (d.get(r.from) && !r2 ? !c.inCheck() : r2 && CH.VAL[r.piece] >= 3 && !d.isGameOver() && CH.fbWinsOn(d, r.to) - (r2.captured ? 1 : 0) >= 1.5 && !(CH.fbWinsOn(played2(played, reply), r.to) >= 1.5)) return 'which stops ' + r.san.replace(/[+#]$/, '');
+    }
+  }
+  var hit = all.filter(function (p) {
+    return p.color === them && p.type === 'p' && c.get(p.square) && c.get(p.square).color === them && CH.fbSafe(before, p.square) && !CH.fbSafe(c, p.square) && CH.fbSafe(played, p.square) && c.attackers(p.square, me).indexOf(bm.to) >= 0;
+  })[0];
+  if (hit && pv[2] && pv[2].slice(2, 4) === hit.square) return 'attacking their pawn';
+  if (/[kq]/.test(bm.flags) && !/[kq]/.test(pm.flags)) return 'castling your king into safety';
+  var home = me === 'w' ? '1' : '8', out = function (m) { return /[nb]/.test(m.piece) && m.from[1] === home && m.to[1] !== home && 'bcfg'.indexOf(m.from[0]) >= 0; };
+  if (+before.fen().split(' ')[5] <= 12 && out(bm) && !out(pm) && !/[kq]/.test(pm.flags) && !pm.captured && CH.fbSafe(c, bm.to)) return 'bringing out your ' + CH.PIECE_WORDS[bm.piece];
+  return '';
+  function played2(x, u) { var y = CH.newChess(x.fen()); CH.play(y, u); return y; }
+};
+CH.fbThere = function (before, uci, r) {
+  if (before.inCheck()) return false;
+  var m = CH.play(CH.newChess(CH.passFen(before.fen())), uci);
+  return !!m && m.piece === r.piece && (m.captured || '') === (r.captured || '');
+};
+CH.fbStood = function (rec) {
+  var c = CH.newChess(rec.fenBefore), me = c.turn(), g = rec.grade || {}, fb = rec.fb || {}, out = { take: null, mine: [], played: false };
+  [rec.uci, fb.free && fb.free.san, fb.betterLine && fb.betterLine[0], g.best].forEach(function (u, i) {
+    if (!u || out.take) return;
+    var m = null;
+    try { m = i === 1 ? CH.newChess(rec.fenBefore).move(u) : CH.play(CH.newChess(rec.fenBefore), u); } catch (e) { m = null; }
+    var n = m && m.captured && CH.VAL[m.captured] >= 3 ? CH.see(c, m.from, m.to) : 0;
+    if (n > 0.5) { out.take = { type: m.captured, san: m.san, gave: n < CH.VAL[m.captured] ? m.piece : null }; out.played = i === 0; }
+  });
+  if (c.inCheck()) return out;
+  var p = CH.newChess(CH.passFen(rec.fenBefore)), best = {};
+  p.moves({ verbose: true }).forEach(function (m) {
+    var pc = m.captured && c.get(m.to), n = pc && pc.color === me && CH.VAL[pc.type] >= 3 ? CH.see(p, m.from, m.to) : 0;
+    if (n > 0.5 && !(best[m.to] && best[m.to].n >= n)) best[m.to] = { n: n, type: pc.type, san: m.san.replace(/[+#]$/, '') };
+  });
+  out.mine = Object.keys(best).map(function (s) { return best[s]; }).sort(function (a, b) { return CH.VAL[b.type] - CH.VAL[a.type] || b.n - a.n; }).slice(0, 2);
+  return out;
+};
+CH.NO_LIGHT = 'No light: nothing here changes the chances much.';
+CH.noLightWords = function (rec, say) {
+  var s = CH.fbStood(rec), out = [CH.NO_LIGHT], card = say !== undefined;
+  if (s.take && !(card && (s.played || say.indexOf(s.take.san) >= 0))) out.push((card ? 'You could have taken ' : 'You could take ') + CH.fbWhat([s.take.type], 'their') + ' for ' + (s.take.gave ? CH.fbWhat([s.take.gave], 'your') : 'nothing') + ': ' + s.take.san + '.');
+  if (s.mine.length) out.push('Before this move, they could take ' + s.mine.map(function (x) { return CH.fbWhat([x.type], 'your') + ' (' + x.san + ')'; }).join(' or ') + '.');
+  return out.join(' ');
+};
+CH.fbFree = function (before, look, g, uci, took) {
+  var passed = before.inCheck() ? null : CH.newChess(CH.passFen(before.fen())), most = function (c) {
+    return c.moves({ verbose: true }).reduce(function (n, m) { return m.captured ? Math.max(n, CH.see(c, m.from, m.to)) : n; }, 0);
+  };
+  var mine = CH.play(CH.newChess(before.fen()), uci), old = passed ? most(passed) : 0, best = null;
+  before.moves({ verbose: true }).forEach(function (m) {
+    if (!m.captured || CH.VAL[m.captured] < 3 || m.flags.indexOf('e') >= 0 || (mine && mine.captured && mine.to === m.to)) return;
+    if (CH.VAL[m.captured] <= (took ? CH.VAL[took] : 0) || CH.see(before, m.from, m.to) < CH.VAL[m.captured]) return;
+    if (best && CH.VAL[best.captured] >= CH.VAL[m.captured]) return;
+    var u = CH.moveUci(m), l = CH.findLine(look, u), c = CH.newChess(before.fen()); c.move(m);
+    if (l ? CH.toChance(l.score) < g.chancePlayed - 2 : !(g.chanceBest <= 10 || g.chanceBest >= 90)) return;
+    if (l && l.score.mate < 0) return;
+    if (!c.isGameOver() && (CH.fbMateIn1(c) || most(c) > Math.max(old, 2))) return;
+    best = m;
+  });
+  return best ? { type: best.captured, san: best.san, uci: CH.moveUci(best) } : null;
+};
+CH.fbStraight = function (fen, look, g) {
+  var key = function (c) { return c.fen().split(' ').slice(0, 4).join(' '); };
+  var round = function (pv) { var c = CH.newChess(fen), seen = {}; seen[key(c)] = 1; for (var i = 0; i < Math.min(pv.length, 8); i++) { if (!CH.play(c, pv[i])) return false; if (seen[key(c)]) return true; seen[key(c)] = 1; } return false; };
+  if (!look || !look.lines[0] || !round(look.lines[0].pv)) return null;
+  var ok = look.lines.slice(1).filter(function (l) { return g.chanceBest - CH.toChance(l.score) <= CH.MODEL.bands[0].max && !round(l.pv); });
+  return ok.filter(function (l) { return l.score.mate > 0 || l.pv.some(function (u, i) { return i % 2 === 0 && u.length > 4; }); })[0] || ok[0] || null;
 };
 CH.feedbackFacts = function (rec, analysis) {
   var g = rec.grade, look = analysis && analysis.grade;
   if (!g || g.forced) return { forced: !!(g && g.forced) };
   var before = CH.newChess(rec.fenBefore), me = before.turn(), them = CH.other(me);
-  var mv = CH.play(CH.newChess(rec.fenBefore), rec.uci);
-  var after = CH.newChess(rec.fenAfter);
-  var reply = CH.fbReply(rec, look);
+  var after = CH.newChess(rec.fenBefore), mv = CH.fbTakes(after, rec.uci), reply = CH.fbReply(rec, look);
   var f = { band: g.band, wrong: CH.isWrong(g.band), lost: g.chanceLost, reply: reply.pv[0] || null, replyFrom: reply.from,
     line: [rec.uci].concat(reply.pv.slice(0, CH.FB.linePlies)) };
-  var top = look && look.lines && look.lines[0];
+  var top = look && look.lines && look.lines[0], over = after.isGameOver(), took = mv && mv.type;
   if (top) f.betterLine = (top.pv || []).slice(0, CH.FB.linePlies + 1);
+  var whole = [rec.uci].concat(reply.pv);
+  var now = reply.pv.length && !over ? CH.fbNow(rec.fenAfter, reply.pv, took) : null;
+  var mated = !over && reply.pv[0] ? CH.fbTakes(CH.newChess(rec.fenAfter), reply.pv[0]) : null;
+  var theirMate = !!(reply.score && reply.score.mate !== undefined && reply.score.mate !== null && reply.score.mate > 0) || !!(mated && mated.mate);
+  var played = mv ? CH.fbDoes(rec.fenBefore, whole, rec.hit ? rec.hit.at : null, rec.hit ? rec.hit.type : null) : null;
+  if (played) played.check = false;
+  var playedDoes = played && (played.attacks || played.uncovers) ? CH.fbDoesWords(played, 'your', 'their') : null;
   if (f.wrong) {
-    if (reply.pv.length && !after.isGameOver()) {
-      var rl = { pv: reply.pv, score: reply.score };
-      var w = CH.fbGain(rec.fenAfter, rl, CH.MODEL.threatPlies);
-      if (mv && mv.captured && !w.mate && w.pawns > 0) {
-        w.net -= CH.VAL[mv.captured]; w.pawns = w.net > 0.5 ? w.net : 0;
-        w.gave = w.gave.concat([{ type: mv.captured, by: me, ply: -1 }]);
-      }
-      var big = w.took.slice().sort(function (a, b2) { return (CH.VAL[b2.type] - CH.VAL[a.type]) || (a.ply - b2.ply); })[0];
-      var gives = big && big.ply === 2 && reply.pv[1].slice(0, 2) === big.orig && !CH.newChess(rec.fenAfter).get(reply.pv[1].slice(2, 4)) && reply.pv[0].slice(2, 4) !== reply.pv[1].slice(2, 4);
-      var far = !w.mate && !w.promo && big && w.pawns <= CH.FB.backTolerance && (big.ply > 2 || gives);
-      var words = w.mate || far ? null : CH.fbGainWords(w, 'your', 'their');
-      if (w.mate || words) {
-        var rm = CH.play(CH.newChess(rec.fenAfter), reply.pv[0]);
-        var l = CH.dangerFromLine(rec.fenAfter, rl, 0, CH.lineWins(rec.fenAfter, rl, CH.MODEL.threatPlies));
-        f.allowed = { uci: reply.pv[0], san: rm ? rm.san : reply.pv[0], mate: !!w.mate, pawns: w.pawns, squares: w.took.map(function (cp) { return cp.orig; }),
-          took: w.took.map(function (cp) { return cp.type; }), gave: w.gave.map(function (cp) { return cp.type; }), promo: w.promo,
-          what: words && words.take, promoWhat: words && words.promo, promoLater: !!(words && words.later), kind: (l && l.labels && l.labels[0]) || null };
-        if (w.mate && !(f.allowed.kind === 'backRank' && CH.fbBackRank(rec.fenAfter, reply.pv))) f.allowed.kind = null;
+    if (reply.pv.length && !over) {
+      var next = theirMate ? null : CH.fbNext(rec.fenAfter, reply.pv, took), first = !!(now && now.holds), then = first && next && next.net >= now.net + 1.5 ? next : null;
+      if (first) next = null;
+      if (theirMate || (now && now.holds) || next) {
+        var rl = { pv: reply.pv, score: reply.score }, l = CH.dangerFromLine(rec.fenAfter, rl, 0, CH.lineWins(rec.fenAfter, rl, CH.MODEL.threatPlies));
+        var kind = (l && l.labels && l.labels[0]) || null, x = theirMate ? null : now && now.holds ? now : next;
+        f.allowed = { uci: reply.pv[0], san: mated ? mated.san : reply.pv[0], mate: theirMate, mateNow: !!(mated && mated.mate), next: x === next ? next : null,
+          type: x && x.type, promo: x && x.promo, at: x && x.at, gave: x ? (x.gave ? [x.gave] : []).concat(x === now && took ? [took] : []) : [], kind: kind,
+          said: theirMate ? (kind === 'backRank' && CH.fbBackRank(rec.fenAfter, reply.pv) && !(mated && mated.mate) ? kind : null) : CH.fbKindTrue(kind, rec.fenAfter, reply.pv[0], x === now), then: then };
       }
     }
-    if (!f.allowed && reply.pv.length && !after.isGameOver()) {
-      var does = CH.fbDoes(rec.fenAfter, reply.pv, mv && mv.captured ? mv.to : null, mv && mv.captured);
+    if (!f.allowed && reply.pv.length && !over) {
+      var does = CH.fbDoes(rec.fenAfter, reply.pv, took ? mv.to : null, took);
       if (CH.fbTrade(does) === 'even') does = null;
       if (does) { f.strong = does; does.words = CH.fbDoesWords(does, 'their', 'your'); }
     }
     var best = { uci: g.best, san: g.bestSan || g.best };
-    if (mv && mv.promotion && mv.promotion !== 'q') {
+    if (mv && mv.promo && mv.promo !== 'q') {
       var ql = CH.findLine(look, rec.uci.slice(0, 4) + 'q');
       if (ql && g.chanceBest - CH.toChance(ql.score) <= CH.MODEL.bands[0].max) {
         top = ql; best = { uci: ql.pv[0], san: CH.play(CH.newChess(rec.fenBefore), ql.pv[0]).san };
         f.betterLine = ql.pv.slice(0, CH.FB.linePlies + 1);
       }
     }
+    if (after.isStalemate()) f.stale = { winning: g.chanceBest >= 60 };
+    var other = CH.fbStraight(rec.fenBefore, look, g);
+    if (other && best.uci === g.best) { top = other; best = { uci: other.pv[0], san: CH.play(CH.newChess(rec.fenBefore), other.pv[0]).san }; f.betterLine = other.pv.slice(0, CH.FB.linePlies + 1); }
     if (top && g.best && best.uci !== rec.uci) {
-      var b = { uci: best.uci, san: best.san };
-      var tw = CH.fbGain(rec.fenBefore, top, CH.FB.linePlies + 1);
-      var tws = tw.mate ? null : CH.fbGainWords(tw, 'their', 'your');
-      if (tw.mate) b.mate = true;
-      else if (tws) { b.what = tws.take; b.promoWhat = tws.promo; b.promoLater = tws.later; b.took = tw.took.map(function (cp) { return cp.type; }); b.gave = tw.gave.map(function (cp) { return cp.type; }); b.pawns = tw.pawns; }
-      else if (f.allowed) {
-        var back = f.allowed.mate ? [CH.kingSquare(before, me)] : f.allowed.squares.map(function (s2) { return CH.fbBackSquare(s2, mv); });
-        var tf = CH.followLine(rec.fenBefore, top.pv || [], CH.FB.linePlies + 1);
-        var lostThere = f.allowed.mate ? (top.score && top.score.mate !== undefined && top.score.mate !== null && top.score.mate < 0) :
-          CH.realGains(tf, them).some(function (cp) { return back.indexOf(cp.orig) >= 0; });
-        var keepTypes = back.map(function (s2) { var pc = before.get(s2); return pc ? pc.type : null; }).filter(Boolean);
-        if (!lostThere && keepTypes.length) { b.keeps = back; b.keepsWhat = CH.fbWhat(keepTypes, 'your'); }
-      } else {
-        var saves = CH.fbSaves(rec.fenBefore, best.uci), bd = saves ? null : CH.fbDoes(rec.fenBefore, top.pv || [], null);
-        if (bd && bd.takes && !bd.gives) bd = null;
-        if (CH.fbTrade(bd) === 'costs') bd = null;
-        if (saves) b.does = saves.moved ? 'moving your ' + CH.PIECE_WORDS[saves.moved] + ' out of danger' : 'protecting ' + CH.fbWhat(saves.guards, 'your');
-        else if (bd) b.does = CH.fbDoesWords(bd, 'your', 'their');
-      }
-      f.better = b;
-      if (f.strong && (b.mate || b.what || b.promoWhat) && !f.strong.attacks && !f.strong.uncovers && !f.strong.promo && !(f.strong.takes && f.strong.takes !== 'p' && f.strong.takes !== f.strong.gives)) f.strong = null;
+      var why = CH.fbReason(rec.fenBefore, top.pv, top.score, { hit: rec.hit, played: rec.uci, playedDoes: playedDoes, mateNow: !!(f.allowed && f.allowed.mateNow), reply: reply.pv[0] || null, lostSq: f.allowed && !f.allowed.mate && !f.allowed.promo && !f.allowed.next ? f.allowed.at : null });
+      f.better = { uci: best.uci, san: best.san, why: why.words, mate: why.mate, gain: !!why.gain };
+      if (f.strong && (why.mate || why.gain) && !f.strong.attacks && !f.strong.uncovers && !f.strong.promo && !(f.strong.takes && f.strong.takes !== 'p' && f.strong.takes !== f.strong.gives)) f.strong = null;
     }
-  } else if (g.band === 'best' || g.band === 'depends') {
-    var line = { pv: [rec.uci].concat(reply.pv), score: g.scorePlayed || null };
-    var gw = CH.fbGain(rec.fenBefore, line, CH.FB.linePlies + 1);
-    var gws = gw.mate ? null : CH.fbGainWords(gw, 'their', 'your');
-    if (gw.mate || after.isCheckmate()) f.won = { mate: true, now: after.isCheckmate() };
-    else if (gws) {
-      var most = gw.took.slice().sort(function (a, b2) { return CH.VAL[b2.type] - CH.VAL[a.type]; })[0];
-      var took = gw.took, gave = gw.gave, now = !!most && most.ply === 0 && !gw.promo;
-      if (now) {
-        var back = gave.filter(function (cp) { return cp.ply === 1 && cp.at === most.at; });
-        if (back.length && CH.VAL[most.type] - CH.VAL[back[0].type] <= 0.5) now = false;
-        else { took = [most]; gave = back; }
-      }
-      var types = function (l) { return l.map(function (cp) { return cp.type; }); };
-      f.won = { what: now ? CH.fbWhat(types(took), 'their') + (gave.length ? ' for ' + CH.fbWhat(types(gave), 'your') : '') : gws.take, promoWhat: gws.promo, promoLater: gws.later, took: types(took), gave: types(gave), now: now, pawns: gw.pawns };
-    } else {
-      var d = ((analysis && analysis.lights) || []).filter(function (x) { return x.kind === 'danger'; })[0];
-      var caps = CH.followLine(rec.fenBefore, line.pv, 3).caps, c1 = caps.filter(function (x) { return x.ply === 1; })[0], c2 = caps.filter(function (x) { return x.ply === 2; })[0];
-      if (mv && mv.captured && gw.took.length && gw.gave.length && Math.abs(gw.net) <= 0.5) {
-        f.even = { took: CH.fbWhat(gw.took.map(function (cp) { return cp.type; }), 'their'), gave: CH.fbWhat(gw.gave.map(function (cp) { return cp.type; }), 'your') };
-      } else if (d) f.stopped = { mate: !!d.mate, what: CH.fbThreatTo(before, d) };
-      else if (!(mv && mv.captured) && c1 && c2 && c1.at === c2.at && c1.type !== 'p' && Math.abs(CH.VAL[c1.type] - CH.VAL[c2.type]) <= 0.5 && Math.abs(gw.net) <= 0.5) {
-        f.even = { offer: true, took: CH.fbWhat([c2.type], 'their'), gave: CH.fbWhat([c1.type], 'your') };
-      }
-    }
+    f.free = look && !f.stale ? CH.fbFree(before, look, g, rec.uci, took) : null;
+    if (f.free && (!CH.findLine(look, f.free.uci) || (f.better && f.better.uci === f.free.uci))) f.free = null;
+    return f;
+  }
+  if (mv && mv.mate) { f.won = { mate: true, now: true }; return f; }
+  if (g.scorePlayed && g.scorePlayed.mate > 0) { f.won = { mate: true }; return f; }
+  if (theirMate) {
+    var ts = top && top.score, best0 = ts && ts.mate < 0 ? -ts.mate : null, here = mated && mated.mate ? 1 : reply.score && reply.score.mate > 0 ? reply.score.mate : null;
+    f.doomed = { now: !g.topMove && !!ts && (best0 === null || (here !== null && here < best0)), san: mated ? mated.san : null, mate: !!(mated && mated.mate) };
+    return f;
+  }
+  if (took || (mv && mv.promo)) {
+    var r1 = mated && !mated.mate ? mated : null, same = !!(r1 && r1.type && r1.to === mv.to);
+    f.took = { type: took, promo: mv.promo, retook: rec.hit && took && rec.hit.at === mv.to ? rec.hit.type : null, lost: rec.hit && rec.hit.lost || null, got: rec.hit && rec.hit.got || null, back: same ? (mv.promo ? 'p' : mv.piece) : null, backSan: same ? r1.san : null };
+    if (r1 && r1.type && !same && now && now.net + (took ? CH.VAL[took] : 0) > 0.5) f.took.other = { san: r1.san, type: r1.type };
+  }
+  var inReturn = now && reply.pv[1] ? CH.fbTakes(CH.play2(rec.fenAfter, reply.pv[0]), reply.pv[1]) : null;
+  if (now && now.type && now.net >= 3 && CH.see(after, now.from, now.at) - (took ? CH.VAL[took] : 0) >= 3 && !(mv.promo && now.at === mv.to) && CH.fbRest(rec.fenAfter, reply.pv) - (took ? CH.VAL[took] : 0) > 0.5 && !(inReturn && inReturn.to !== now.at && inReturn.v >= 3) && !theirMate) {
+    f.gives = { san: now.san, type: now.type, at: now.at, gave: now.gave, still: g.band === 'stillWinning' ? 'winning' : g.band === 'stillLosing' ? 'losing' : '', ahead: g.chancePlayed >= CH.MODEL.decided.above, behind: g.chanceBest <= CH.MODEL.decided.below };
+    var from = CH.fbBackSquare(now.at, CH.play(CH.newChess(rec.fenBefore), rec.uci)), was = before.get(from);
+    var kept = top && g.best && g.best !== rec.uci ? CH.newChess(rec.fenBefore) : null, km = kept && CH.play(kept, g.best);
+    f.gives.fresh = !!(was && (CH.fbSafe(before, from) || (km && CH.fbSafe(kept, CH.fbForward(from, km)))));
+  }
+  var coming = !f.gives && !over ? CH.fbNext(rec.fenAfter, reply.pv, took, true) : null;
+  if (coming && coming.type && coming.net - (took ? CH.VAL[took] : 0) >= 3) {
+    f.gives = { san: mated.san, type: coming.type, at: coming.at, next: true, gave: coming.gave, still: g.band === 'stillWinning' ? 'winning' : g.band === 'stillLosing' ? 'losing' : '', ahead: g.chancePlayed >= CH.MODEL.decided.above, behind: g.chanceBest <= CH.MODEL.decided.below, fresh: !g.topMove };
+  }
+  f.free = look && !g.topMove ? CH.fbFree(before, look, g, rec.uci, took) : null;
+  if (!f.took && !f.gives && !theirMate) {
+    var d = ((analysis && analysis.lights) || []).filter(function (x2) { return x2.kind === 'danger'; })[0];
+    var st = d ? CH.fbStopped(before, after, mv, d, reply) : null;
+    if (st) f.stopped = st;
+  }
+  if (!f.gives && !(f.took && f.took.back) && !(f.took && f.took.other) && !over) f.next = CH.fbNext(rec.fenBefore, whole);
+  if (!f.took && !f.stopped && !f.next && !f.gives && !over) {
+    if (playedDoes) f.does = playedDoes;
+    else { var sv = CH.fbSaves(rec.fenBefore, rec.uci); if (sv && !(sv.moved && now && now.at === mv.to)) f.does = sv.moved ? 'moving your ' + CH.PIECE_WORDS[sv.moved] + ' out of danger' : 'protecting ' + CH.fbWhat(sv.guards, 'your'); }
+  }
+  var queen = mv && mv.promo && mv.promo !== 'q' ? CH.findLine(look, rec.uci.slice(0, 4) + 'q') : null;
+  if (queen && queen !== top && CH.toChance(queen.score) >= g.chancePlayed) f.quicker = { uci: queen.pv[0], san: CH.fbTakes(CH.newChess(rec.fenBefore), queen.pv[0]).san, why: CH.fbReason(rec.fenBefore, queen.pv, queen.score, { hit: rec.hit }).words };
+  else if (top && g.best && g.best !== rec.uci) {
+    var w2 = CH.fbReason(rec.fenBefore, top.pv, top.score, { hit: rec.hit, played: rec.uci, playedDoes: playedDoes }), still = g.band === 'stillWinning' || g.band === 'stillLosing', lesser = mv && mv.promo && mv.promo !== 'q' && top.pv[0].slice(0, 4) === rec.uci.slice(0, 4);
+    if (w2.words && ((w2.mate && (g.chancePlayed < 97 || /checkmate/.test(w2.words))) || lesser || (still && w2.worth > (took ? CH.VAL[took] : 0)))) f.quicker = { uci: g.best, san: g.bestSan || g.best, why: w2.words };
   }
   return f;
 };
-CH.fbVerbs = function (take, promo, wins, makes) {
-  var out = [];
-  if (take) out.push(wins + ' ' + take);
-  if (promo) out.push(makes + ' ' + promo);
-  return out.join(' and ');
+CH.fbStopped = function (before, after, mv, d, reply) {
+  if (after.isGameOver() || !mv || before.inCheck()) return null;
+  var m = CH.play(CH.newChess(before.fen()), mv.uci), me = before.turn(), was = CH.newChess(CH.passFen(before.fen()));
+  if (CH.fbMateIn1(after) || (reply.score && reply.score.mate > 0)) return null;
+  var later = CH.newChess(after.fen()), r = reply.pv[0] ? CH.play(later, reply.pv[0]) : null, again = r && !later.isGameOver() && !later.inCheck() ? CH.newChess(CH.passFen(later.fen())) : null;
+  if (again && CH.fbMateIn1(again)) return null;
+  if (d.mate) return CH.fbMateIn1(was) ? { mate: true } : null;
+  var sqs = (d.targets || []).filter(function (s) { var p = before.get(s); return p && p.color === me && p.type !== 'k' && CH.fbWinsOn(was, s) > 0.5; });
+  if (!sqs.length) return null;
+  var types = sqs.map(function (s) { return before.get(s).type; });
+  var gone = sqs.every(function (s0) {
+    var s = CH.fbForward(s0, m), p = after.get(s);
+    if (!p || p.color !== me || !CH.fbSafe(after, s) || (r && r.captured && r.to === s)) return false;
+    return !r || (later.get(s) && later.get(s).color === me && CH.fbSafe(later, s));
+  });
+  var hangs = false;
+  after.board().forEach(function (row) { row.forEach(function (p) { if (p && p.color === me && types.indexOf(p.type) >= 0 && !CH.fbSafe(after, p.square)) hangs = true; }); });
+  return gone && !hangs ? { what: CH.fbWhat(types, 'your') } : null;
 };
+CH.fbForward = function (sq, m) {
+  if (!m) return sq;
+  if (sq === m.from) return m.to;
+  if (m.flags.indexOf('k') >= 0 && sq === 'h' + m.from[1]) return 'f' + m.from[1];
+  if (m.flags.indexOf('q') >= 0 && sq === 'a' + m.from[1]) return 'd' + m.from[1];
+  return sq;
+};
+CH.FB_DO = { attacking: 'attacks', uncovering: 'uncovers', moving: 'moves', protecting: 'protects' };
 CH.feedbackText = function (f) {
   if (!f || f.forced) return '';
-  var out = [];
+  var out = [], piece = function (t, o) { return CH.fbWhat([t], o); };
   if (f.wrong) {
     var a = f.allowed, b = f.better;
-    if (a) out.push('This allows ' + a.san + (a.mate ? ', which leads to mate' : ', which ' + CH.fbVerbs(a.what, a.promoWhat, 'wins', a.promoLater ? 'leads to' : 'makes')) + CH.fbKindWord(a.kind) + '.');
-    else {
+    if (f.stale) out.push('Stalemate: the king is not in check and has no move, so it is a draw.' + (f.stale.winning ? ' You were winning.' : ''));
+    else if (a) {
+      var forGave = a.gave.length ? ' for ' + CH.fbWhat(a.gave, 'their') : '', kind = CH.fbKindWord(a.said);
+      out.push(a.mateNow ? 'This allows ' + a.san + ': checkmate.' : a.mate ? 'This allows ' + a.san + ', which leads to mate' + kind + '.' :
+        a.next ? 'This allows ' + a.san + kind + ', and ' + CH.fbNextWords(a.next, 'your', 'their', 'they') + '.' :
+          'This allows ' + a.san + ', which ' + (a.type ? 'wins ' + piece(a.type, 'your') + forGave : '') + (a.promo ? (a.type ? ' and ' : '') + 'makes a new ' + CH.PIECE_WORDS[a.promo] : '') + kind + '.' + (a.then ? ' ' + CH.fbNextWords(a.then, 'your', 'their', 'they').replace(/^n/, 'N') + '.' : ''));
+    } else {
       out.push('This lost ' + CH.fbLost(f.lost, f.band) + ' of your winning chances.');
       if (f.strong) out.push('A strong reply is ' + f.strong.san + ', ' + f.strong.words + '.');
     }
-    if (b) {
-      if (b.mate) out.push('Better was ' + b.san + (/#$/.test(b.san) ? ': checkmate.' : ', which leads to mate.'));
-      else if (b.what || b.promoWhat) out.push('Better was ' + b.san + ', ' + CH.fbVerbs(b.what, b.promoWhat, 'winning', b.promoLater ? 'leading to' : 'making') + '.');
-      else if (b.keepsWhat) out.push('Better was ' + b.san + ', keeping ' + b.keepsWhat + ' safe.');
-      else if (a) out.push('Better was ' + b.san + ': it keeps ' + CH.fbLost(f.lost, f.band) + ' more of your winning chances.');
-      else out.push('Better was ' + b.san + (b.does ? ', ' + b.does : '') + '.');
-    }
-  } else if (f.won) {
-    if (f.won.mate) out.push(f.won.now ? 'Checkmate.' : 'This leads to mate.');
-    else if (f.won.now) out.push('You won ' + f.won.what + (f.won.promoWhat ? ' and made ' + f.won.promoWhat : '') + '.');
-    else out.push('This ' + CH.fbVerbs(f.won.what, f.won.promoWhat, 'wins', f.won.promoLater ? 'leads to' : 'makes') + '.');
-  } else if (f.even) {
-    out.push((f.even.offer ? 'This offers an even trade: ' : 'An even trade: ') + f.even.took + ' for ' + f.even.gave + '.');
-  } else if (f.stopped) {
-    out.push(f.stopped.mate ? 'You stopped the mate threat.' : 'You stopped the threat to ' + f.stopped.what + '.');
+    if (b) out.push('Better was ' + b.san + b.why + '.');
+    if (f.free) out.push('You could have taken ' + piece(f.free.type, 'their') + ' for nothing: ' + f.free.san + '.');
+    return out.join(' ');
   }
+  if (f.won) return f.won.now ? 'Checkmate.' : 'This leads to mate.';
+  if (f.doomed) return !f.doomed.now ? 'Mate could no longer be stopped.' : f.doomed.mate ? 'You were lost, but this lets it end at once: ' + f.doomed.san + '.' : 'You were lost, but this lets it end sooner: ' + f.doomed.san + ', which leads to mate.';
+  if (f.gives) out.push((f.gives.next ? 'They can play ' + f.gives.san + ', and next they can take ' + piece(f.gives.type, 'your') + (f.gives.gave ? ' for ' + piece(f.gives.gave, 'their') : '') : f.gives.san + ' can take ' + piece(f.gives.type, 'your') + (f.gives.gave ? ' for ' + piece(f.gives.gave, 'their') : '')) + '. ' +
+    (f.gives.still ? 'You are still ' + f.gives.still + ', so it is not marked wrong.' : f.gives.ahead ? 'You are still far ahead, so your chances hardly changed.' : f.gives.behind ? 'You were already far behind, so your chances hardly changed.' : 'No other move was much better.'));
+  if (f.took) {
+    var t = f.took, gain = t.back ? CH.VAL[t.type || 'p'] - CH.VAL[t.back] : 0;
+    if (t.promo) out.push('Your pawn became a ' + CH.PIECE_WORDS[t.promo] + (t.type ? ' and took ' + piece(t.type, 'their') : '') + '.');
+    else if (t.retook) out.push('You took back: ' + CH.fbWhat([t.type].concat(t.got || []), 'their') + ' for ' + CH.fbWhat(t.lost || [t.retook], 'your') + '.');
+    else out.push('You took ' + piece(t.type, 'their') + (t.back && gain > 0.5 ? ' for ' + piece(t.back, 'your') : '') + '.');
+    if (!f.gives && t.back && (t.promo || t.retook || !(gain > 0.5))) out.push('Their best reply, ' + t.backSan + ', can take ' + (!t.promo && t.back === t.type && !t.retook ? 'back' : piece(t.promo || t.back, 'your')) + '.');
+    else if (!f.gives && t.other) out.push('Their best reply, ' + t.other.san + ', can take ' + piece(t.other.type, 'your') + '.');
+  }
+  if (f.stopped) out.push(f.stopped.mate ? 'You stopped the mate threat.' : 'You stopped the threat to ' + f.stopped.what + '.');
+  if (f.next) { var w = CH.fbNextWords(f.next, 'their', 'your', 'you'); out.push(f.next.check && !f.took && !f.stopped ? 'This checks the king, and ' + w + '.' : w[0].toUpperCase() + w.slice(1) + '.'); }
+  if (f.does) out.push('This ' + f.does.replace(/\b(attacking|uncovering|moving|protecting)\b/g, function (x) { return CH.FB_DO[x]; }) + '.');
+  if (f.free && !(f.quicker && f.quicker.uci === f.free.uci)) out.push('You could have taken ' + piece(f.free.type, 'their') + ' for nothing: ' + f.free.san + '.');
+  if (f.quicker) out.push('Even better was ' + f.quicker.san + f.quicker.why + '.');
   return out.join(' ');
+};
+CH.fbShown = function (text) { return /Better was [^ ,:(]+\.$/.test(text || '') ? text + ' Tap More to see how it goes on.' : text || ''; };
+CH.fbPaint = function (el, text) {
+  text = CH.fbToday(text);
+  var m = /^(\S+ can take your [^.]*\.|They can play \S+, and next they can take your [^.]*\.|Stalemate: [^.]*\.)(.*)$/.exec(text || '');
+  el.textContent = '';
+  if (!m) { el.textContent = text || ''; return; }
+  var b = document.createElement('strong'); b.textContent = m[1]; el.appendChild(b); el.appendChild(document.createTextNode(m[2]));
+};
+CH.fbToday = function (text) {
+  return (text || '').replace(/^(\S+) now takes your /, '$1 can take your ').replace(/^Now (\S+), and next they can take your /, 'They can play $1, and next they can take your ').replace(/(Their best reply, \S+,) takes /, '$1 can take ').replace(/^You could no longer stop mate\./, 'Mate could no longer be stopped.');
+};
+CH.fbLoud = function (text) { return /^(\S+ can take your|They can play \S+, and next they can take your|Mate could no longer be stopped|You were lost, but this lets it end)/.test(text || ''); };
+CH.bandNote = function (g) {
+  if (g.band === 'best') return g.topMove || g.chanceLost < 0.5 ? 'As good as the top move.' : 'Almost as good as the top move.';
+  if (g.band === 'depends' && g.chanceLost > CH.MODEL.closeCall.topTwoWithin) return 'The best moves were hard to tell apart, so this is not marked wrong.';
+  return CH.BAND_NOTES[g.band];
 };
 CH.feedbackFor = function (rec, analysis) {
   try {
     var f = CH.feedbackFacts(rec, analysis);
     f.text = CH.feedbackText(f);
     f.kind = f.allowed ? f.allowed.kind || null : null;
+    f.mate = f.allowed && f.allowed.mate ? f.allowed.san : f.doomed && f.doomed.now ? f.doomed.san : null;
     return f;
   } catch (e) { return { text: '' }; }
 };
-CH.openFeedbackMore = function (rec, orient) {
+CH.openFeedbackMore = function (rec, orient, opts) {
+  opts = opts || {};
   var g = rec.grade || {}, fb = rec.fb || {};
   var seqs = [{ name: 'Your move and the engine\'s best play after it', pv: fb.line || [rec.uci] }];
   if (CH.isWrong(g.band) && fb.betterLine && fb.betterLine.length) seqs.push({ name: 'The better line', pv: fb.betterLine });
-  var which = 0, k = 0, mb;
+  var which = opts.better && seqs.length > 1 ? 1 : 0, k = 0, mb;
   CH.openSheet(function (body) {
     var h = document.createElement('h2'); h.textContent = 'Move ' + rec.moveNo + ', ' + rec.san; body.appendChild(h);
     var p = document.createElement('p'); p.id = 'fbMoreChances';
+    var from = Math.round(g.chanceBest), lost = parseInt(CH.fbLost(g.chanceLost || 0, g.band), 10);
     p.textContent = g.chanceBest !== undefined && g.chancePlayed !== undefined ?
-      'Your winning chances: ' + Math.round(g.chanceBest) + ' before this move, ' + Math.round(g.chancePlayed) + ' after it (out of 100).' : 'Only move: not graded.';
+      'Your winning chances: ' + from + ' before this move, ' + Math.max(0, from - lost) + ' after it (out of 100).' : 'Only move: not graded.';
     body.appendChild(p);
     if (fb.text) { var s = document.createElement('p'); s.className = 'note'; s.textContent = fb.text; body.appendChild(s); }
+    if (opts.extra) { var x = document.createElement('p'); x.className = 'note'; x.textContent = opts.extra; body.appendChild(x); }
     var cap = document.createElement('div'); cap.className = 'moment-cap'; cap.id = 'fbMoreCap'; body.appendChild(cap);
-    var svg = document.createElementNS(CH.SVGNS, 'svg'); svg.setAttribute('class', 'board moment-board'); svg.id = 'fbMoreBoard'; body.appendChild(svg);
+    var svg = document.createElementNS(CH.SVGNS, 'svg'); svg.setAttribute('class', 'board moment-board'); svg.id = 'fbMoreBoard'; if (opts.extra) svg.classList.add('less'); body.appendChild(svg);
     var nav = document.createElement('div'); nav.className = 'moment-nav';
     var prev = document.createElement('button'); prev.type = 'button'; prev.className = 'btn'; prev.textContent = '‹ Back'; prev.id = 'fbMorePrev';
     var next = document.createElement('button'); next.type = 'button'; next.className = 'btn primary'; next.textContent = 'Next ›'; next.id = 'fbMoreNext';
@@ -5622,7 +5898,10 @@ CH.openFeedbackMore = function (rec, orient) {
     if (seqs.length > 1) { sw = document.createElement('button'); sw.type = 'button'; sw.className = 'btn'; sw.id = 'fbMoreSwitch'; nav.appendChild(sw); }
     var close = document.createElement('button'); close.type = 'button'; close.className = 'btn'; close.textContent = 'Close'; close.id = 'fbMoreClose';
     nav.appendChild(close);
-    if (g.band) nav.appendChild(CH.reportButton('fbMoreReport', function () { return { rec: rec, game: CH.reportGame(CH.game) }; }));
+    var ws = document.createElement('button'); ws.type = 'button'; ws.className = 'linkbtn'; ws.id = 'fbMoreWords'; ws.textContent = 'What do these words mean?';
+    ws.onclick = function () { CH.closeSheet(true); CH.openWords(function () { CH.openFeedbackMore(rec, orient, opts); }); };
+    if (g.band) nav.appendChild(CH.reportButton('fbMoreReport', function () { return { rec: rec, game: opts.game || CH.reportGame(CH.game) }; }));
+    nav.appendChild(ws);
     body.appendChild(nav);
     mb = new CH.Board(svg, { interactive: false, idSuffix: 'f' });
     mb.setOrientation(orient || CH.newChess(rec.fenBefore).turn());
@@ -5664,7 +5943,7 @@ CH.setSetting = function (k, raw) {
   CH.saveSettings();
   CH.syncControls();
   if (k === 'textSize') CH.applyTextSize();
-  if (k === 'pieces' || k === 'board') CH.applySkin();
+  if (k === 'pieces' || k === 'board') { CH.applySkin(); if (CH.pb && CH.pb.chess) CH.pb.setPosition(CH.pb.chess, CH.pb.marks); }
   if (k === 'cycle' && CH.lightShow) CH.lightShow.setCycle(v);
   if (k === 'mode' && CH.onModeChange) CH.onModeChange();
   if (k === 'takeBack' && CH.showBack) CH.showBack();
@@ -5710,7 +5989,7 @@ document.addEventListener('visibilitychange', function () {
   try { if (CH.audio) { if (document.hidden) CH.audio.suspend(); else CH.audio.resume(); } } catch (e) {}
 });
 CH.show = function (name) {
-  ['home', 'game', 'review', 'learn', 'lesson', 'games'].forEach(function (s) { CH.$(s).hidden = s !== name; });
+  ['home', 'game', 'review', 'learn', 'lesson', 'games', 'practice', 'practiceEnd'].forEach(function (s) { CH.$(s).hidden = s !== name; });
   CH.screen = name;
   document.body.setAttribute('data-screen', name);
   (CH.$(name).querySelector('[data-gear]') || document.querySelector('.top')).appendChild(CH.$('btnSettings'));
@@ -5748,8 +6027,14 @@ CH.openSheet = function (build, opts) {
   var body = CH.$('sheetBody');
   body.textContent = '';
   build(body);
+  var side = window.innerHeight <= 520 && window.innerWidth > window.innerHeight, head = CH.$('sheetHead'), h2 = body.firstElementChild;
+  CH.$('sheet').classList.toggle('with-board', !!body.querySelector('.moment-board'));
+  if (head.firstChild !== CH.$('sheetX')) head.removeChild(head.firstChild);
+  if (!opts.ask && h2 && h2.tagName === 'H2' && !(side && body.querySelector('.moment-board'))) head.insertBefore(h2, CH.$('sheetX'));
+  head.hidden = CH.$('sheetX').hidden = !!opts.ask;
+  CH.sheetOutside = !opts.ask && !opts.keep; CH.sheetAt = CH.now();
   CH.$('overlay').hidden = false;
-  CH.$('sheet').scrollTop = 0;
+  CH.$('sheet').scrollTop = 0; body.scrollTop = 0;
   CH.sheetOpen = opts.name || 'sheet';
   CH.pushLayer('sheet', function () { CH._hideSheet(); if (opts.onClose) opts.onClose(); });
   CH._sheetOnClose = opts.onClose;
@@ -5825,7 +6110,7 @@ CH.confirmSheet = function (title, text, yesText, noText, onYes, noMain) {
     yes.onclick = function () { CH.closeSheet(); onYes(); };
     no.onclick = function () { CH.closeSheet(); };
     row.appendChild(yes); row.appendChild(no); body.appendChild(row);
-  }, { name: 'confirm' });
+  }, { name: 'confirm', ask: true });
 };
 CH.promotionSheet = function (color, cb) {
   CH.openSheet(function (body) {
@@ -5840,7 +6125,13 @@ CH.promotionSheet = function (color, cb) {
     body.appendChild(row);
   }, { name: 'promotion', onClose: function () { cb(null); } });
 };
-CH.BAND_COLOURS = { best: '#d4a017', depends: '#6a4c9c', stillWinning: '#2f7d4f', stillLosing: '#2f7d4f', slip: '#c62828', mistake: '#1565c0', blunder: '#111111' };
+CH.bindSheet = function () {
+  var o = CH.$('overlay'), down = false;
+  CH.$('sheetX').onclick = function () { CH.closeSheet(); };
+  o.addEventListener('pointerdown', function (e) { down = e.target === o; });
+  o.addEventListener('click', function (e) { if (down && e.target === o && CH.sheetOutside && CH.now() - CH.sheetAt > 350) CH.closeSheet(); });
+};
+CH.BAND_COLOURS = { best: '#d4a017', depends: '#6a4c9c', stillWinning: '#2f7d4f', stillLosing: '#2f7d4f', slip: '#4a86c5', mistake: '#1c4a94', blunder: '#111111' };
 CH.drawTarget = function (svg, grades, opts) {
   opts = opts || {};
   svg.textContent = '';
@@ -5869,7 +6160,7 @@ CH.drawTarget = function (svg, grades, opts) {
 };
 CH.BAND_NOTES = {
   best: 'As good as the top move.',
-  depends: 'A close call: never marked wrong.',
+  depends: 'Two or more moves were about as good, so this is not marked wrong.',
   stillWinning: 'You were already winning; this gave some of it away.',
   stillLosing: 'You were already losing; this gave a little more away.',
   slip: 'A little was lost.',
@@ -5904,7 +6195,7 @@ CH.LESSONS = [
   { n: 11, piece: 'p', title: 'The pawn', steps: [{ kind: 'stars', piece: 'p', start: 'e2', stars: ['e4', 'e6'], best: 3,
     say: 'A pawn moves straight forward, one square. On its first move it may go two. It never goes back, and it cannot move forward if a piece is in front of it.' }] },
   { n: 12, piece: 'p', title: 'Pawns take on the diagonal', steps: [{ kind: 'stars', piece: 'p', start: 'c2', stars: [], enemies: ['d3', 'c4', 'b5'], best: 3,
-    say: 'A pawn takes one square forward on the diagonal. It cannot take straight ahead. Take the black pawns.' }] },
+    say: 'A pawn takes one square forward on the diagonal. It cannot take straight ahead. The dark pieces are called Black: take the black pawns.' }] },
   { n: 13, title: 'Taking and protecting', steps: [
     { kind: 'find', fen: '4k3/8/3n4/8/8/8/8/3RK3 w - - 0 1', rule: { type: 'capture', sq: 'd6' },
       say: 'Take the black knight: move onto its square.', right: 'Taken. The knight is off the board.', wrong: 'Take the knight on d6.' },
@@ -5951,7 +6242,7 @@ CH.LESSONS = [
     { kind: 'find', fen: '7k/3r1b2/6p1/4N3/8/8/8/4K3 w - - 0 1', rule: { type: 'captureBest' },
       say: 'Pieces are worth: pawn 1, knight 3, bishop 3, rook 5, queen 9. Take the piece worth the most.', right: 'The rook: worth 5.', wrong: 'Which piece is worth the most?' },
     { kind: 'find', fen: '4k3/8/8/p5b1/1n6/8/3Q4/4K3 w - - 0 1', rule: { type: 'captureLoose' },
-      say: 'A loose piece has nothing guarding it. Take the loose piece.', right: 'Free: nothing could take back.', wrong: 'Look for a black piece with nothing guarding it, and take it.' }
+      say: 'A loose piece can be taken for nothing, or for less than it is worth. One black piece here has nothing guarding it. Take it.', right: 'Free: nothing could take back.', wrong: 'Look for a black piece with nothing guarding it, and take it.' }
   ] },
   { n: 19, title: 'Your first moves', steps: [
     { kind: 'tap', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', sq: 'd1',
@@ -5968,7 +6259,7 @@ CH.LESSONS = [
       right: 'Written Bc4: B bishop, R rook, Q queen. A capture has an x, a check a +, checkmate a #.', wrong: 'Move the bishop from f1 to c4.' },
     { kind: 'find', fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3', pre: ['f8c5'], rule: { type: 'moves', list: ['e1g1'] },
       say: 'Nothing stands between your king and rook now, so castle: move the king two squares to the right.',
-      right: 'Written O-O. A pawn in the middle, pieces out, king safe: a good start to any game.', wrong: 'Move the king from e1 to g1.' }
+      right: 'Written O-O. A pawn in the middle, pieces out, king safe: a good start when Black answers e5, as here. After other answers, look first at what is attacked.', wrong: 'Move the king from e1 to g1.' }
   ] }
 ];
 CH.lessonByN = function (n) { for (var i = 0; i < CH.LESSONS.length; i++) if (CH.LESSONS[i].n === n) return CH.LESSONS[i]; return null; };
@@ -6147,7 +6438,8 @@ CH.renderLearnList = function () {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.setAttribute('data-n', les.n);
     var t = document.createElement('span'); t.textContent = les.n + '. ' + les.title;
     var st = document.createElement('span'); st.className = 'ln-state';
-    var words = !rec ? '' : (rec.learnt ? 'Learnt ✓' : (rec.rightDays.length ? 'Right once: again another day' : 'Done'));
+    var words = !rec ? '' : (rec.learnt ? 'Learnt ✓' : (CH.lessonDueToday(rec) ? 'Right once: do it again today' : rec.rightDays.length ? 'Right once: again another day' : 'Not right yet: try it again'));
+    if (rec && !rec.learnt && CH.lessonDueToday(rec)) st.classList.add('due');
     if (rec && rec.learnt) st.classList.add('learnt');
     if (les.piece && CH.pieceStep(les.piece) !== 'full') words += (words ? ' · ' : '') + (CH.pieceStep(les.piece) === 'faint' ? 'squares now small dots' : 'squares no longer shown');
     if (next === les.n) { words = 'Next'; b.classList.add('ln-next'); }
@@ -6156,7 +6448,16 @@ CH.renderLearnList = function () {
     b.onclick = function () { CH.openLesson(les.n); };
     li.appendChild(b); list.appendChild(li);
   });
-  CH.$('lnSummary').textContent = 'Learnt: ' + learnt + ' of ' + CH.LESSONS.length + '.';
+  var due = CH.lessonsDue();
+  CH.$('lnSummary').textContent = 'Learnt: ' + learnt + ' of ' + CH.LESSONS.length + '.' + (due ? ' ' + due + (due === 1 ? ' is' : ' are') + ' right once, and waiting for today: right again, and learnt.' : '');
+};
+CH.lessonDueToday = function (rec) {
+  var t = CH.today(), d = rec && rec.rightDays || [];
+  return !!(rec && !rec.learnt && d.length && d.indexOf(t) < 0 && CH.after(t, d[d.length - 1]));
+};
+CH.lessonsDue = function () {
+  var L = CH.learn || CH.loadLearn();
+  return CH.LESSONS.filter(function (l) { return CH.lessonDueToday(L.lessons[l.n]); }).length;
 };
 CH.nextLesson = function () {
   var L = CH.learn || CH.loadLearn(), l = CH.LESSONS.filter(function (x) { return !L.lessons[x.n]; })[0];
@@ -6171,6 +6472,7 @@ CH.lessonBoard = function () {
   b.on('move', function (from, to) { CH.lessonMove(from, to); });
   b.on('miss', function (from, sq) { CH.lessonMiss(from, sq); });
   b.on('tap', function (sq) { CH.lessonTap(sq); });
+  b.on('refused', function (from, to) { var s = CH.ls, t = s && s.pos && s.pos.fen ? CH.whyNoCastle(s.pos, from, to) : ''; if (t) CH.lsStatus(t); });
   CH.lb = b;
   return b;
 };
@@ -6262,6 +6564,13 @@ CH.lessonMiss = function (from, sq) {
   if (!s || s.stepDone) return;
   var pc = s.pos.get(from);
   if (!pc) return;
+  if (!s.pos.moves({ square: from, verbose: true }).length) {
+    b._deselect(false); b.gHold.textContent = '';
+    CH.lsStatus(CH.lessonStuck() || 'The ' + CH.PIECE_NAMES[pc.type] + ' has no square to go to here.');
+    return;
+  }
+  var castle = pc.type === 'k' && s.pos.fen ? CH.whyNoCastle(s.pos, from, sq) : '';
+  if (castle) { b._deselect(false); b.gHold.textContent = ''; CH.lsStatus(castle); return; }
   if (CH.pieceStep(pc.type) !== 'off') {
     b._deselect(false); b.gHold.textContent = '';
     CH.lsStatus('The ' + CH.PIECE_NAMES[pc.type] + ' cannot go there. Tap it again: ' + (CH.pieceStep(pc.type) === 'full' ? 'the lit squares' : 'the dots') + ' show where it can.');
@@ -6273,6 +6582,19 @@ CH.lessonMiss = function (from, sq) {
   CH.pieceWrongTap(pc.type);
   CH.lessonHold(from);
   CH.lsStatus('The ' + CH.PIECE_NAMES[pc.type] + ' cannot go there. Tap the ' + CH.PIECE_NAMES[pc.type] + ' again to put it down.', 'wrong');
+};
+CH.lessonStuck = function () {
+  var s = CH.ls;
+  if (!s || !s.step || s.step.kind !== 'stars' || s.step.piece !== 'p') return '';
+  var left = s.stars.length + s.pos.enemies.length, seen = {};
+  var go = function (at, stars, en) {
+    var k = at + '|' + stars + '|' + en;
+    if (!stars.length && !en.length) return true;
+    if (seen[k]) return false;
+    seen[k] = 1;
+    return CH.starMoves('p', at, en).some(function (n) { return go(n, stars.filter(function (x) { return x !== n; }), en.filter(function (x) { return x !== n; })); });
+  };
+  return !left || go(s.pos.at, s.stars.slice(), s.pos.enemies.slice()) ? '' : 'Your pawn cannot reach the rest from here: pawns never go back. Tap Try again.';
 };
 CH.lessonTap = function (sq) {
   var s = CH.ls, b = CH.lessonBoard();
@@ -6295,6 +6617,7 @@ CH.lessonMove = function (from, to) {
     b.setStars(s.stars);
     CH.sound('move');
     if (!s.stars.length && !s.pos.enemies.length) CH.starDone();
+    else if (CH.lessonStuck()) CH.lsStatus(CH.lessonStuck());
     else CH.starStatus();
     return;
   }
@@ -6372,8 +6695,8 @@ CH.lessonComplete = function (msg) {
   s.done = true;
   var rec = CH.lessonDone(s.n, s.wrong);
   CH.count('lesson/' + s.n + '/done');
-  var tail = s.wrong ? ' Done, with ' + s.wrong + ' wrong tap' + (s.wrong > 1 ? 's' : '') + '.' :
-    (rec.learnt ? ' No wrong taps. Learnt: right on two different days.' : ' No wrong taps. Do it again another day to learn it.');
+  var tail = s.wrong ? ' Done, with ' + s.wrong + ' wrong move' + (s.wrong > 1 ? 's' : '') + '.' :
+    (rec.learnt ? ' No wrong moves. Learnt: right on two different days.' : ' No wrong moves. Do it again another day to learn it.');
   CH.lsStatus((msg ? msg : 'Right. ' + s.step.right) + tail, 'right');
   var next = CH.lessonByN(s.n + 1);
   CH.$('lsNext').hidden = false;
@@ -6765,6 +7088,8 @@ CH.newGame = function (opts) {
   CH.lightShow.setCycle(CH.settings.cycle);
   CH.$('feedback').hidden = true;
   CH.show('game');
+  CH.placeEnd();
+  if (CH.practiceHush) CH.practiceHush();
   if (CH.screenLayer !== 'game') {
     if (CH.screenLayer === 'review') CH.replaceLayer('game', CH.gameBack);
     else CH.pushLayer('game', CH.gameBack);
@@ -6790,7 +7115,48 @@ CH.newGame = function (opts) {
 CH.gameBack = function () {
   if (!CH.game || CH.game.phase === 'over') { CH.screenLayer = null; CH.show('home'); CH.refreshHome(); return; }
   CH.pushLayer('game', CH.gameBack);
-  CH.confirmSheet('End this game?', 'You will see the review of the game so far.', 'End game', 'Keep playing', function () { CH.endGame({ kind: 'resign' }); });
+  CH.endSheet();
+};
+CH.endSheet = function () {
+  CH.confirmSheet('Leave this game?', 'Leave it for later and it waits for you on the first page. End it now and you see the review of the game so far.', 'End game', 'Keep playing', function () { CH.endGame({ kind: 'resign' }); }, true);
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.id = 'sheetLeave'; b.textContent = 'Leave it for later';
+  b.onclick = function () { CH.closeSheet(); CH.leaveGame(); };
+  CH.$('sheetYes').parentNode.insertBefore(b, CH.$('sheetYes'));
+};
+CH.leaveGame = function () {
+  var g = CH.game;
+  if (!g || g.phase === 'over') return;
+  CH.saveGame(g);
+  if (CH.keptFull && !CH.loadSavedGame()) { CH.tip('This device\'s storage is full, so the game cannot be kept for later. End it, and save a backup from its review.'); return; }
+  CH.goHome();
+};
+CH.placeEnd = function () {
+  var short = window.innerHeight < 760 && window.innerHeight > window.innerWidth, b = CH.$('btnEnd'), row = CH.$('game').querySelector('.row1'), gear = CH.$('btnSettings');
+  CH.$('game').classList.toggle('shortbar', short);
+  if (short) row.insertBefore(b, gear.parentNode === row ? gear : null); else CH.$('game').querySelector('.actions').prepend(b);
+};
+CH.whyRefused = function (chess, from, to) {
+  var pc = chess.get(from), there = chess.get(to), check = chess.inCheck();
+  if (!pc || pc.color !== chess.turn() || (there && there.color === pc.color)) return '';
+  var castle = CH.whyNoCastle(chess, from, to);
+  if (castle) return castle;
+  if (pc.type === 'k') return CH.dist(from, to) === 1 ? 'Your king cannot go there: it would be in check.' : '';
+  var a = CH.sqXY(from), b = CH.sqXY(to), up = pc.color === 'w' ? 1 : -1, could = pc.type === 'p' ? (there ? Math.abs(a[0] - b[0]) === 1 && b[1] - a[1] === up :
+    a[0] === b[0] && (b[1] - a[1] === up || (b[1] - a[1] === 2 * up && a[1] === (up > 0 ? 1 : 6) && !chess.get(CH.xySq(a[0], a[1] + up))))) : chess.attackers(to, pc.color).indexOf(from) >= 0;
+  if (!could) return '';
+  return check ? 'That does not stop the check. Move the king, block, or take the piece that gives check.' : 'That ' + CH.PIECE_WORDS[pc.type] + ' is pinned: your king would be in check.';
+};
+CH.whyNoCastle = function (chess, from, to) {
+  var k = chess.get(from), row;
+  if (!k || k.type !== 'k' || (from !== 'e1' && from !== 'e8')) return '';
+  row = from[1];
+  if (to !== 'g' + row && to !== 'c' + row) return '';
+  var short = to[0] === 'g', them = CH.other(k.color), rook = chess.get((short ? 'h' : 'a') + row), rights = chess.fen().split(' ')[2];
+  if (row !== (k.color === 'w' ? '1' : '8') || rights.indexOf(short ? (k.color === 'w' ? 'K' : 'k') : (k.color === 'w' ? 'Q' : 'q')) < 0 || !rook || rook.type !== 'r') return 'You cannot castle on that side: the king or that rook has moved, or the rook is gone.';
+  if ((short ? ['f', 'g'] : ['b', 'c', 'd']).some(function (f) { return chess.get(f + row); })) return 'You cannot castle yet: a piece still stands between the king and the rook.';
+  if (chess.inCheck()) return 'You cannot castle while your king is in check.';
+  if ((short ? ['f', 'g'] : ['d', 'c']).some(function (f) { return chess.isAttacked(f + row, them); })) return 'You cannot castle now: the king would cross or land on an attacked square.';
+  return '';
 };
 CH.goHome = function () {
   if (CH.screenLayer === 'review-saved') CH.popLayer();
@@ -6803,14 +7169,16 @@ CH.goHome = function () {
 CH.refreshHome = function () {
   var kept = !!CH.loadSavedGame() && !CH.engineDown;
   var L = CH.learn || CH.loadLearn();
-  var beginner = !L.played && !Object.keys(L.lessons).some(function (k) { return L.lessons[k].learnt; });
+  var done = !CH.nextLesson(), beginner = !L.played && !done && !Object.keys(L.lessons).some(function (k) { return L.lessons[k].learnt; });
   CH.$('btnContinue').hidden = !kept;
   CH.$('btnStart').classList.toggle('primary', !kept && !beginner);
   if (CH.storeNote) CH.storeNote();
+  if (CH.practiceDoorHome) CH.practiceDoorHome();
   CH.$('btnLearn').classList.toggle('primary', !kept && beginner);
-  CH.$('btnStart').textContent = L.played ? 'Play a game' : 'I know the moves';
+  CH.$('btnStart').textContent = L.played || done ? 'Play a game' : 'I know the moves';
   var n = Object.keys(L.lessons).length, all = CH.LESSONS.length;
-  CH.$('btnLearn').textContent = !n || !CH.nextLesson() ? (n ? 'Lessons: the moves' : 'Start here: learn the moves') : 'Carry on learning (' + n + ' of ' + all + ' done)';
+  var due = CH.lessonsDue();
+  CH.$('btnLearn').textContent = !n || done ? (n ? 'Lessons: the moves' + (due ? ' (' + due + ' to do again today)' : '') : 'Start here: learn the moves') : 'Carry on learning (' + n + ' of ' + all + ' done)';
 };
 CH.engineFailed = function () {
   CH.engineDown = true;
@@ -6895,7 +7263,7 @@ CH.onBoardMove = function (from, to) {
 CH.playerMove = function (uci) {
   var g = CH.game;
   if (!g || g.phase !== 'player') return null;
-  var turn = g.turn;
+  var turn = g.turn, hist = g.chess.history({ verbose: true });
   var before = g.chess.fen(), legalCount = g.chess.moves().length;
   var mv = CH.play(g.chess, uci);
   if (!mv) return null;
@@ -6910,7 +7278,7 @@ CH.playerMove = function (uci) {
   CH.sound(mv.captured ? 'capture' : 'move');
   var rec = { n: g.records.length, moveNo: Math.ceil(g.chess.history().length / 2), san: mv.san, uci: CH.moveUci(mv),
     fenBefore: before, fenAfter: g.chess.fen(), legalCount: legalCount, turn: turn, mode: CH.settings.mode, lfSnap: lfSnap,
-    ply: g.chess.history().length - 1, ms: ms, shown: shown };
+    ply: g.chess.history().length - 1, ms: ms, shown: shown, hit: CH.fbHit(hist) };
   if (g.again) { rec.again = true; g.again = false; }
   g.records.push(rec);
   CH.showFeedback(rec, true);
@@ -6966,7 +7334,7 @@ CH.showFeedback = function (rec, pending) {
   var fb = CH.$('feedback');
   fb.hidden = false;
   var band = CH.$('fbBand'), note = CH.$('fbNote'), see = CH.$('fbSee'), say = CH.$('fbSay'), more = CH.$('fbMore'), flag = CH.$('fbReport');
-  say.textContent = ''; more.hidden = true; flag.hidden = true; CH.$('fbBack').hidden = true;
+  say.textContent = ''; CH.$('fbLit').textContent = ''; more.hidden = true; flag.hidden = true; CH.$('fbBack').hidden = true;
   var grades = CH.game.records.map(function (r) { return r.grade; });
   CH.drawTarget(CH.$('miniTarget'), grades, { highlightLast: true });
   see.hidden = true;
@@ -6978,9 +7346,10 @@ CH.showFeedback = function (rec, pending) {
   else {
     band.className = 'fb-band band-' + g.band;
     band.textContent = rec.san + ': ' + (g.band === 'depends' ? '⚖ ' : '') + CH.BAND_WORDS[g.band];
-    note.textContent = CH.BAND_NOTES[g.band];
+    note.textContent = CH.bandNote(g);
     note.className = 'fb-note band-note';
-    say.textContent = rec.fb && rec.fb.text || '';
+    CH.fbPaint(say, CH.fbShown(rec.fb && rec.fb.text));
+    if (CH.fbLoud(rec.fb && rec.fb.text)) note.textContent = '';
     more.hidden = false;
     more.onclick = function () { CH.openFeedbackMore(rec, CH.game ? CH.game.player : null); };
     flag.hidden = false;
@@ -6992,13 +7361,14 @@ CH.showFeedback = function (rec, pending) {
     see.setAttribute('data-long', n ? 'See what was there (' + n + ')' : 'See the board before');
     see.onclick = function () { CH.openMoment(rec); };
     note.className = 'fb-note band-note';
-    note.textContent = n ? '' : CH.farAhead(g.chanceBest) ? 'Nothing that would change the game.' : 'There was nothing to light.';
+    note.textContent = '';
+    CH.$('fbLit').textContent = n || CH.fbLoud(rec.fb && rec.fb.text) ? '' : CH.noLightWords(rec, rec.fb && rec.fb.text || '');
   }
   CH.placeSee();
   CH.showBack();
 };
 CH.placeSee = function () {
-  var see = CH.$('fbSee'), short = window.innerHeight < 600;
+  var see = CH.$('fbSee'), short = window.innerHeight < (CH.$('game').classList.contains('ended') ? 701 : window.innerWidth < 480 ? 760 : 600);
   if (short) CH.$('fbMore').parentNode.insertBefore(see, CH.$('fbMore')); else CH.$('fbNote').parentNode.appendChild(see);
   see.textContent = short ? 'See' : see.getAttribute('data-long') || 'See what was there';
   see.setAttribute('aria-label', see.getAttribute('data-long') || 'See what was there');
@@ -7016,6 +7386,7 @@ CH.farAhead = function (chance) { return chance >= CH.MODEL.decided.above ? 'ahe
   CH.LightShow.prototype.renderBar = function () {
     render.call(this);
     var a = CH.game && CH.game.phase === 'player' && CH.game.turn && CH.game.turn.analysis, far = a && !a.lights.length && CH.farAhead(a.chanceNow);
+    if (this.bar.querySelector('.lb-text').textContent === 'Nothing lit') this.bar.querySelector('.lb-text').textContent = 'Nothing lit: a light that has faded for you is off';
     if (this.state === 'none' && far) this.bar.querySelector('.lb-text').textContent = 'You are well ' + far + ': small dangers are not lit';
   };
 })();
@@ -7070,6 +7441,7 @@ CH.endGame = function (over) {
   var all = Promise.all(g.records.map(function (r) { return r.gradeP; })).then(function () {
     g.rec = CH.recordGame(g, over) || g.rec;
     if (CH.game === g && g.reviewed && CH.screen === 'review') CH.renderReview(g.rec, { resultWords: CH.resultWords(g) });
+    if (CH.practiceIdle) CH.practiceIdle();
   });
   g.gradesIn = Promise.race([all, CH.sleep(CH.GRADES_WAIT_MS)]);
   if (over.kind === 'resign') { g.gradesIn.then(function () { if (CH.game === g) CH.showReview(g); }); return; }
@@ -7077,6 +7449,7 @@ CH.endGame = function (over) {
   CH.$('geWhy').textContent = CH.OVER_WHY(g);
   CH.$('gameEnd').hidden = false;
   CH.$('game').classList.add('ended');
+  CH.placeSee();
 };
 CH.GRADES_WAIT_MS = 8000;
 CH.OVER_WHY = function (g) {
@@ -7197,7 +7570,7 @@ CH.openMoment = function (rec) {
         if (s.kind === 'light') {
           mb.setLights(lights); mb.showLight(s.i);
           cap.textContent = 'What there was (' + (s.i + 1) + ' of ' + lights.length + '): ' + CH.lightText(lights[s.i], true);
-        } else cap.textContent = 'Before your move: nothing was lit.';
+        } else cap.textContent = CH.noLightWords(rec);
       } else if (s.kind === 'played') {
         mb.setPosition(before, CH.marksFor(before, null));
         var o = CH.uciToObj(rec.uci); mb.showArrows([{ from: o.from, to: o.to, cls: 'move' }]);
@@ -7230,15 +7603,42 @@ CH.gameView = function (game) {
     CH.play(c, m.u);
     plies.push({ i: i, u: m.u, s: m.s, by: m.by, fenBefore: before, fenAfter: c.fen(), moveNo: Math.ceil((i + 1) / 2), pm: byPly[i] || null });
   });
-  var recs = plies.filter(function (x) { return x.pm; }).map(function (x) {
-    var p = x.pm;
-    return { moveNo: x.moveNo, san: x.s, uci: x.u, fenBefore: x.fenBefore, fenAfter: x.fenAfter,
+  var vb = plies.map(function (x) { return CH.play(CH.newChess(x.fenBefore), x.u); }), hit = function (i) { return CH.fbHit(vb.slice(0, i)); };
+  var recOf = function (x, p, back) {
+    return { moveNo: x.moveNo, san: x.s, uci: x.u, fenBefore: x.fenBefore, fenAfter: x.fenAfter, hit: hit(x.i), back: !!back,
       player: game.colour, ply: x.i, lights: p.lights || [], mode: p.mode, ms: p.ms,
       grade: p.band ? { band: p.band, chanceLost: p.lost, chanceBest: p.cb, chancePlayed: p.cp, best: p.best, bestSan: p.bestSan, scoreBest: p.sb, scorePlayed: p.sp,
         depth: p.dep, forced: p.forced, closeCall: p.cc, decided: p.dec } : (p.forced ? { forced: true } : null),
-      fb: { text: p.say, line: p.line, betterLine: p.bline, kind: p.kind || null }, ev: p.ev || [], again: !!p.again };
-  });
-  return { plies: plies, recs: recs };
+      fb: { text: CH.fbToday(p.say), line: p.line, betterLine: p.bline, kind: p.kind || null, mate: p.mate || null, gives: p.gives || null, free: p.free || null }, ev: p.ev || [], again: !!p.again };
+  };
+  var recs = plies.filter(function (x) { return x.pm; }).map(function (x) { return recOf(x, x.pm); });
+  var tried = (game.back || []).map(function (p) {
+    var x = plies[p.i], c = x && CH.newChess(x.fenBefore), m = null;
+    try { m = c && c.move(p.san); } catch (e) { m = null; }
+    return m ? recOf({ i: p.i, u: CH.moveUci(m), s: m.san, moveNo: x.moveNo, fenBefore: x.fenBefore, fenAfter: c.fen() }, p, true) : null;
+  }).filter(Boolean);
+  return { plies: plies, recs: recs, tried: tried };
+};
+CH.reallyTaken = function (plies, r) {
+  var v = r.fb.gives, x = plies[r.ply], c = CH.newChess(r.fenAfter), where = [], own = x && CH.play(CH.newChess(r.fenBefore), r.uci);
+  if (!v || r.back || !own || (own.captured && CH.VAL[own.captured] >= 3)) return -1;
+  var to = v.at || (/x([a-h][1-8])/.exec(v.san || '') || [])[1], pc = to && c.get(to);
+  if (pc && pc.color === r.player && pc.type === v.type) where = [to];
+  else c.board().forEach(function (row) { row.forEach(function (p) { if (p && p.color === r.player && p.type === v.type) where.push(p.square); }); });
+  for (var i = r.ply + 1; i <= r.ply + 3 && i < plies.length; i++) {
+    var m = CH.play(CH.newChess(plies[i].fenBefore), plies[i].u);
+    if (!m) return -1;
+    if (m.color === r.player) { where = where.map(function (s) { return CH.fbForward(s, m); }); continue; }
+    if (!m.captured || where.indexOf(m.to) < 0) continue;
+    var n = plies[i + 1] && CH.play(CH.newChess(plies[i + 1].fenBefore), plies[i + 1].u);
+    return n && n.captured && (n.to === m.to || CH.VAL[n.captured] >= 3) ? -1 : i;
+  }
+  return -1;
+};
+CH.givenAway = function (plies, recs) {
+  var by = {};
+  recs.forEach(function (r) { var i = r.fb.gives && r.fb.gives.fresh ? CH.reallyTaken(plies, r) : -1; if (i >= 0 && !(by[i] && by[i].ply > r.ply)) by[i] = r; });
+  return Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).map(function (i) { return by[i]; });
 };
 CH.drawChances = function (svg, recs, onTurn) {
   svg.textContent = '';
@@ -7282,30 +7682,48 @@ CH.gameThreats = function (recs) {
   var dealt = {}, missed = {}, moved = [];
   recs.forEach(function (r) {
     (r.ev || []).forEach(function (e) {
-      if (e.d) dealt[e.k] = (dealt[e.k] || 0) + 1;
+      if (e.d && !(/^danger/.test(e.k) && CH.stillStands(r, e.k))) dealt[e.k] = (dealt[e.k] || 0) + 1;
       if (e.mv) moved.push(e);
     });
     CH.missKeys(r).forEach(function (k) { missed[k] = (missed[k] || 0) + 1; });
   });
   return { dealt: dealt, missed: missed, moved: moved };
 };
+CH.causeOf = function (say) {
+  var parts = (say || '').split('Better was '), a = parts[0], b = parts[1] || '';
+  return /^Stalemate/.test(a) ? 'stale' : /leads to mate|: checkmate/.test(a) ? 'mate' : /(wins your (two )?(queen|rook|bishop|knight)|(can take|takes|taking) your (queen|rook|bishop|knight))/.test(a) ? 'taken' :
+    /leads to mate|: checkmate/.test(b) ? 'missMate' : /, (taking|winning|taking back) their (two )?(queen|rook|bishop|knight)|can take their (queen|rook|bishop|knight)/.test(b) ? 'missTake' :
+      /(wins your|can take your|makes a new)/.test(a) ? 'pawn' : /(taking|winning|can take) their|making a new/.test(b) ? 'missPawn' : null;
+};
+CH.WORK = {
+  taken: ['pieces put or left where they could be taken', 'Before you let go of a piece, ask: can they take it, or another of mine, for nothing?'],
+  mate: ['walking into mate', 'Before each move, look at every check they could give next.'],
+  stale: ['stalemate', 'When you are far ahead, leave their king a square to go to, or give check.'],
+  missMate: ['a mate you had and did not play', 'When their king has few squares, look at every check of yours before anything else.'],
+  missTake: ['their pieces you could have taken', 'Each turn, look first at what you can take.'],
+  pawn: ['pawns lost', 'Before you move, count what guards each pawn they attack.'],
+  missPawn: ['their pawns you could have taken', 'Each turn, look first at what you can take.']
+};
 CH.workOn = function (recs) {
-  var cost = {}, moves = {}, worst = null, turn = null;
-  recs.forEach(function (r) {
-    var g = r.grade;
-    if (!g || g.forced || g.chanceLost === null || g.chanceLost === undefined) return;
-    if (g.chanceLost >= CH.FB.turningPoint && (!turn || g.chanceLost > turn.grade.chanceLost)) turn = r;
-    if (!CH.isWrong(g.band)) return;
-    if (!worst || g.chanceLost > worst.grade.chanceLost) worst = r;
-    var keys = CH.missKeys(r);
-    keys.forEach(function (k) { cost[k] = (cost[k] || 0) + g.chanceLost / keys.length; moves[k] = (moves[k] || 0) + 1; });
+  var wrong = recs.filter(function (r) { return r.grade && !r.grade.forced && CH.isWrong(r.grade.band) && r.grade.chanceLost !== null && r.grade.chanceLost !== undefined; });
+  if (!wrong.length) return 'Nothing to work on from this game: no slip, mistake or blunder.';
+  var said = function (r) { return parseInt(CH.fbLost(r.grade.chanceLost, r.grade.band), 10); }, sum = function (l) { return l.reduce(function (n, r) { return n + said(r); }, 0); };
+  var worst = wrong.reduce(function (a, r) { return r.grade.chanceLost > a.grade.chanceLost ? r : a; }), why = CH.causeOf(worst.fb && worst.fb.text);
+  if (!why) return 'One thing to work on: before each move, look for their best answer to it. Your costliest move was ' + worst.moveNo + '. ' + worst.san + (worst.back ? ' (taken back)' : '') + ', which lost ' + CH.fbLost(worst.grade.chanceLost, worst.grade.band) + '.';
+  var same = wrong.filter(function (r) { return CH.causeOf(r.fb && r.fb.text) === why; }).sort(function (a, b) { return a.ply - b.ply; }), no = same.map(function (r) { return r.moveNo + (r.back ? ' (taken back)' : ''); });
+  return 'One thing to work on: ' + CH.WORK[why][0] + '. ' + (no.length === 1 ? 'Move ' + no[0] : 'Moves ' + no.slice(0, -1).join(', ') + ' and ' + no[no.length - 1]) + ' cost you ' + CH.fbPoints(sum(same)) + '. ' + CH.WORK[why][1];
+};
+CH.stillStands = function (r, key) {
+  return (r.lights || []).some(function (l) {
+    if (l.kind !== 'danger') return false;
+    var kinds = (l.replayWords && l.replayWords.length ? l.replayWords : l.words || []).map(function (w) { return Object.keys(CH.LABEL_WORDS).filter(function (k) { return CH.LABEL_WORDS[k] === w; })[0]; }).map(function (k) { return CH.LF_FROM_LABEL[k]; });
+    if (kinds.length && kinds.indexOf(key.split('.')[1]) < 0) return false;
+    var a = (l.arrows || []).filter(function (x) { return x.dashed; })[0] || (l.arrows || [])[0], m = CH.play(CH.newChess(r.fenBefore), r.uci), c = CH.newChess(r.fenAfter), me = r.player;
+    var t = a && CH.play(c, a.from + a.to);
+    if (!t || !m) return false;
+    if (c.isCheckmate()) return true;
+    return (l.targets || []).some(function (s0) { var s = CH.fbForward(s0, m), p = c.get(s); return (t.captured && t.to === s) || (p && p.color === me && p.type !== 'k' && !CH.fbSafe(c, s)); });
   });
-  var top = Object.keys(cost).sort(function (a, b) { return cost[b] - cost[a]; })[0];
-  if (top) return 'One thing to work on: ' + CH.lfName(top).toLowerCase() + '. They cost you ' + CH.fbPoints(cost[top]) + ' of winning chances over ' +
-    moves[top] + (moves[top] === 1 ? ' move.' : ' moves.');
-  var r0 = turn || worst;
-  if (r0) return 'One thing to work on: no one kind of threat stood out. Your costliest move was ' + r0.moveNo + '. ' + r0.san + ', which lost ' + CH.fbLost(r0.grade.chanceLost, r0.grade.band) + '.';
-  return 'Nothing stood out: no slip, mistake or blunder.';
 };
 CH.reviewGame = null;
 CH.renderReview = function (game, opts) {
@@ -7313,17 +7731,17 @@ CH.renderReview = function (game, opts) {
   CH.reviewGame = game;
   var view = CH.gameView(game), recs = view.recs;
   CH.$('rvResult').textContent = opts.resultWords || (CH.RESULT_WORDS[game.result] + (game.over === 'mate' ? ' by checkmate' : ''));
-  var full = Math.ceil(game.moves.length / 2);
+  var full = Math.ceil(game.moves.length / 2), yours = game.moves.filter(function (m) { return m.by === game.colour; }).length, lone = recs.filter(function (r) { return r.grade && r.grade.forced; }).length;
   CH.$('rvMeta').textContent = game.date + ' · Level ' + game.level + ' · ' + (game.colour === 'w' ? 'White' : 'Black') + ' · ' +
-    full + (full === 1 ? ' move' : ' moves');
+    full + (full === 1 ? ' move' : ' moves') + (yours !== full ? ' (you made ' + yours + ')' : '') + '.' + (lone ? ' ' + (lone === 1 ? 'One was the only move there was' : lone + ' were the only moves there were') + ', so ' + (yours - lone) + ' are graded.' : '');
   var saveMsg = CH.$('rvSaveMsg');
   saveMsg.hidden = game.saved !== false;
   saveMsg.querySelector('.rv-save-text').textContent = CH.gamesUnreadable ? 'The saved games could not be read, so this game has not been written over them. Save a backup now so nothing is lost.' :
     'This device\'s storage is full, so this game is not saved yet. Save a backup now so nothing is lost.';
-  var tried = game.back || [], first = recs.filter(function (r) { return !r.again; });
+  var tried = game.back || [], first = recs.filter(function (r) { return !r.again; }), counted = first.concat(view.tried);
   var tk = CH.$('rvTaken');
   tk.hidden = !tried.length;
-  tk.textContent = tried.length ? 'Taken back: ' + tried.map(function (p) { return p.no + '. ' + p.san + ' (' + CH.BAND_WORDS[p.band] + ', lost ' + CH.fbLost(p.lost, p.band) + ')'; }).join('; ') + '. The first try counts. The second is marked ↺ and does not.' : '';
+  tk.textContent = tried.length ? 'Taken back: ' + tried.map(function (p) { return p.no + '. ' + p.san + ' (' + CH.BAND_WORDS[p.band] + ', lost ' + CH.fbLost(p.lost, p.band) + ')'; }).join('; ') + '. The first try counts in the target and the grade counts. The second is marked ↺ and does not count there, but it is the move you played, so the chances line and the turning points show it.' : '';
   var grades = first.map(function (r) { return r.grade; }).concat(tried.map(function (p) { return { band: p.band, forced: p.forced }; }));
   CH.drawTarget(CH.$('rvTarget'), grades);
   var counts = CH.$('rvCounts'); counts.textContent = '';
@@ -7348,7 +7766,7 @@ CH.renderReview = function (game, opts) {
     b.onclick = function () { CH.openGameMove(game, r.ply); };
     turns.appendChild(b);
   });
-  CH.$('rvTurnsNote').textContent = n ? 'Turning points (a move that lost ' + CH.FB.turningPoint + ' points or more): tap one to see it.' : 'No turning points: no move lost ' + CH.FB.turningPoint + ' points or more.';
+  CH.$('rvTurnsNote').textContent = n ? 'Turning points (a move that lost ' + CH.FB.turningPoint + ' points or more): tap one to see it.' : 'No turning points: no move you kept lost ' + CH.FB.turningPoint + ' points or more.';
   var ml = CH.$('rvMoves'); ml.textContent = '';
   view.plies.forEach(function (x) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'mv' + (x.by === game.colour ? ' mine' : ''); b.setAttribute('data-ply', x.i);
@@ -7360,7 +7778,7 @@ CH.renderReview = function (game, opts) {
     b.onclick = function () { CH.openGameMove(game, x.i); };
     ml.appendChild(b);
   });
-  var th = CH.gameThreats(first), tl = CH.$('rvThreats'); tl.textContent = '';
+  var th = CH.gameThreats(counted), tl = CH.$('rvThreats'); tl.textContent = '';
   var row = function (label, map) {
     var keys = Object.keys(map); if (!keys.length) return;
     var li = document.createElement('li');
@@ -7368,23 +7786,32 @@ CH.renderReview = function (game, opts) {
     tl.appendChild(li);
   };
   row('Dealt with', th.dealt); row('Missed', th.missed);
+  var mates = counted.filter(function (r) { return r.grade && CH.isWrong(r.grade.band) && (r.fb.mate || / (which leads to mate|checkmate)\b/.test((r.fb.text || '').split('Better was')[0])); });
+  if (mates.length) { var lm = document.createElement('li'); lm.textContent = 'Walked into mate: ' + mates.map(function (r) { return 'move ' + r.moveNo + ', ' + r.san + (r.back ? ' (taken back)' : ''); }).join('; ') + '.'; tl.appendChild(lm); }
   th.moved.forEach(function (e) { var li = document.createElement('li'); li.textContent = 'Light moved: ' + CH.lfName(e.k) + (e.mv === 'down' ? ' faded a step.' : ' lit again a step.'); tl.appendChild(li); });
   if (!tl.children.length) { var none = document.createElement('li'); none.textContent = 'No threat or chance of the fourteen kinds came up.'; tl.appendChild(none); }
-  CH.$('rvWork').textContent = CH.workOn(first);
+  var wrongAgain = recs.some(function (r) { return r.again && r.grade && CH.isWrong(r.grade.band); });
+  CH.$('rvWork').textContent = CH.workOn(counted);
+  var given = CH.givenAway(view.plies, recs);
+  CH.$('rvGiven').hidden = !given.length;
+  CH.$('rvGiven').textContent = given.length ? 'Pieces you gave away, though the grade was not wrong: ' + given.map(function (r) { return 'your ' + CH.PIECE_WORDS[r.fb.gives.type] + ' with move ' + r.moveNo + ', ' + r.san; }).join('; ') + '.' : '';
+  var free = counted.filter(function (r) { return r.fb.free; });
+  CH.$('rvFree').hidden = !free.length;
+  CH.$('rvFree').textContent = free.length ? 'Pieces you could have taken for nothing: ' + free.map(function (r) { return 'their ' + CH.PIECE_WORDS[r.fb.free.type] + ' on move ' + r.moveNo + ' (' + r.fb.free.san + ')'; }).join('; ') + '.' : '';
   var list = CH.$('rvMoments'); list.textContent = '';
-  var worst = CH.costliest(first);
-  if (!worst.length) { var no0 = document.createElement('li'); no0.textContent = 'No slips, mistakes or blunders in this game.'; list.appendChild(no0); }
+  var worst = CH.costliest(counted);
+  if (!worst.length) { var no0 = document.createElement('li'); no0.textContent = wrongAgain ? 'No slips, mistakes or blunders in the moves that count. Second tries are not listed here.' : 'No slips, mistakes or blunders in this game.'; list.appendChild(no0); }
   worst.forEach(function (r) {
     var li = document.createElement('li');
     var rw = document.createElement('div'); rw.className = 'mrow';
     var s = document.createElement('span');
-    s.innerHTML = 'Move ' + r.moveNo + ', ' + r.san + ': <strong class="band-' + r.grade.band + '">' + CH.BAND_WORDS[r.grade.band] + '</strong>';
+    s.innerHTML = 'Move ' + r.moveNo + ', ' + r.san + (r.back ? ' (taken back)' : '') + ': <strong class="band-' + r.grade.band + '">' + CH.BAND_WORDS[r.grade.band] + '</strong>';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small'; b.textContent = 'Replay';
     b.onclick = function () { CH.openMoment(r); };
     rw.appendChild(s); rw.appendChild(b); li.appendChild(rw); list.appendChild(li);
   });
   var w = CH.$('rvWorkingBody'); w.textContent = '';
-  var html = '<p class="note">Chance: the chance of winning, 0 to 100, on Lichess\'s published curve. Engine: the score in pawns from your side, for the best move and for yours. Depth: how far the engine looked. Time: how long you took.</p><ul class="work-list">';
+  var html = '<p class="note">Chance: the chance of winning, 0 to 100, on Lichess\'s published curve. Close call: the two best moves were within 3 points of each other, so nothing within 5 is marked wrong. Engine: the score in pawns from your side, for the best move and for yours. Depth: how far the engine looked. Time: how long you took.</p><ul class="work-list">';
   recs.forEach(function (r) {
     var x = r.grade, t = r.ms ? ' Time ' + (r.ms / 1000).toFixed(1) + ' s.' : '';
     if (!x || x.forced) { html += '<li><strong>' + r.moveNo + ' ' + r.san + '</strong>: ' + (x ? 'only move, ' : '') + 'not graded.' + t + '</li>'; return; }
@@ -7394,6 +7821,8 @@ CH.renderReview = function (game, opts) {
   });
   w.innerHTML = html + '</ul>';
   CH.$('rvWorking').open = false;
+  CH.$('rvKept').hidden = true;
+  if (CH.practiceDoor) CH.practiceDoor(game);
   CH.$('btnAgain').hidden = !!opts.saved;
   CH.$('rvBackGames').hidden = !opts.saved;
 };
@@ -7437,7 +7866,7 @@ CH.openGameMove = function (game, ply) {
       h.textContent = 'Move ' + x.moveNo + (x.by === 'w' ? ', White' : ', Black') + ': ' + x.s + ' (' + (k + 1) + ' of ' + view.plies.length + ')';
       cap.textContent = (mine ? 'Your move' : 'Their move') + (mine && p && p.band ? ': ' + CH.BAND_WORDS[p.band] + (p.again ? ' (second try, not counted)' : '') + (CH.isWrong(p.band) && p.bestSan && !/Better was/.test(p.say || '') ? '. Better was ' + p.bestSan : '') :
         mine && p && p.forced ? ': only move' : '');
-      say.textContent = mine && p ? (p.say || '') : '';
+      CH.fbPaint(say, mine && p ? (p.say || '') : '');
       flag.hidden = !(mine && p && p.band);
       prev.disabled = k === 0; next.disabled = k === view.plies.length - 1;
     }
@@ -7523,9 +7952,10 @@ CH.tourStart = function (cards) {
         var t = tg.getBoundingClientRect(), k = card.getBoundingClientRect();
         return (cls === 'tour-top' ? k.bottom + 10 <= t.top - 6 : k.top - 10 >= t.bottom + 6) && t.top >= 0 && t.bottom <= window.innerHeight ? t : null;
       };
-      r = clear('tour-top', 'end') || clear('tour-bot', 'start');
-      if (!r) { card.className = 'tour-card tour-mid'; tg = null; }
+      r = clear('tour-bot', 'start') || clear('tour-top', 'end');
+      if (!r) tg = null;
     }
+    if (!r) card.className = 'tour-card tour-bot';
     o.className = 'tour' + (r ? ' pointing' : ' dim');
     if (r) {
       var ring = document.createElement('div'); ring.className = 'tour-ring';
@@ -7649,7 +8079,7 @@ CH.pmOf = function (r, i) {
       cb: x.chanceBest !== undefined ? Math.round(x.chanceBest * 100) / 100 : null, cp: x.chancePlayed !== undefined ? Math.round(x.chancePlayed * 100) / 100 : null,
       best: x.best || null, bestSan: x.bestSan || null, sb: x.scoreBest || null, sp: x.scorePlayed || null, dep: x.depth || null,
       forced: !!x.forced, cc: !!x.closeCall, dec: !!x.decided, mode: r.mode, say: fb.text || '', line: fb.line || null, bline: fb.betterLine || null,
-      kind: fb.kind || (fb.allowed && fb.allowed.kind) || null,
+      kind: fb.kind || (fb.allowed && fb.allowed.kind) || null, mate: fb.mate || undefined, free: fb.free ? { type: fb.free.type, san: fb.free.san } : undefined, gives: fb.gives ? { type: fb.gives.type, san: fb.gives.san, at: fb.gives.at, fresh: !!fb.gives.fresh } : undefined,
       shown: r.shown || [], lights: (r.lights || []).map(CH.compactLight),
       ev: (r.lfEvents || r.ev || []).map(function (e) { return { k: e.key || e.k, d: !!(e.spotted || e.d), m: !!(e.missed || e.m), u: e.unlit !== undefined ? !!e.unlit : !!e.u, mv: e.moved || e.mv || null }; }) };
     if (r.again) p.again = true;
@@ -7706,7 +8136,7 @@ CH.gamePgn = function (game) {
     CH.play(c, m.u);
     var p = byPly[i];
     var first = p && p.again ? (game.back || []).filter(function (x) { return x.i === i; })[0] : null;
-    if (p && p.band) c.setComment((first ? 'Second try, not counted; the first was ' + first.san + ' (' + CH.BAND_WORDS[first.band] + '). ' : '') + CH.BAND_WORDS[p.band] + (p.say ? '. ' + p.say : ''));
+    if (p && p.band) c.setComment((first ? 'Second try, not counted; the first was ' + first.san + ' (' + CH.BAND_WORDS[first.band] + '). ' : '') + CH.BAND_WORDS[p.band] + (p.say ? '. ' + CH.fbToday(p.say) : ''));
   });
   c.setHeader('Event', 'Game against the computer');
   c.setHeader('Site', '-');
@@ -7740,7 +8170,8 @@ CH.giveFile = function (text, name, type) {
   return download();
 };
 CH.backupText = function () {
-  return JSON.stringify({ kind: 'chess-games-backup', v: CH.GAMES_SCHEMA, edition: CH.EDITION.storagePrefix, made: new Date().toISOString(), games: CH.allGames() });
+  return JSON.stringify({ kind: 'chess-games-backup', v: CH.GAMES_SCHEMA, edition: CH.EDITION.storagePrefix, made: new Date().toISOString(), games: CH.allGames(),
+    practice: CH.practiceBackup ? CH.practiceBackup() : undefined });
 };
 CH.saveBackup = function () {
   return CH.giveFile(CH.backupText(), 'chess-games-' + CH.today() + '.json', 'application/json').then(function (how) {
@@ -7757,7 +8188,8 @@ CH.restoreGames = function (text) {
   CH.allGames().forEach(function (g) { have[g.id] = 1; });
   var add = d.games.filter(function (g) { return g && g.id && Array.isArray(g.moves) && Array.isArray(g.pm) && !have[g.id]; });
   var written = add.length ? CH.writeGames(add) : true;
-  return { ok: true, added: add.length, skipped: d.games.length - add.length, written: written };
+  var practised = CH.practiceRestore ? CH.practiceRestore(d.practice) : 0;
+  return { ok: true, practised: practised, added: add.length, skipped: d.games.length - add.length, written: written };
 };
 CH.savePgn = function (game) {
   return CH.giveFile(CH.gamePgn(game), 'chess-game-' + (game.date || CH.today()) + '-' + game.id + '.pgn', 'text/plain');
@@ -7784,6 +8216,7 @@ CH.renderGames = function () {
     pending ? 'This device\'s storage is full: ' + pending + (pending === 1 ? ' game is' : ' games are') + ' not saved yet. Save a backup now so nothing is lost.' :
       'Space for games is running short. Save a backup first. No game is ever deleted without asking.';
   CH.drawProgress(CH.$('gmProgress'), games);
+  CH.$('gmPractice').hidden = games.some(function (g) { return CH.practiceMisses(g).length; });
   if (!games.length) { var li0 = document.createElement('li'); li0.className = 'note'; li0.textContent = 'No games yet. Every game you play is kept here.'; list.appendChild(li0); return; }
   games.slice().reverse().forEach(function (g) {
     var s = CH.gameStats(g), li = document.createElement('li');
@@ -7791,8 +8224,7 @@ CH.renderGames = function () {
     var t = document.createElement('span'); t.className = 'gm-top';
     t.textContent = g.date + ' · ' + CH.RESULT_WORDS[g.result] + ' · Level ' + g.level + ' · ' + (g.colour === 'w' ? 'White' : 'Black');
     var d = document.createElement('span'); d.className = 'gm-sub';
-    d.textContent = s.mistakes + (s.mistakes === 1 ? ' mistake, ' : ' mistakes, ') + s.blunders + (s.blunders === 1 ? ' blunder' : ' blunders') +
-      (s.avg !== null ? ' · ' + (s.avg < 0.5 ? 'under 1 point' : CH.fbPoints(s.avg)) + ' lost a move' : '') + (g.back ? ' · ' + g.back.length + ' taken back' : '');
+    d.textContent = s.mistakes + (s.mistakes === 1 ? ' mistake, ' : ' mistakes, ') + s.blunders + (s.blunders === 1 ? ' blunder' : ' blunders') + ' in ' + s.moves + (s.moves === 1 ? ' move' : ' moves') + (g.back ? ' · ' + g.back.length + ' taken back' : '');
     b.appendChild(t); b.appendChild(d);
     b.onclick = function () { CH.openSavedReview(g.id); };
     li.appendChild(b); list.appendChild(li);
@@ -7800,17 +8232,20 @@ CH.renderGames = function () {
 };
 CH.drawProgress = function (svg, games) {
   svg.textContent = '';
-  var pts = games.map(function (g) { return CH.gameStats(g).avg; }).filter(function (v) { return v !== null; });
+  var pts = games.map(function (g) { var s = CH.gameStats(g); return s.moves ? s.mistakes + s.blunders : null; }).filter(function (v) { return v !== null; });
   var cap = CH.$('gmProgressCap');
   if (pts.length < 2) { svg.setAttribute('hidden', ''); cap.textContent = pts.length ? 'Play another game to see a progress line.' : ''; return; }
   svg.removeAttribute('hidden');
-  var W = 300, H = 90, max = Math.max(10, Math.ceil(Math.max.apply(null, pts) / 5) * 5);
+  var W = 300, H = 90, max = Math.max(4, Math.max.apply(null, pts)), n = pts.length, top = Math.min.apply(null, pts), low = Math.max.apply(null, pts);
   svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
   CH.el('line', { x1: 0, y1: H - 1, x2: W, y2: H - 1, class: 'pg-axis' }, svg);
-  var xy = pts.map(function (v, i) { return [8 + i * (W - 16) / (pts.length - 1), 8 + (H - 16) * (v / max)]; });
+  var xy = pts.map(function (v, i) { return [12 + i * (W - 24) / (n - 1), 22 + (H - 32) * (v / max)]; });
   CH.el('polyline', { points: xy.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '), class: 'pg-line' }, svg);
-  xy.forEach(function (p) { CH.el('circle', { cx: p[0], cy: p[1], r: 3, class: 'pg-dot' }, svg); });
-  cap.textContent = 'Points lost a move, game by game (lower is better): first ' + Math.round(pts[0]) + ', latest ' + Math.round(pts[pts.length - 1]) + '.';
+  xy.forEach(function (p, i) {
+    CH.el('circle', { cx: p[0], cy: p[1], r: 3, class: 'pg-dot' }, svg);
+    if (n <= 14 || i === 0 || i === n - 1 || i === pts.indexOf(top) || i === pts.indexOf(low)) CH.el('text', { x: p[0], y: p[1] - 7, 'text-anchor': 'middle', class: 'pg-no' }, svg).textContent = pts[i];
+  });
+  cap.textContent = 'Mistakes and blunders in each game, oldest first. A rising line is better.';
 };
 CH.bindGames = function () {
   CH.loadGames(); CH.storeNote();
@@ -7826,6 +8261,7 @@ CH.bindGames = function () {
       CH.renderGames();
       CH.gamesMsg(!r.ok ? 'That file is not a backup of these games: nothing was changed.' :
         'Restored ' + r.added + (r.added === 1 ? ' game' : ' games') + (r.skipped ? '; ' + r.skipped + ' already here were skipped' : '') + '.' +
+        (r.practised ? ' Your practice came back too.' : '') +
         (r.written ? '' : ' Storage is full: they are kept until the page closes. Save a backup.'));
     });
   };
@@ -7859,6 +8295,7 @@ CH.reportText = function (rec, game, why, note) {
   out.push('Chess report, version ' + CH.VERSION + ' (' + CH.EDITION.name + ')');
   out.push('What is wrong: ' + whyWords);
   if (note) out.push('Note: ' + note);
+  if (rec.practice) out.push('Asked in: Practise my misses');
   out.push('Move ' + rec.moveNo + ', ' + rec.san + ' (' + rec.uci + '). Level ' + (game.level || '-') + ', ' + (rec.mode === 'test' ? 'Test me' : 'Show me'));
   out.push('Position before it: ' + rec.fenBefore);
   out.push('Grade: ' + (g.band ? CH.BAND_WORDS[g.band] : g.forced ? 'only move' : 'not graded') +
@@ -7951,7 +8388,7 @@ CH.openReport = function (rec, game) {
     close.onclick = function () { CH.closeSheet(); };
     if (!navigator.share) { share.hidden = true; copy.classList.add('primary'); body.querySelectorAll('.note')[1].textContent = 'Nothing is sent by itself. Copy it, then paste it into a message to whoever looks after this game.'; }
     sync();
-  }, { name: 'report' });
+  }, { name: 'report', keep: true });
 };
 CH.openMyReports = function () {
   var list = CH.loadReports();
@@ -8065,15 +8502,15 @@ window.__chessTest = {
     return CH.lfCounts();
   },
   lightRecord: function () { return JSON.parse(JSON.stringify(CH.lfRec())); },
-  feedback: function (fen, uci) {
+  feedback: function (fen, uci, hit) {
     return CH.analyseTurn(fen).then(function (a) {
       var c = CH.newChess(fen), legal = c.moves().length, mv = CH.play(c, uci);
       if (!mv) return { error: 'illegal' };
-      var rec = { fenBefore: fen, fenAfter: c.fen(), uci: CH.moveUci(mv), san: mv.san, legalCount: legal, turn: { analysisP: Promise.resolve(a), analysis: a } };
+      var rec = { fenBefore: fen, fenAfter: c.fen(), uci: CH.moveUci(mv), san: mv.san, legalCount: legal, hit: hit || null, turn: { analysisP: Promise.resolve(a), analysis: a } };
       return CH.gradeRecord(rec).then(function (g) {
         rec.grade = g;
-        var f = CH.feedbackFor(rec, a);
-        return { facts: f, text: f.text, band: g.band, lost: g.chanceLost, grade: a.grade, afterLook: rec.afterLook || null, inLines: !!CH.findLine(a.grade, rec.uci), san: mv.san };
+        var f = rec.fb = CH.feedbackFor(rec, a);
+        return { lights: a.lights.length, noLight: [CH.noLightWords(rec, f.text), CH.noLightWords(rec)], note: CH.fbLoud(f.text) || g.forced ? '' : CH.bandNote(g), facts: f, text: f.text, band: g.band, lost: g.chanceLost, grade: a.grade, afterLook: rec.afterLook || null, inLines: !!CH.findLine(a.grade, rec.uci), san: mv.san };
       });
     });
   },
@@ -8136,6 +8573,557 @@ CH.startDebug = function () {
   window.addEventListener('resize', draw);
 };
 
+/* == PART: practice == */
+var CH = (globalThis.CH = globalThis.CH || {});
+CH.PRACTICE = {
+  round: 6,
+  perGame: 2,
+  apart: 6,
+  again: 2,
+  gaps: [1, 3, 7, 21],
+  learntDays: 2,
+  quiet: 10,
+  half: 0.5,
+  dayMax: 20,
+  mixFrom: 6
+};
+CH.PRACTICE_BANDS = ['mistake', 'blunder'];
+CH.practiceKey = function () { return CH.EDITION.storagePrefix + 'practice'; };
+CH.practicePending = null;
+CH.practiceEmpty = function () { return { v: 1, items: {}, idx: {}, day: null }; };
+CH.practiceLoad = function () {
+  var raw = null, st = null, ok = function (o) { return !!o && typeof o === 'object' && !Array.isArray(o); };
+  CH.practiceUnreadable = false;
+  try { raw = window.localStorage.getItem(CH.practiceKey()); } catch (e) { raw = null; }
+  if (raw) {
+    try { st = JSON.parse(raw); } catch (e) { st = null; }
+    if (!ok(st) || !ok(st.items)) { CH.practiceUnreadable = true; st = null; }
+  }
+  st = st || CH.practiceEmpty();
+  if (!ok(st.idx)) st.idx = {};
+  var p = CH.practicePending;
+  if (p) {
+    for (var k in p.items) st.items[k] = p.items[k];
+    for (var g in p.idx) st.idx[g] = p.idx[g];
+    if (p.day && (!st.day || st.day.d < p.day.d || (st.day.d === p.day.d && st.day.n < p.day.n))) st.day = p.day;
+  }
+  return st;
+};
+CH.practiceWrite = function (change) {
+  var p = CH.practicePending || { items: {}, idx: {}, day: null };
+  for (var k in change.items || {}) p.items[k] = change.items[k];
+  for (var g in change.idx || {}) p.idx[g] = change.idx[g];
+  if (change.day) p.day = change.day;
+  CH.practicePending = p;
+  var st = CH.practiceLoad();
+  if (CH.practiceUnreadable) return false;
+  try { window.localStorage.setItem(CH.practiceKey(), JSON.stringify(st)); CH.practicePending = null; CH.practiceLast = p; return true; } catch (e) { return false; }
+};
+CH.practiceAgain = function () {
+  var p = CH.practiceLast, st = CH.practiceLoad(), ch = {}, n = 0;
+  if (!p || CH.practiceUnreadable) return;
+  Object.keys(p.items).forEach(function (k) { var x = st.items[k]; if (!x || (p.items[k].last || '') > (x.last || '')) { ch[k] = p.items[k]; n++; } });
+  if (n) CH.practiceWrite({ items: ch });
+};
+CH.practiceNote = function () {
+  return !CH.practicePending ? '' : CH.practiceUnreadable ? 'What you practised before could not be read, so nothing has been written over it. Today counts only while this page is open.' :
+    'This device\'s storage is full, so what you practise counts only while this page is open.';
+};
+CH.addDays = function (day, n) {
+  var p = day.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + n, 12);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+CH.MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+CH.dayWords = function (day) {
+  var p = String(day || '').split('-');
+  if (p.length !== 3 || !CH.MONTHS[+p[1] - 1]) return '';
+  return +p[2] + ' ' + CH.MONTHS[+p[1] - 1] + (p[0] === CH.today().slice(0, 4) ? '' : ' ' + p[0]);
+};
+CH.practiceMisses = function (game) {
+  var wrong = function (p) { return p && !p.again && CH.PRACTICE_BANDS.indexOf(p.band) >= 0 && typeof p.i === 'number'; };
+  return (Array.isArray(game.pm) ? game.pm : []).filter(wrong).concat((Array.isArray(game.back) ? game.back : []).filter(wrong));
+};
+CH.PRACTICE_RULE = 2;
+CH.practiceTeaches = function (rec) { return rec.grade.band === 'blunder' || rec.grade.chanceLost >= CH.PRACTICE.quiet || !!CH.causeOf(rec.fb && rec.fb.text); };
+CH.practiceWhyNot = function (rec) { return rec.grade.forced ? 'forced' : !CH.isWrong(rec.grade.band) ? 'right' : !CH.practiceTeaches(rec) ? 'quiet' : null; };
+CH.practiceIndex = function (game, misses) {
+  var out = [], c;
+  try {
+    c = CH.newChess(game.startFen || undefined);
+    var last = null, gone = [];
+    for (var i = 0; i < game.moves.length; i++) {
+      misses.forEach(function (p) {
+        if (p.i !== i) return;
+        var u = null;
+        if ((game.pm || []).indexOf(p) >= 0) u = game.moves[i].u;
+        else { var t = CH.newChess(c.fen()), m = null; try { m = t.move(p.san); } catch (e) { m = null; } u = m ? CH.moveUci(m) : null; }
+        if (u && CH.play(CH.newChess(c.fen()), u)) out.push([i, c.fen(), u, i ? game.moves[i - 1].u : null, CH.fbHit(gone)]);
+      });
+      last = CH.play(c, game.moves[i].u);
+      if (!last) break;
+      gone.push(last);
+    }
+  } catch (e) { return out; }
+  return out;
+};
+CH.practiceItems = function (st) {
+  var by = {}, out = [], fresh = {}, any = false;
+  CH.allGames().forEach(function (g) {
+    if (!g || !Array.isArray(g.moves)) return;
+    var misses = CH.practiceMisses(g);
+    if (!misses.length) return;
+    var sig = misses.map(function (p) { return p.i + p.band[0]; }).join(','), x = st.idx[g.id];
+    if (!x || x.sig !== sig || x.v !== 3 || !Array.isArray(x.m)) { x = fresh[g.id] = { v: 3, sig: sig, m: CH.practiceIndex(g, misses) }; any = true; }
+    x.m.forEach(function (m) {
+      var p = misses.filter(function (q) { return q.i === m[0]; })[0], f = m[1].split(' '), key = f.slice(0, 4).join(' ');
+      if (!p) return;
+      if (!by[key]) out.push(by[key] = { key: key, side: f[1], refs: [] });
+      by[key].refs.push({ gid: g.id, level: g.level, ply: m[0], fen: m[1], u: m[2], prev: m[3], hit: m[4] || null, date: g.date || null, at: g.endedAt || g.startedAt || 0, start: g.startedAt || 0, band: p.band, lost: p.lost || 0, say: p.say || '',
+        kind: p.kind || ((p.ev || []).filter(function (e) { return e && e.m; })[0] || {}).k || '' });
+    });
+  });
+  if (any) { CH.practiceWrite({ idx: fresh }); for (var id in fresh) st.idx[id] = fresh[id]; }
+  out.forEach(function (it) { it.refs.sort(function (a, b) { return b.at - a.at || b.ply - a.ply; }); it.fen = it.refs[0].fen; });
+  return out;
+};
+CH.practiceLooked = function (it, rec) {
+  var is = function (x) { return !!x && x.r === CH.PRACTICE_RULE && x.e === CH.ENGINE_URL && x.u === it.refs[0].u; };
+  return !rec ? '' : is(rec.no) ? 'no' : is(rec.ok) ? 'ok' : '';
+};
+CH.practiceState = function (it, rec, today) {
+  if (CH.practiceLooked(it, rec) === 'no') return 'out';
+  if (!rec || !rec.last) return 'new';
+  if (rec.rest) return 'rest';
+  return rec.last < today && rec.due <= today ? 'due' : 'wait';
+};
+CH.practiceLearnt = function (rec) { return !!rec && (rec.days || []).length >= CH.PRACTICE.learntDays; };
+CH.practiceNow = function (gid) {
+  var st = CH.practiceLoad(), today = CH.today(), all = CH.practiceItems(st), o = { st: st, today: today, due: [], fresh: [], gid: gid || null, total: 0, learnt: 0, back: 0, out: 0, why: {}, unlooked: [], next: null, any: all.length > 0 };
+  all.forEach(function (it) {
+    if (gid && !it.refs.some(function (r) { return r.gid === gid; })) return;
+    var rec = st.items[it.key], s = CH.practiceState(it, rec, today);
+    if (s === 'out') { o.out++; o.why[rec.no.w] = (o.why[rec.no.w] || 0) + 1; return; }
+    o.total++;
+    if (CH.practiceLearnt(rec)) { o.learnt++; if (rec.back) o.back++; }
+    if (!CH.practiceLooked(it, rec)) o.unlooked.push(it);
+    if (s === 'due') { it.due = rec.due; o.due.push(it); }
+    if (s === 'new') o.fresh.push(it);
+    if (s === 'wait') { var d = rec.due > today ? rec.due : CH.addDays(today, 1); if (!o.next || d < o.next) o.next = d; }
+  });
+  var cost = function (a, b) {
+    var x = a.refs[0], y = b.refs[0], bl = (y.band === 'blunder') - (x.band === 'blunder');
+    return bl || (x.date === y.date ? 0 : (x.date || '') < (y.date || '') ? 1 : -1) || y.lost - x.lost || y.at - x.at || x.ply - y.ply;
+  };
+  o.due.sort(function (a, b) { return a.due < b.due ? -1 : a.due > b.due ? 1 : cost(a, b); });
+  o.fresh.sort(cost);
+  o.left = Math.max(0, CH.PRACTICE.dayMax - (st.day && st.day.d === today ? st.day.n : 0));
+  o.waiting = o.due.length + o.fresh.length;
+  o.ready = o.unlooked.some(function (it) { return o.due.indexOf(it) >= 0 || o.fresh.indexOf(it) >= 0; }) ? null : 0;
+  if (o.ready !== null) for (var P = { gid: gid || null, used: [], dropped: {} }, it2; P.used.length < Math.min(CH.practiceMax(P), o.left) && (it2 = CH.practicePick(P, o)); ) { P.used.push(it2); o.ready++; }
+  return o;
+};
+CH.practiceMax = function (P) { return P.gid ? 1000 : CH.PRACTICE.round; };
+CH.practicePick = function (P, now) {
+  now = now || CH.practiceNow(P.gid);
+  var X = CH.PRACTICE;
+  if (now.left <= 0) return null;
+  if (P.gid) {
+    var at = function (it) { return it.refs.filter(function (r) { return r.gid === P.gid; })[0].ply; };
+    return now.due.concat(now.fresh).filter(function (it) { return !P.dropped[it.key] && !P.used.some(function (u) { return u.key === it.key; }); }).sort(function (a, b) { return at(a) - at(b); })[0] || null;
+  }
+  var games = function (it) { return it.refs.map(function (r) { return r.gid; }); };
+  var open = now.due.map(function (it) { return [it, 'due']; }).concat(now.fresh.map(function (it) { return [it, 'new']; })).filter(function (x) {
+    return !P.used.some(function (u) {
+      return u.key === x[0].key || u.refs.some(function (a) { return x[0].refs.some(function (b) { return a.gid === b.gid && Math.abs(a.ply - b.ply) <= X.apart; }); });
+    }) && !P.dropped[x[0].key];
+  });
+  var spare = open.filter(function (x) { return games(x[0]).every(function (g) { return P.used.filter(function (u) { return games(u).indexOf(g) >= 0; }).length < X.perGame; }); });
+  var list = spare.length ? spare : open;
+  if (!list.length) return null;
+  list = list.filter(function (x) { return x[1] === list[0][1]; }).slice(0, X.mixFrom);
+  var seen = function (x) { return P.used.filter(function (u) { return u.refs[0].kind === x[0].refs[0].kind; }).length; };
+  return list.reduce(function (best, x) { return seen(x) < seen(best) ? x : best; })[0];
+};
+CH.practiceRec = function (it, uci, analysis) {
+  var r = it.refs[0], c = CH.newChess(it.fen), n = c.moves().length, mv = CH.play(c, uci);
+  if (!mv) return null;
+  return { fenBefore: it.fen, fenAfter: c.fen(), uci: CH.moveUci(mv), san: mv.san, legalCount: n, moveNo: +it.fen.split(' ')[5] || 1, ply: r.ply, hit: r.hit, player: it.side, mode: 'show', practice: true,
+    captured: !!mv.captured, turn: { fen: it.fen, analysis: analysis, analysisP: Promise.resolve(analysis) } };
+};
+CH.practiceGrade = function (rec) {
+  return CH.gradeRecord(rec).then(function (g) { rec.grade = g; rec.fb = CH.feedbackFor(rec, rec.turn.analysis); return rec; });
+};
+CH.practiceVet = function (it) {
+  if (CH.newChess(it.fen).moves().length < 2) return Promise.resolve({ no: 'forced' });
+  return CH.analyseTurn(it.fen).then(function (a) {
+    var rec = CH.practiceRec(it, it.refs[0].u, a);
+    if (!rec || !a.grade.lines.length) return { no: 'unreadable' };
+    return CH.practiceGrade(rec).then(function () {
+      var no = CH.practiceWhyNot(rec);
+      return { no: no, game: rec, analysis: a };
+    });
+  });
+};
+CH.practiceFind = function (P) {
+  var it = CH.pr === P ? CH.practicePick(P) : null;
+  if (!it) return Promise.resolve(null);
+  return CH.practiceVet(it).then(function (v) {
+    if (CH.pr !== P) return null;
+    var known = CH.practiceLooked(it, CH.practiceLoad().items[it.key]);
+    if (known !== 'ok' || !v.game) CH.practiceMark(it, v.no);
+    if (v.no && (known !== 'ok' || !v.game)) { P.dropped[it.key] = 1; return CH.practiceFind(P); }
+    P.used.push(it);
+    return { it: it, game: v.game, analysis: v.analysis, first: null, tries: [] };
+  });
+};
+CH.practiceMark = function (it, no) {
+  var ch = {}, r = Object.assign({}, CH.practiceLoad().items[it.key] || {}), x = { e: CH.ENGINE_URL, u: it.refs[0].u, r: CH.PRACTICE_RULE };
+  delete r.ok; delete r.no;
+  if (no) { x.w = no; r.no = x; } else r.ok = x;
+  ch[it.key] = r;
+  CH.practiceWrite({ items: ch });
+};
+CH.practiceQuiet = ['home', 'games', 'review', 'practiceEnd'];
+CH.pvTurn = 0;
+CH.practiceIdle = function () {
+  if (CH.pvOn || CH.engineDown || !CH.judge) return;
+  CH.pvOn = true;
+  var turn = ++CH.pvTurn, stop = function () { if (turn === CH.pvTurn) CH.pvOn = CH.pvBusy = false; };
+  var step = function () {
+    if (turn !== CH.pvTurn) return;
+    if (document.hidden || CH.practiceQuiet.indexOf(CH.screen) < 0) { stop(); return; }
+    if (CH.judge.current) { setTimeout(step, 700); return; }
+    var now = CH.practiceNow(CH.screen === 'review' && CH.reviewGame ? CH.reviewGame.id : null), it = now.unlooked[0] || CH.practiceNow().unlooked[0];
+    if (!it) { stop(); CH.practiceShowCounts(); return; }
+    if (CH.newChess(it.fen).moves().length < 2) { CH.practiceMark(it, 'forced'); setTimeout(step, 0); return; }
+    CH.pvBusy = true;
+    CH.judgeLook(it.fen, { multipv: CH.MODEL.look.multipv }).then(function (look) {
+      if (turn !== CH.pvTurn) return null;
+      var rec = CH.practiceRec(it, it.refs[0].u, { grade: look, lights: [] });
+      return CH.practiceGrade(rec).then(function () {
+        if (turn !== CH.pvTurn) return;
+        CH.pvBusy = false;
+        CH.practiceMark(it, CH.practiceWhyNot(rec));
+        CH.practiceShowCounts();
+        setTimeout(step, 30);
+      });
+    }).then(null, stop);
+  };
+  CH.judge.ready.then(function () { setTimeout(step, CH.PRACTICE_IDLE_MS); }, stop);
+};
+CH.PRACTICE_IDLE_MS = 900;
+CH.practiceHush = function () {
+  CH.pvTurn++; CH.pvOn = false;
+  if (CH.pvBusy) { CH.pvBusy = false; try { CH.judge._send('stop'); } catch (e) {  } }
+};
+CH.practiceShowCounts = function () {
+  if (CH.screen === 'home') CH.practiceDoorHome();
+  if (CH.screen === 'review' && CH.reviewGame) CH.practiceDoor(CH.reviewGame);
+  if (CH.screen === 'practiceEnd' && CH.pr) CH.practiceEndWords(CH.pr);
+};
+CH.practiceCount = function (it, how) {
+  var st = CH.practiceLoad(), t = CH.today(), old = st.items[it.key] || {}, X = CH.PRACTICE, ch = {};
+  if (old.last && old.last >= t) return;
+  var r = { s: old.s || 0, days: (old.days || []).slice(), last: t, ok: old.ok };
+  if (how !== 'right' && CH.practiceLearnt(old)) r.back = true;
+  if (how === 'right') {
+    if (r.s >= X.gaps.length) r.rest = true;
+    else { r.due = CH.addDays(t, X.gaps[r.s]); r.s++; }
+    if (r.days.indexOf(t) < 0 && !it.refs.some(function (g) { return g.date === t; })) r.days.push(t);
+  } else { r.s = 1; r.due = CH.addDays(t, X.gaps[0]); }
+  ch[it.key] = r;
+  CH.practiceWrite({ items: ch, day: { d: t, n: (st.day && st.day.d === t ? st.day.n : 0) + 1 } });
+};
+CH.practiceAsk = function (it) {
+  var d = CH.dayWords(it.refs[0].date);
+  return (d ? 'From your game of ' + d + '. ' : 'From one of your games. ') + (it.side === 'w' ? 'White' : 'Black') + ' to move: what would you play?';
+};
+CH.practiceThen = function (q, points) {
+  var r = q.it.refs[0], kept = points ? 'This lost ' + CH.fbLost(q.game.grade.chanceLost, q.game.grade.band) + ' of your winning chances.' : (q.game.fb.text || CH.fbToday(r.say)).split(/\s*Better was /)[0];
+  return 'In your game you played ' + q.game.san + ' (' + CH.BAND_WORDS[r.band] + ').' + (kept ? ' ' + kept : '');
+};
+CH.practiceSameReply = function (q, rec) {
+  var f = q.game.fb, a = f.allowed, u = f.reply, was = u && CH.play(CH.newChess(q.game.fenAfter), u);
+  if (!was || !(a || f.strong)) return false;
+  var after = CH.newChess(rec.fenAfter), m = CH.play(after, u);
+  if (!m || m.piece !== was.piece || (m.captured || '') !== (was.captured || '')) return false;
+  if (!a && f.strong.back) return true;
+  if (!a) { var d = CH.fbDoes(rec.fenAfter, [u], null, null); return !!d && CH.fbDoesWords(d, 'their', 'your') === f.strong.words; }
+  if (a.mate) return a.mateNow ? after.isCheckmate() : !!(rec.fb.doomed && CH.fbReply(rec, rec.turn.analysis && rec.turn.analysis.grade).pv[0] === u);
+  if (!a.next) return a.type ? CH.see(CH.newChess(rec.fenAfter), m.from, m.to) > 0.5 : !!a.promo;
+  if (a.promo) return true;
+  var s = CH.fbForward(CH.fbBackSquare(a.at, CH.play(CH.newChess(q.game.fenBefore), q.game.uci)), CH.play(CH.newChess(rec.fenBefore), rec.uci)), pc = after.get(s);
+  return !!pc && pc.type === a.type && pc.color !== m.color && !CH.fbSafe(after, s);
+};
+CH.practiceBetter = function (rec) { return rec.fb && rec.fb.betterLine && rec.fb.betterLine[0] || rec.grade.best; };
+CH.pr = null;
+CH.practiceBoard = function () {
+  if (CH.pb) return CH.pb;
+  var b = CH.pb = new CH.Board(CH.$('practiceBoard'), { interactive: true, idSuffix: 'p' });
+  b.on('hold', function (sq) {
+    var q = CH.pr && CH.pr.q;
+    if (!q) return;
+    b.showHeld({ moves: b.chess.moves({ square: sq, verbose: true }).map(function (m) { return { to: m.to, capture: !!m.captured }; }), leftLoose: [] });
+    CH.practiceTip(CH.whyStuck(b.chess, sq));
+  });
+  b.on('release', function () { CH.practiceTip(''); });
+  b.on('refused', function (from, to) { if (CH.pr && CH.pr.q) CH.practiceTip(CH.whyNoCastle(b.chess, from, to)); });
+  b.on('move', function (from, to) { CH.practiceMove(from, to); });
+  return b;
+};
+CH.practiceTip = function (t) { CH.$('prTip').textContent = t; CH.$('prTip').hidden = !t; };
+CH.openPractice = function (gid) {
+  CH.practiceHush();
+  var P = CH.pr = { gid: gid || null, used: [], dropped: {}, qs: [], back: [], asked: 0, q: null, from: { screen: CH.screen, layer: CH.screenLayer } };
+  CH.pushLayer('practice', function () { CH.practiceLeft(P); });
+  CH.screenLayer = 'practice';
+  CH.practiceRound(P);
+};
+CH.practiceRound = function (P) {
+  CH.practiceHush();
+  CH.show('practice');
+  CH.$('prBack').textContent = P.from.screen === 'review' ? '‹ Review' : '‹ Home';
+  P.want = CH.practiceNow(P.gid).ready;
+  CH.practiceNext(P);
+};
+CH.practiceLeft = function (P) {
+  if (CH.pr === P) CH.pr = null;
+  if (CH.pb) CH.pb.cancelHold();
+  CH.screenLayer = P.from.layer;
+  CH.show(P.from.screen);
+  if (P.from.screen === 'review') { CH.practiceDoor(CH.reviewGame); CH.practiceIdle(); } else CH.refreshHome();
+};
+CH.practiceBack = function () { var P = CH.pr; CH.popLayer(); if (P) CH.practiceLeft(P); };
+CH.practiceHome = function () {
+  var P = CH.pr;
+  CH.practiceBack();
+  if (P && P.from.screen === 'review') CH.goHome();
+};
+CH.practiceNext = function (P) {
+  if (CH.pr !== P) return;
+  var X = CH.PRACTICE, ask = function (q, again) { CH.practiceShow(P, q, again); };
+  if (P.back.length && P.asked - P.back[0].askedAt - 1 >= X.again) return ask(P.back.shift(), true);
+  if (P.qs.length < CH.practiceMax(P) && !P.dry) {
+    CH.practiceWait(P);
+    var find = P.found || CH.practiceFind(P); P.found = null;
+    Promise.race([find, CH.sleep(CH.PRACTICE_STUCK_MS).then(function () { return 'stuck'; })]).then(function (q) {
+      if (CH.pr !== P) return;
+      if (q === 'stuck') { CH.practiceStuck(); return; }
+      if (!q) { P.dry = true; CH.practiceNext(P); return; }
+      P.qs.push(q); ask(q, false);
+    }, function () { if (CH.pr === P) CH.practiceStuck(); });
+    return;
+  }
+  if (P.back.length) return ask(P.back.shift(), true);
+  CH.practiceEnd(P);
+};
+CH.PRACTICE_STUCK_MS = 60000;
+CH.practiceBare = { board: function () { return [0, 0, 0, 0, 0, 0, 0, 0].map(function () { return [null, null, null, null, null, null, null, null]; }); }, get: function () { return null; }, moves: function () { return []; } };
+CH.practiceClear = function () {
+  var b = CH.practiceBoard();
+  b.cancelHold(); b.showArrows([]); b.enabled = false;
+  CH.$('practice').classList.remove('answered');
+  CH.practiceTip('');
+  ['prOut', 'prKnow', 'prNext', 'prMore', 'prReport'].forEach(function (i) { CH.$(i).hidden = true; });
+};
+CH.practiceWait = function (P) {
+  CH.practiceClear();
+  CH.$('prTitle').textContent = 'Practise my misses';
+  CH.$('prAsk').textContent = 'Finding a position with a clear answer…';
+  CH.pb.setPosition(CH.practiceBare, {});
+};
+CH.practiceStuck = function () {
+  CH.practiceClear();
+  CH.$('prAsk').textContent = 'The computer player has stopped answering. What you have answered is kept. Reloading the page may help.';
+};
+CH.practiceMarks = function (q) {
+  var c = CH.newChess(q.it.fen), p = q.it.refs[0].prev, m = CH.marksFor(c, p ? CH.uciToObj(p) : null);
+  return m;
+};
+CH.practiceShow = function (P, q, again) {
+  CH.practiceClear();
+  P.q = q; q.again = again; q.askedAt = P.asked++;
+  var b = CH.pb;
+  CH.$('prTitle').textContent = again ? 'Once more' : 'Question ' + P.qs.length + (P.want >= P.qs.length ? ' of ' + P.want : '');
+  CH.$('prAsk').textContent = CH.practiceAsk(q.it);
+  b.setOrientation(q.it.side); b.turnColor = q.it.side;
+  b.setPosition(CH.newChess(q.it.fen), CH.practiceMarks(q));
+  b.deadTap = 0; b.enabled = true;
+  CH.$('prKnow').hidden = false;
+  window.scrollTo(0, 0);
+};
+CH.practiceMove = function (from, to) {
+  var P = CH.pr, q = P && P.q, b = CH.pb;
+  if (!q || !b.enabled) return;
+  var mv = CH.newChess(q.it.fen).moves({ square: from, verbose: true }).filter(function (m) { return m.to === to; })[0];
+  if (!mv) return;
+  if (!mv.promotion) { CH.practiceAnswer(P, q, from + to); return; }
+  b.enabled = false;
+  CH.promotionSheet(q.it.side, function (p) {
+    if (CH.pr !== P || P.q !== q) return;
+    if (!p) { b.enabled = true; b.setPosition(b.chess, b.marks); return; }
+    CH.practiceAnswer(P, q, from + to + p);
+  });
+};
+CH.practiceAnswer = function (P, q, uci) {
+  var b = CH.pb, rec = uci ? CH.practiceRec(q.it, uci, q.analysis) : q.game;
+  b.enabled = false; b.cancelHold();
+  CH.practiceTip('');
+  CH.$('prKnow').hidden = true;
+  if (!uci) { CH.practiceTold(P, q, rec, 'not'); return; }
+  var c = CH.newChess(rec.fenAfter);
+  b.setPosition(c, CH.marksFor(c, CH.uciToObj(rec.uci)));
+  CH.sound(rec.captured ? 'capture' : 'move');
+  CH.$('prAsk').textContent = rec.san + ': grading…';
+  Promise.race([CH.practiceGrade(rec), CH.sleep(CH.PRACTICE_STUCK_MS)]).then(function (r) {
+    if (CH.pr !== P || P.q !== q) return;
+    if (!r) { CH.practiceStuck(); return; }
+    CH.practiceTold(P, q, rec, !CH.isWrong(rec.grade.band) ? 'right' : CH.practiceNear(q, rec) ? 'near' : 'not');
+  }, function () { if (CH.pr === P && P.q === q) CH.practiceStuck(); });
+};
+CH.practiceNear = function (q, rec) {
+  if (rec.uci === q.game.uci) return false;
+  if (rec.grade.band === 'slip') return true;
+  var a = q.game.fb.allowed, b = rec.fb.allowed, back = function (x, r) { return CH.fbBackSquare(x.at, CH.play(CH.newChess(r.fenBefore), r.uci)); };
+  var same = a && b && ((a.mate && b.mate) || (!a.mate && !b.mate && a.type === b.type && back(a, q.game) === back(b, rec)));
+  return rec.grade.chanceLost <= q.game.grade.chanceLost * CH.PRACTICE.half && !same && !rec.fb.stale && !(b && b.mate);
+};
+CH.practiceTold = function (P, q, rec, how) {
+  var right = how === 'right', near = how === 'near', b = CH.pb, asked = rec !== q.game, say = asked ? rec.fb.text || '' : '', same = asked && rec.uci === q.game.uci, then;
+  q.tries.push(how);
+  if (q.first === null) { q.first = right; CH.practiceCount(q.it, how); if (how === 'not') P.back.push(q); }
+  q.rec = rec; q.right = right; q.how = how; P.q = null;
+  if (same) then = 'You played ' + rec.san + ' in your game too.';
+  else then = CH.practiceThen(q, asked && how !== 'not' && CH.practiceSameReply(q, rec));
+  if (right && !say) say = CH.bandNote(rec.grade);
+  if (near) {
+    var bt = rec.fb.better;
+    say = (q.game.grade.chanceLost > rec.grade.chanceLost ? 'Better than in your game' + (rec.grade.band === 'slip' ? '. ' : ': it lost ' + CH.fbLost(rec.grade.chanceLost, rec.grade.band) + ', not ' + parseInt(CH.fbLost(q.game.grade.chanceLost, q.game.grade.band), 10) + '. ') : '') + (bt ? bt.san + ' was better still' + bt.why + '.' : rec.fb.text);
+  }
+  if (!asked) {
+    var gb = q.game.fb.better;
+    say = gb && gb.why ? 'Better was ' + gb.san + gb.why + '.' : ''; then = CH.practiceThen(q);
+  }
+  q.say = say; q.then = then;
+  if (!near) say = CH.fbShown(say);
+  var band = CH.$('prBand');
+  band.textContent = near ? 'Nearly. ' + rec.san + (rec.grade.band === 'slip' ? ': ' + CH.BAND_WORDS.slip : '') : right ? 'Right. ' + rec.san + ': ' + CH.BAND_WORDS[rec.grade.band] : asked ? 'Not yet. ' + rec.san + ': ' + CH.BAND_WORDS[rec.grade.band] : 'Here it is: ' + (q.game.fb.better ? q.game.fb.better.san : q.game.grade.bestSan);
+  band.className = 'fb-band' + (right ? ' pr-right' : '');
+  CH.fbPaint(CH.$('prSay'), say); CH.$('prThen').textContent = then;
+  CH.$('prMore').textContent = asked ? 'More' : 'Show the line';
+  if (right) { CH.$('prKey').hidden = true; }
+  else {
+    var o = CH.uciToObj(rec.uci), bo = CH.uciToObj(CH.practiceBetter(rec)), c = CH.newChess(q.it.fen);
+    b.setPosition(c, CH.marksFor(c, null));
+    b.showArrows([{ from: o.from, to: o.to, cls: 'move' }, { from: bo.from, to: bo.to, cls: 'better' }]);
+    CH.$('prKey').textContent = asked ? 'Green arrow: the better move. Blue: yours.' : 'Green arrow: the better move. Blue: yours then.';
+    CH.$('prKey').hidden = false;
+  }
+  CH.$('prAsk').textContent = CH.practiceAsk(q.it).split('. ')[0] + '.';
+  CH.$('practice').classList.add('answered');
+  ['prOut', 'prNext', 'prMore', 'prReport'].forEach(function (i) { CH.$(i).hidden = false; });
+  var game = { id: q.it.refs[0].gid, level: q.it.refs[0].level };
+  CH.$('prMore').onclick = function () { CH.practiceMore(q, rec, game, false); };
+  CH.$('prReport').onclick = function () { CH.openReport(rec, game); };
+  CH.$('prNext').onclick = function () { CH.practiceNext(P); };
+  if (P.qs.length < CH.practiceMax(P) && !P.dry && !P.found && !q.again) P.found = CH.practiceFind(P);
+  if (CH.$('prButtons').getBoundingClientRect().bottom > window.innerHeight) CH.$('prButtons').scrollIntoView({ block: 'end' });
+};
+CH.practiceMore = function (q, rec, game, words) { CH.openFeedbackMore(rec, q.it.side, { game: game, extra: words && rec !== q.game ? q.then : '', better: !q.right }); };
+CH.practiceEnd = function (P) {
+  var now = CH.practiceNow(P.gid), n = P.qs.length, first = P.qs.filter(function (q) { return q.first; }).length, list = CH.$('peList');
+  P.q = null;
+  CH.practiceClear();
+  CH.show('practiceEnd');
+  CH.$('peTitle').textContent = n ? first + ' of ' + n + ' right first time' : now.ready ? 'Nothing to ask just now' : 'Nothing to ask today';
+  CH.practiceEndWords(P);
+  var when = now.left <= 0 ? 'That is enough for one day: ' + CH.PRACTICE.dayMax + ' questions. The rest wait until tomorrow.' : now.ready === 0 && now.next ? 'The next one comes back on ' + CH.dayWords(now.next) + '.' : '';
+  CH.$('peWhen').textContent = when;
+  list.textContent = '';
+  P.qs.forEach(function (q) {
+    var li = document.createElement('li'), b = document.createElement('button'), r = q.it.refs[0], t = document.createElement('span'), s = document.createElement('span');
+    b.type = 'button'; b.className = 'btn gm-row'; t.className = 'gm-top'; s.className = 'gm-sub';
+    t.textContent = (q.first ? '✓ ' : '') + CH.practiceWhere(r) + 'move ' + q.game.moveNo + ': ' + (q.right ? q.rec.san : 'better was ' + CH.practiceSan(q));
+    s.textContent = q.first ? 'Right first time' : q.right ? 'Right the second time' : q.how === 'near' ? 'Nearly: it comes back tomorrow' : 'Not yet: it comes back tomorrow';
+    b.appendChild(t); b.appendChild(s);
+    b.onclick = function () { CH.practiceMore(q, q.rec, { id: r.gid, level: r.level }, true); };
+    li.appendChild(b); list.appendChild(li);
+  });
+  var note = CH.practiceNote(); CH.$('peStore').textContent = note; CH.$('peStore').hidden = !note;
+  CH.$('peBack').hidden = P.from.screen !== 'review';
+  CH.practiceIdle();
+};
+CH.practiceEndWords = function (P) {
+  var now = CH.practiceNow(P.gid), n = P.qs.length, all = !now.unlooked.length;
+  CH.$('peLearnt').textContent = !now.total ? '' : 'Learnt ' + now.learnt + (all ? ' of ' + now.total : '') + (P.gid ? ' from this game.' : '.') + (now.back ? (now.back === 1 ? ' One is' : ' ' + now.back + ' are') + ' back for another look.' : '');
+  CH.$('peWhy').textContent = all ? CH.practiceLeftOut(now) : '';
+  CH.$('peHow').hidden = !now.total;
+  var more = n && (now.ready || (now.ready === null && now.left > 0));
+  CH.$('peAgain').hidden = !more;
+  CH.$('peAgain').textContent = 'Another round' + CH.practiceOf(now.ready, now.waiting);
+  CH.$('peHome').classList.toggle('primary', !more);
+};
+CH.practiceOf = function (n, all) { return n ? ' (' + n + (all > n ? ' of ' + all : '') + ')' : ''; };
+CH.practiceLeftOut = function (now) {
+  var w = now.why, one = Object.keys(w).length === 1, out = [], some = function (n) { return one ? '' : n + ' '; };
+  if (w.quiet) out.push((w.quiet === 1 ? 'a quiet move' : some(w.quiet) + 'quiet moves') + ' that lost under ' + CH.PRACTICE.quiet + ' points, with no plain reason to learn');
+  if (w.right) out.push((w.right === 1 ? 'a move' : some(w.right) + 'moves') + ' no longer called wrong');
+  if (w.forced) out.push(w.forced === 1 ? 'an only move' : some(w.forced) + 'only moves');
+  return out.length ? now.out + (now.out === 1 ? ' is' : ' are') + ' left out: ' + out.join('; ') + '.' : '';
+};
+CH.practiceWhere = function (r) {
+  var d = CH.dayWords(r.date), twin = d && CH.allGames().filter(function (g) { return g.date === r.date && g.level === r.level; }).length > 1, t = twin && r.start ? new Date(r.start) : null;
+  return (d ? d + (t ? ' at ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : '') + ', ' : '') + (r.level ? 'Level ' + r.level + ', ' : '');
+};
+CH.practiceSan = function (q) { var m = CH.play(CH.newChess(q.it.fen), CH.practiceBetter(q.rec)); return m ? m.san : q.rec.grade.bestSan; };
+CH.practiceMoreRounds = function () {
+  var P = CH.pr;
+  if (!P) return;
+  CH.pr = { gid: P.gid, used: [], dropped: P.dropped, qs: [], back: [], asked: 0, q: null, from: P.from };
+  CH.nav.stack[CH.nav.stack.length - 1].onBack = (function (N) { return function () { CH.practiceLeft(N); }; })(CH.pr);
+  CH.practiceRound(CH.pr);
+};
+CH.practiceDoorHome = function () {
+  var b = CH.$('btnPractice'), now = CH.practiceNow();
+  b.hidden = !now.any || !!CH.engineDown;
+  b.textContent = 'Practise my misses' + (now.ready === null ? '' : now.ready ? CH.practiceOf(now.ready, now.waiting) : ': none today');
+  if (now.unlooked.length) CH.practiceIdle();
+};
+CH.practiceDoor = function (game) {
+  var b = CH.$('rvPractise'), now = game && game.id && CH.practiceMisses(game).length ? CH.practiceNow(game.id) : null;
+  b.hidden = !now || !(now.total || now.out) || !!CH.engineDown;
+  b.textContent = 'Practise the misses of this game' + (!now || now.ready === null ? '' : now.ready ? CH.practiceOf(now.ready, now.total + now.out) : ': none today');
+  var left = !now || now.ready === null ? '' : [CH.practiceLeftOut(now), now.next ? 'The next one comes back on ' + CH.dayWords(now.next) + '.' : ''].filter(Boolean).join(' ');
+  CH.$('rvLeft').textContent = left; CH.$('rvLeft').hidden = b.hidden || !left;
+  if (now && now.unlooked.length) CH.practiceIdle();
+  b.onclick = function () { CH.openPractice(game.id); };
+};
+CH.bindPractice = function () {
+  CH.$('btnPractice').onclick = function () { CH.openPractice(); };
+  CH.$('prBack').onclick = function () { CH.practiceBack(); };
+  CH.$('peHome').onclick = function () { CH.practiceHome(); };
+  CH.$('peBack').onclick = function () { CH.practiceBack(); };
+  CH.$('peAgain').onclick = function () { CH.practiceMoreRounds(); };
+  CH.$('prKnow').onclick = function () { var P = CH.pr; if (P && P.q && CH.pb.enabled) CH.practiceAnswer(P, P.q, null); };
+  window.addEventListener('storage', function (e) {
+    if (e.key === CH.practiceKey() && e.newValue) CH.practiceAgain();
+    if (CH.screen === 'home' && (e.key === null || e.key === CH.practiceKey() || e.key === CH.gamesKey())) CH.practiceDoorHome();
+  });
+};
+CH.practiceBackup = function () { var st = CH.practiceLoad(); return { v: st.v, items: st.items }; };
+CH.practiceRestore = function (o) {
+  var st = CH.practiceLoad(), ch = {}, n = 0, day = /^\d{4}-\d\d-\d\d$/;
+  if (!o || typeof o !== 'object' || !o.items || typeof o.items !== 'object') return 0;
+  Object.keys(o.items).forEach(function (k) {
+    var r = o.items[k], here = st.items[k];
+    if (!r || typeof r !== 'object' || !day.test(r.last) || !(r.rest === true || day.test(r.due)) || !Array.isArray(r.days) || !(r.s >= 0 && r.s <= CH.PRACTICE.gaps.length)) return;
+    if (here && here.last && here.last >= r.last) return;
+    ch[k] = { s: r.s, days: r.days.filter(function (d) { return day.test(d); }), last: r.last, due: r.due, rest: r.rest ? true : undefined, back: r.back ? true : undefined }; n++;
+  });
+  if (n) CH.practiceWrite({ items: ch });
+  return n;
+};
+
 /* == PART: start == */
 var CH = (globalThis.CH = globalThis.CH || {});
 CH.start = function () {
@@ -8150,6 +9138,7 @@ CH.start = function () {
   CH.lightShow = new CH.LightShow(CH.board, CH.$('lightbar'));
   CH.lightShow.setCycle(CH.settings.cycle);
   CH.bindSegs(document);
+  CH.bindSheet();
   CH.syncControls();
   CH.feel();
   CH.board.on('hold', function (sq) {
@@ -8162,6 +9151,7 @@ CH.start = function () {
   CH.board.on('untouch', function () { CH.lightShow.release(); });
   CH.board.on('release', function () { CH.tip(''); CH.lightShow.release(); });
   CH.board.on('move', function (from, to) { CH.onBoardMove(from, to); });
+  CH.board.on('refused', function (from, to) { if (CH.game && CH.game.phase === 'player') CH.tip(CH.whyRefused(CH.game.chess, from, to)); });
   var bar = CH.$('lightbar'), fx = null;
   bar.addEventListener('pointerdown', function (e) { fx = e.clientX; });
   bar.addEventListener('pointerup', function (e) {
@@ -8196,15 +9186,24 @@ CH.start = function () {
   CH.loadLights();
   CH.$('btnMyLights').onclick = function () { CH.openMyLights(); };
   CH.bindGames();
+  CH.bindPractice();
   CH.$('rvBackGames').onclick = function () { CH.popLayer(); CH.savedReviewBack(); };
-  CH.$('rvPgn').onclick = function () { if (CH.reviewGame) CH.savePgn(CH.reviewGame); };
+  CH.$('rvPgn').onclick = function () {
+    if (!CH.reviewGame) return;
+    CH.savePgn(CH.reviewGame).then(function (how) {
+      CH.$('rvKept').hidden = false;
+      CH.$('rvKept').textContent = how === 'downloaded' ? 'Saved as a file in your downloads. Other chess programs can open it. The game also stays in My games.' :
+        how === 'shared' ? 'Done: the game went where you chose, as a file other chess programs can open. It also stays in My games.' :
+          how === 'cancelled' ? 'Nothing was saved outside the app. The game is in My games.' : 'The file could not be made on this device. The game is in My games.';
+    });
+  };
   CH.$('rvBackup').onclick = function () { CH.saveBackup(); };
   CH.keyboardFit();
   CH.startDebug();
   CH.$('btnSettings').onclick = function () { CH.openSettings(); };
   CH.$('btnEnd').onclick = function () {
     if (!CH.game || CH.game.phase === 'over') return;
-    CH.confirmSheet('End this game?', 'You will see the review of the game so far.', 'End game', 'Keep playing', function () { CH.endGame({ kind: 'resign' }); });
+    CH.endSheet();
   };
   CH.$('btnAgain').onclick = function () { CH.newGame(); };
   CH.$('geReview').onclick = function () { CH.openEndReview(); };
@@ -8218,7 +9217,7 @@ CH.start = function () {
   function fit() { document.documentElement.style.setProperty('--vvh', (vv ? vv.height * (vv.scale || 1) : window.innerHeight) + 'px'); }
   if (vv) vv.addEventListener('resize', fit);
   window.addEventListener('resize', fit);
-  window.addEventListener('resize', function () { CH.placeSee(); });
+  window.addEventListener('resize', function () { CH.placeSee(); CH.placeEnd(); });
   fit();
   CH.show('home');
   CH.tourMaybe();
