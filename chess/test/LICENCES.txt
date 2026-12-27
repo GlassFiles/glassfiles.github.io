@@ -12,6 +12,11 @@ The rules of chess (bundled inside index.html)
   chess.js 1.4.0, from the npm package "chess.js".
   Licence: BSD-2-Clause, licences/chess.js-LICENSE.txt
 
+The positions of the starting quiz and of Training (bundled inside index.html)
+  From the Lichess puzzle database, https://database.lichess.org, given free for any use.
+  Licence: Creative Commons CC0 1.0. Each position keeps its Lichess puzzle number. Danger and quiet positions were
+  found with the engine in the moves of the same puzzles.
+
 pieces/<set>/ (eight piece sets, chosen in Settings), all from github.com/lichess-org/lila, public/piece/<set>/,
 not changed. Each folder holds its own LICENCE.txt and full licence text.
   rhosgfx      by RhosGFX            CC0 1.0 (as listed in lila's COPYING.md)   pieces/rhosgfx/CC0-1.0.txt
