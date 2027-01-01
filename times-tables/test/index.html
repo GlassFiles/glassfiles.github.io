@@ -10,13 +10,11 @@
 <meta name="apple-mobile-web-app-title" content="Tables">
 <meta name="theme-color" content="#18202b">
 <title>Times Tables (test version)</title>
-<meta name="claude:search" content="A times-table trainer for the 1 to 12 tables, made for a tablet or phone. You answer on a big number pad, each question is read aloud, and a 12 by 12 grid lights up as facts are learnt. A miss shows the fact as rows of dots with an easier route to it. Also called a multiplication practice app.">
+<meta name="claude:search" content="A times-table trainer for the 1 to 12 tables, made for a tablet or phone. You answer on a big number pad, each question is read aloud, and a 12 by 12 grid lights up as facts become known. A miss shows the fact as rows of dots with an easier route to it. Also called a multiplication practice app.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <style>
-
-
 *{box-sizing:border-box;margin:0;padding:0}
 html{font-size:calc(17px * var(--ts,1));-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.35;min-height:100vh;min-height:100svh;min-height:100dvh;overflow-x:hidden}
@@ -42,7 +40,6 @@ input,textarea{font:inherit;font-size:max(16px,1rem);color:var(--ink);background
 .big{font-size:1.5rem;font-weight:750;text-align:center}
 .card{background:var(--panel);border-radius:18px;padding:16px}
 .say{min-width:48px;min-height:48px}
-
 .grid{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;width:100%;max-width:440px;margin:0 auto;padding:6px;border-radius:16px;background:var(--panel)}
 .grid div{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:clamp(8px,2.4vw,12px);color:var(--muted)}
 .grid .h{font-weight:700;color:var(--ink)}
@@ -57,17 +54,18 @@ input,textarea{font:inherit;font-size:max(16px,1rem);color:var(--ink);background
 .row .meter{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden;display:flex}
 .row .meter span{display:block;height:100%}
 .row small{color:var(--muted);min-width:4.6em;text-align:right}
-
 .qwrap{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:150px}
 .qsum{font-size:clamp(46px,15vw,92px);font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1.05;text-align:center}
 .qans{font-size:clamp(40px,13vw,78px);font-weight:800;min-width:2.4em;text-align:center;border-bottom:4px solid var(--line);font-variant-numeric:tabular-nums;line-height:1.15}
 .qans.right{color:var(--learnt);border-color:var(--learnt)}
 .progress{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .progress span{display:block;height:100%;background:var(--accent)}
+.unsure{align-self:center;width:auto;min-width:9em}
+@media (max-height:600px){.quiz{gap:6px}.quiz .qwrap{min-height:0}.quiz .qsum{font-size:44px}.quiz .qans{font-size:40px}}
+@media (max-height:660px){.miss .dots{max-height:32vh}}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:6px}
 .key{min-height:clamp(54px,8.5svh,72px);border-radius:16px;background:var(--panel);font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums}
 .key.ok{background:var(--accent);color:var(--onaccent)}
-
 .miss{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;width:100%}
 .miss .fact{font-size:clamp(38px,12vw,70px);font-weight:800;font-variant-numeric:tabular-nums}
 .miss .why{font-size:1.05rem;line-height:1.5}
@@ -92,8 +90,6 @@ input,textarea{font:inherit;font-size:max(16px,1rem);color:var(--ink);background
 @media (min-width:700px){.screen{padding-top:24px}.qsum{font-size:96px}}
 .pop{animation:pop .35s ease-out}
 @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
-
-
 body[data-look=slate]{--bg:#18202b;--panel:#243142;--ink:#f2f5f8;--muted:#a9b6c6;--line:#3a4a5e;--accent:#4cc2ff;--onaccent:#06212f;--accentsoft:#1d3e55;--started:#a9b6c6;--learnt:#35c98a;--secure:#ffcf4d}
 body[data-look=night]{--bg:#09090d;--panel:#18181f;--ink:#ececf4;--muted:#a0a0b4;--line:#2f2f3c;--accent:#b38cff;--onaccent:#180b33;--accentsoft:#2b2140;--started:#a0a0b4;--learnt:#43dd8a;--secure:#ffc933}
 body[data-look=paper]{--bg:#f4f1ea;--panel:#ffffff;--ink:#1c2430;--muted:#5d6673;--line:#d6d0c4;--accent:#1d63d8;--onaccent:#ffffff;--accentsoft:#dce8fb;--started:#5d6673;--learnt:#1d9a61;--secure:#c88400}
@@ -103,16 +99,38 @@ body[data-look=paper]{--bg:#f4f1ea;--panel:#ffffff;--ink:#1c2430;--muted:#5d6673
 .tgrid{grid-template-columns:repeat(4,1fr);max-width:none}
 .tgrid div{aspect-ratio:auto;min-height:44px;font-size:.95rem}
 #count{margin-top:-4px}
-
+body{--tour-card:var(--panel);--tour-ink:var(--ink);--tour-title:var(--ink);--tour-ring:var(--accent);--tour-go:var(--accent);--tour-goink:var(--onaccent);--tour-line:var(--muted)}
+.tour,.tourshield{position:fixed;inset:0;z-index:9000;touch-action:none}
+.tour{color:var(--tour-ink,#eaf7f8);font-size:1.0625rem;line-height:1.4}
+.tour *{box-sizing:border-box}
+.tour.dim{background:var(--tour-shade,rgba(3,18,28,.66))}
+.tourring{position:fixed;border-radius:16px;border:3px solid var(--tour-ring,#7fe3e0);box-shadow:0 0 0 9999px var(--tour-shade,rgba(3,18,28,.66)),0 0 16px var(--tour-ring,#7fe3e0);animation:tourring 1.4s ease-in-out infinite alternate}
+.tourring[hidden]{display:none}
+.tourring.tap{cursor:pointer}
+@keyframes tourring{to{border-color:var(--tour-ink,#eaf7f8)}}
+.tourcard{position:fixed;left:12px;right:12px;max-width:440px;max-height:calc(100vh - 24px);margin:0 auto;padding:16px;display:flex;flex-direction:column;background:var(--tour-card,#072536);border:1px solid var(--tour-line,rgba(234,247,248,.35));border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.55)}
+@supports (height:100dvh){.tourcard{max-height:calc(100dvh - 24px)}}
+.tourcard.mid{top:50%;transform:translateY(-50%)}
+.tourmain{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+.tourpic{flex:none;width:104px;height:66px}
+.tourbody{flex:1 1 9.5em;min-width:0}
+.tourbody b{display:block;font-family:var(--tour-font,inherit);font-size:1.47em;font-weight:700;line-height:1.1;color:var(--tour-title,#9fe3ea)}
+.tourbody p{margin:6px 0 0}
+.tourrow{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;align-items:center;margin-top:14px}
+.tourdots{display:flex;gap:6px;margin-right:auto}
+.tourdots i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.3}
+.tourdots i.on{background:var(--tour-go,#ff6a4d);opacity:1}
+.tourbtn{min-height:48px;min-width:84px;padding:10px 18px;border-radius:999px;border:1px solid var(--tour-line,rgba(234,247,248,.35));background:transparent;color:inherit;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
+.tourbtn.go{background:var(--tour-go,#ff6a4d);border-color:var(--tour-go,#ff6a4d);color:var(--tour-goink,#2a0b04)}
+.tourbtn:focus-visible{outline:3px solid var(--tour-title,#9fe3ea);outline-offset:2px}
+@media (max-width:360px){.tourpic{width:76px;height:50px}.tourdots{gap:3px}.tourrow{gap:8px}.tourbtn{min-width:76px;padding:10px 14px}}
+@media (prefers-reduced-motion:reduce){.tourring{animation:none}}
 </style>
 </head>
 <body data-look="slate">
 <div id="app"></div>
 <script>
-var TT = {VERSION: '1.0.1', EDITION: 'test', PREFIX: 'tt1t_'};
- 
-
-
+var TT = {VERSION: '1.0.2', EDITION: 'test', PREFIX: 'tt1t_'};
 var TT = (typeof TT !== 'undefined') ? TT : {};
 (function (TT) {
   TT.CAT = {1:'E',2:'E',3:'M',4:'M',5:'M',6:'H',7:'H',8:'H',9:'H',10:'E',11:'M',12:'H'};
@@ -129,14 +147,11 @@ var TT = (typeof TT !== 'undefined') ? TT : {};
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   };
-   
   TT.tableQs = function (n, shuffled, rnd) {
     var q = [];
     for (var m = 1; m <= 12; m++) q.push([n, m]);
     return shuffled ? TT.shuffle(q, rnd) : q;
   };
-  
-
   TT.placementQs = function (rnd) {
     rnd = rnd || Math.random;
     var M = [], H = [];
@@ -149,16 +164,11 @@ var TT = (typeof TT !== 'undefined') ? TT : {};
     }
     return q;
   };
-   
   TT.lowestFailed = function (results) {
     var lo = null;
     results.forEach(function (r) { if (!r[2] && (lo === null || r[0] < lo)) lo = r[0]; });
     return lo;
   };
-
-   
-  
-
   TT.INTERVALS = [0, 1, 3, 7, 14, 28];
   TT.SECURE_GAP = 14;
   TT.REVIEW_CAP = 20;
@@ -179,20 +189,26 @@ var TT = (typeof TT !== 'undefined') ? TT : {};
       r.right++; r.streak++;
       if (r.learnt && !r.secure && firstToday && r.learntDay !== null && day - r.learntDay >= TT.SECURE_GAP) r.secure = true;
       if (!r.learnt && (r.streak >= 2 || mode === 'place')) { r.learnt = true; r.learntDay = day; }
-      if (r.lastRight !== day) r.box = Math.min(r.box + (mode === 'place' ? 2 : 1), 5);
+      if (!firstToday && r.lastRight !== day) r.box = 1;
+      else if (r.lastRight !== day) r.box = Math.min(r.box + (mode === 'place' ? 2 : 1), 5);
       r.due = day + TT.INTERVALS[r.box];
       r.lastRight = day;
     } else {
       r.wrong++; r.streak = 0;
-      if (r.box > 0) { r.box = 1; r.due = day + 1; }
+      r.box = Math.min(r.box, 1); r.due = day + 1;
     }
     r.last = day;
     return r;
   };
   TT.dueKeys = function (facts, day) {
-    var ks = Object.keys(facts).filter(function (k) { var r = facts[k]; return r.box > 0 && r.due !== null && r.due <= day; });
+    var ks = Object.keys(facts).filter(function (k) { var r = facts[k]; return r.due !== null && r.due <= day; });
     ks.sort(function (x, y) { return (facts[x].due - facts[y].due) || (facts[x].box - facts[y].box); });
     return ks.slice(0, TT.REVIEW_CAP);
+  };
+  TT.dateMissed = function (facts, day) {
+    var n = 0;
+    Object.keys(facts).forEach(function (k) { var r = facts[k]; if (r.wrong > 0 && (r.due === null || r.due === undefined)) { r.due = day; n++; } });
+    return n;
   };
   TT.counts = function (facts) {
     var c = { none: 0, started: 0, learnt: 0, secure: 0 };
@@ -206,31 +222,34 @@ var TT = (typeof TT !== 'undefined') ? TT : {};
     c.lit = c.learnt + c.secure;
     return c;
   };
-
-   
-  
-
+  var MANY = ['', 'ones', 'twos', 'threes', 'fours', 'fives', 'sixes', 'sevens', 'eights', 'nines', 'tens', 'elevens', 'twelves'];
   TT.nearFact = function (a, b) {
-    var p = a * b;
     function other(x) { return a === x ? b : a; }
     function has(x) { return a === x || b === x; }
-    var o;
-    if (has(1)) { o = other(1); return { say: 'Times 1 leaves a number as it is.', steps: [[o + ' × 1', o]], total: p }; }
-    if (has(10)) { o = other(10); return { say: 'Times 10 puts a nought on the end.', steps: [[o + ' × 10', o * 10]], total: p }; }
-    if (has(2)) { o = other(2); return { say: 'Times 2 is double.', steps: [['double ' + o, o * 2]], total: p }; }
-    if (has(5)) { o = other(5); return { say: 'Times 5 is half of times 10.', steps: [[o + ' × 10', o * 10], ['half of ' + (o * 10), o * 5]], total: p }; }
-    if (has(9)) { o = other(9); return { say: 'Times 9 is times 10, take one away.', steps: [[o + ' × 10', o * 10], ['take away ' + o, o * 9]], total: p }; }
-    if (has(11)) { o = other(11); return { say: 'Times 11 is times 10, add one more.', steps: [[o + ' × 10', o * 10], ['add ' + o, o * 11]], total: p }; }
-    if (has(4)) { o = other(4); return { say: 'Times 4 is double, then double again.', steps: [['double ' + o, o * 2], ['double again', o * 4]], total: p }; }
-    if (has(3)) { o = other(3); return { say: 'Times 3 is double, add one more.', steps: [[o + ' × 2', o * 2], ['add ' + o, o * 3]], total: p }; }
-    if (has(6)) { o = other(6); return { say: 'Times 6 is times 5, add one more.', steps: [[o + ' × 5', o * 5], ['add ' + o, o * 6]], total: p }; }
-    if (Math.abs(a - b) === 1) { var s = Math.min(a, b); return { say: 'Start from ' + s + ' × ' + s + ', add one more ' + s + '.', steps: [[s + ' × ' + s, s * s], ['add ' + s, s * (s + 1)]], total: p }; }
-    if (has(8)) { o = other(8); return { say: 'Times 8 is times 4, then double.', steps: [[o + ' × 4', o * 4], ['double it', o * 8]], total: p }; }
-    if (has(12)) { o = other(12); return { say: 'Times 12 is times 10, add times 2.', steps: [[o + ' × 10', o * 10], ['add ' + o + ' × 2 = ' + (o * 2), o * 12]], total: p }; }
-    if (has(7)) { o = other(7); return { say: 'Times 7 is times 5, add times 2.', steps: [[o + ' × 5', o * 5], ['add ' + o + ' × 2 = ' + (o * 2), o * 7]], total: p }; }
-    return { say: '', steps: [], total: p };
+    function many(n, o) { return n + ' ' + MANY[o] + ' are ' + (n * o) + '.'; }
+    function plus(x, y) { return x + ' + ' + y + ' = ' + (x + y) + '.'; }
+    function oneMore(n, o) { return [many(n, o), 'One more ' + o + '.', plus(n * o, o)]; }
+    function twoParts(n, m, o) { return [many(n, o), many(m, o), plus(n * o, m * o)]; }
+    function twice(n) { return 'Double ' + n + ' is ' + (n * 2) + '.'; }
+    function route() {
+      var o;
+      if (has(1)) { o = other(1); return ['Times 1 leaves a number as it is.', o + ' × 1 = ' + o + '.']; }
+      if (has(10)) return [many(other(10), 10)];
+      if (has(2)) { o = other(2); return [twice(o), plus(o, o)]; }
+      if (has(5)) { o = other(5); return [many(10, o), 'Half of ' + (o * 10) + ' is ' + (o * 5) + '.']; }
+      if (has(9)) { o = other(9); return [many(10, o), 'Take away one ' + o + '.', (o * 10) + ' − ' + o + ' = ' + (o * 9) + '.']; }
+      if (has(11)) return oneMore(10, other(11));
+      if (has(4)) { o = other(4); return [twice(o), twice(o * 2)]; }
+      if (has(3)) return oneMore(2, other(3));
+      if (has(6)) return oneMore(5, other(6));
+      if (Math.abs(a - b) === 1) { o = Math.min(a, b); return oneMore(o, o); }
+      if (has(8)) { o = other(8); return [many(4, o), twice(o * 4)]; }
+      if (has(12)) return twoParts(10, 2, other(12));
+      return twoParts(5, 2, other(7));
+    }
+    var lines = route();
+    return { lines: lines, total: a * b, say: lines.join(' ').replace(/ × /g, ' times ').replace(/ \+ /g, ' plus ').replace(/ − /g, ' take away ').replace(/ = /g, ' is ') };
   };
-   
   TT.isSwap = function (given, right) {
     var g = String(given), r = String(right);
     return g.length === 2 && r.length === 2 && g !== r && g[0] === r[1] && g[1] === r[0];
@@ -241,106 +260,206 @@ var TT = (typeof TT !== 'undefined') ? TT : {};
   };
 })(TT);
 if (typeof module !== 'undefined') module.exports = TT;
-
- 
-
-
-(function (TT) {
-  var mem = {};
-  function raw(k, v) {
-    var name = (TT.PREFIX || 'tt1_') + k;
-    try {
-      if (v === undefined) return window.localStorage.getItem(name);
-      window.localStorage.setItem(name, v); return v;
-    } catch (e) {
-      if (v === undefined) return mem[name] === undefined ? null : mem[name];
-      mem[name] = v; return v;
-    }
+function savedRecord(o) {
+  var mem = null, last = null, found = false;
+  function read() {
+    try { return { ok: true, text: window.localStorage.getItem(o.name) }; } catch (e) { return { ok: false, text: mem }; }
   }
+  function write(name, text) {
+    try { window.localStorage.setItem(name, text); return true; } catch (e) { return false; }
+  }
+  function understand(text) {
+    try { var d = JSON.parse(text); return d && d.v === o.version ? o.tidy(d) : null; } catch (e) { return null; }
+  }
+  return {
+    load: function () {
+      var r = read(), d = r.text ? understand(r.text) : null;
+      if (d) { found = true; last = r.text; return d; }
+      if (r.ok && r.text) {
+        var aside = o.name + '_aside', had = null;
+        try { had = window.localStorage.getItem(aside); } catch (e) {}
+        if (had !== r.text) write(had ? aside + '2' : aside, r.text);
+      }
+      found = false; return o.blank();
+    },
+    save: function (d) {
+      if (!found) {
+        var r = read(), was = r.ok && r.text ? understand(r.text) : null;
+        if (was) { found = true; last = r.text; return was; }
+      }
+      last = JSON.stringify(d); found = true;
+      if (!write(o.name, last)) mem = last;
+      return null;
+    },
+    kept: function () { var r = read(); return r.ok && last !== null && r.text === last; },
+    toCode: function (d) {
+      var json = JSON.stringify(d);
+      return o.tag + (typeof btoa !== 'undefined' ? btoa(unescape(encodeURIComponent(json))) : Buffer.from(json, 'utf8').toString('base64'));
+    },
+    fromCode: function (code) {
+      code = String(code || '').replace(/\s+/g, '');
+      if (code.indexOf(o.tag) !== 0) return null;
+      var b64 = code.slice(o.tag.length);
+      try { return understand(typeof atob !== 'undefined' ? decodeURIComponent(escape(atob(b64))) : Buffer.from(b64, 'base64').toString('utf8')); } catch (e) { return null; }
+    }
+  };
+}
+(function (TT) {
   TT.blank = function () {
     return { v: 1, profile: { name: '', title: 0, look: 'slate', voice: true, text: 1, started: false, homeDone: false },
              facts: {}, place: [], log: [] };
   };
-  TT.load = function () {
-    var s = raw('data');
-    if (!s) return TT.blank();
-    try {
-      var d = JSON.parse(s), b = TT.blank();
-      if (!d || d.v !== 1) return b;
-      d.profile = Object.assign(b.profile, d.profile || {});
+  var R = savedRecord({
+    name: (TT.PREFIX || 'tt1_') + 'data', version: 1, blank: TT.blank, tag: 'TT1:',
+    tidy: function (d) {
+      if (d.facts && typeof d.facts !== 'object') return null;
+      d.profile = Object.assign(TT.blank().profile, d.profile || {});
       d.facts = d.facts || {}; d.place = d.place || []; d.log = d.log || [];
       return d;
-    } catch (e) { return TT.blank(); }
-  };
+    }
+  });
+  TT.load = R.load; TT.kept = R.kept; TT.exportCode = R.toCode; TT.importCode = R.fromCode;
   TT.save = function (d) {
     if (d.log.length > 3000) d.log = d.log.slice(-3000);
-    raw('data', JSON.stringify(d));
-  };
-   
-  TT.exportCode = function (d) {
-    var json = JSON.stringify(d);
-    var b64 = (typeof btoa !== 'undefined') ? btoa(unescape(encodeURIComponent(json))) : Buffer.from(json, 'utf8').toString('base64');
-    return 'TT1:' + b64;
-  };
-  TT.importCode = function (code) {
-    code = String(code || '').replace(/\s+/g, '');
-    if (code.indexOf('TT1:') !== 0) return null;
-    try {
-      var b64 = code.slice(4);
-      var json = (typeof atob !== 'undefined') ? decodeURIComponent(escape(atob(b64))) : Buffer.from(b64, 'base64').toString('utf8');
-      var d = JSON.parse(json);
-      if (!d || d.v !== 1 || typeof d.facts !== 'object') return null;
-      var b = TT.blank();
-      d.profile = Object.assign(b.profile, d.profile || {});
-      d.place = d.place || []; d.log = d.log || [];
-      return d;
-    } catch (e) { return null; }
+    return R.save(d);
   };
 })(TT);
-
- 
-
-
-(function (TT) {
-  var voice = null, can = (typeof window !== 'undefined') && ('speechSynthesis' in window);
+function deviceVoice(o) {
+  var voice = null, said = '', can = (typeof window !== 'undefined') && ('speechSynthesis' in window);
   function pick() {
     if (!can) return;
-    var vs = window.speechSynthesis.getVoices() || [];
-    var want = ['en-GB', 'en-SG', 'en-AU', 'en-IE', 'en-NZ', 'en-US', 'en'];
+    var vs = window.speechSynthesis.getVoices() || [], want = o.languages;
     for (var i = 0; i < want.length && !voice; i++) {
       for (var j = 0; j < vs.length; j++) if ((vs[j].lang || '').replace('_', '-').indexOf(want[i]) === 0) { voice = vs[j]; break; }
     }
   }
   if (can) { pick(); try { window.speechSynthesis.onvoiceschanged = pick; } catch (e) {} }
-  TT.canSpeak = function () { return can; };
-  TT.say = function (text, force) {
-    if (!can || !text) return;
-    if (!force && !(TT.app && TT.app.d.profile.voice)) return;
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = voice ? voice.lang : 'en-GB';
-      if (voice) u.voice = voice;
-      u.rate = 0.92;
-      window.speechSynthesis.speak(u);
-      TT.lastSaid = text;
-    } catch (e) {}
+  return {
+    can: function () { return can; },
+    has: function () { try { return can && window.speechSynthesis.getVoices().length > 0; } catch (e) { return false; } },
+    say: function (text, force) {
+      if (!can || !text || (!force && !o.on())) return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = voice ? voice.lang : o.languages[0];
+        if (voice) u.voice = voice;
+        u.rate = o.rate || 1;
+        window.speechSynthesis.speak(u);
+        said = text;
+      } catch (e) {}
+    },
+    hush: function () { if (can) try { window.speechSynthesis.cancel(); } catch (e) {} },
+    last: function () { return said; }
   };
-  TT.hush = function () { if (can) try { window.speechSynthesis.cancel(); } catch (e) {} };
+}
+(function (TT) {
+  var V = deviceVoice({ languages: ['en-GB', 'en-SG', 'en-AU', 'en-IE', 'en-NZ', 'en-US', 'en'], rate: 0.92,
+    on: function () { return !!(TT.app && TT.app.d.profile.voice); } });
+  TT.canSpeak = V.can; TT.hasVoice = V.has; TT.say = V.say; TT.hush = V.hush; TT.lastSaid = V.last;
   TT.sumWords = function (a, b) { return a + ' times ' + b; };
 })(TT);
-
- 
-
-
 TT.count = function (what) {
   try {
     var g = window.goatcounter;
     if (g && g.count) g.count({ path: 'times-tables/' + (TT.EDITION === 'test' ? 'test/' : '') + what, title: what, event: true });
   } catch (e) {}
 };
-
- 
+let TOUR = null, tourNow = null, tourOff = null;
+function tourSetup(o) { TOUR = o; }
+function tourEnd() { if (!tourNow) return false; tourOff(); return true; }
+function tourMaybe() {
+  if (!TOUR || TOUR.get("tour_seen", 0) || tourNow) return;
+  let force = false; try { force = new URLSearchParams(location.search).get("tour") === "1"; } catch (e) {  }
+  if (!force && navigator.webdriver) return;
+  if (location.hash || !TOUR.fresh()) return;
+  const busy = ["pointerdown", "keydown", "wheel", "touchmove"]; let wait = 0;
+  const off = () => { clearTimeout(wait); busy.forEach((k) => removeEventListener(k, off, true)); };
+  busy.forEach((k) => addEventListener(k, off, { capture: true, passive: true }));
+  wait = setTimeout(() => { off(); if (!location.hash && TOUR.ready() && TOUR.fresh()) tourStart(true); }, TOUR.wait == null ? 1200 : TOUR.wait);
+}
+function tourFind(sel) {
+  for (const s of [].concat(sel || [])) { const el = document.querySelector(s); if (el && el.getClientRects().length) return el; }
+  return null;
+}
+function tourStart(once) {
+  if (!TOUR || tourNow) return;
+  if (once) { TOUR.set("tour_seen", 1); if (!TOUR.get("tour_seen", 0)) return; }
+  const T = TOUR.cards().filter((c) => !c.sel || tourFind(c.sel)); if (!T.length) return;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const o = document.createElement("div"), from = document.activeElement; let i = 0, again = 0, lit = null, at = "";
+  o.className = "tour"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-labelledby", "tourT"); o.setAttribute("aria-describedby", "tourP");
+  document.body.appendChild(o); tourNow = o;
+  const GAP = 14, EDGE = 12;
+  const TWICE = 350, RING = 700;
+  let since = performance.now();
+  const place = () => {
+    const c = T[i], ring = o.querySelector(".tourring"), card = o.querySelector(".tourcard"); if (!card) return;
+    const words = o.querySelector(".tourmain"), read = words.scrollTop;
+    let tg = c.sel ? tourFind(c.sel) : null;
+    o.classList.toggle("dim", !tg); ring.hidden = !tg; card.classList.toggle("mid", !tg); card.style.top = card.style.maxHeight = ""; lit = tg;
+    if (!tg) return;
+    const H = innerHeight, h = card.offsetHeight, top = () => Math.max(0, TOUR.top ? TOUR.top() : 0);
+    const look = () => { const r = tg.getBoundingClientRect(), t = top(); return { r, t, up: r.top - 6 - GAP - EDGE, down: H - r.bottom - 6 - GAP - EDGE }; };
+    let m; const seen = () => m.r.top >= m.t + 8 && m.r.bottom <= H - 8, fits = () => seen() && (m.up >= h || m.down >= h);
+    const settle = () => {
+      m = look();
+      if (!fits()) { tg.scrollIntoView({ block: "center", behavior: "auto" }); m = look(); }
+      for (let k = 0; k < 2 && !fits(); k++) { scrollBy(0, m.r.top - m.t - 10); m = look(); }
+      if (!fits()) { scrollBy(0, m.r.bottom - (H - EDGE - 6)); m = look(); }
+      return fits();
+    };
+    if (!settle() && c.small) { const s = tourFind(c.small); if (s) { tg = lit = s; settle(); } }
+    const low = c.above && m.up >= h ? false : m.down >= h ? (m.down >= m.up || m.up < h) : (m.up < h && m.down >= m.up), room = low ? m.down : m.up;
+    if (room < h && room >= 150) card.style.maxHeight = Math.floor(room) + "px";
+    const k = card.offsetHeight; words.scrollTop = read; at = m.r.top + "," + m.r.left;
+    ring.style.cssText = `top:${Math.round(m.r.top - 6)}px;left:${Math.round(m.r.left - 6)}px;width:${Math.round(m.r.width + 12)}px;height:${Math.round(m.r.height + 12)}px`;
+    card.style.top = Math.round(Math.max(EDGE, Math.min(H - k - EDGE, low ? m.r.bottom + 6 + GAP : m.r.top - 6 - GAP - k))) + "px";
+  };
+  const later = (e) => { if (e && e.target instanceof Node && o.contains(e.target)) return; cancelAnimationFrame(again); again = requestAnimationFrame(place); };
+  const watch = setInterval(() => { if (!lit) return; const r = lit.getBoundingClientRect(); if (!lit.isConnected || r.top + "," + r.left !== at) later(); }, 200);
+  const keys = (e) => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); return end(); }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); o.querySelector(".tourmain").scrollBy(0, e.key === "ArrowDown" ? 60 : -60); return; }
+    if (e.key !== "Tab") return;
+    const b = [...o.querySelectorAll("button")], at = b.indexOf(document.activeElement); e.preventDefault(); b[(at + (e.shiftKey ? b.length - 1 : 1)) % b.length].focus();
+  };
+  const end = () => {
+    cancelAnimationFrame(again); clearInterval(watch); removeEventListener("resize", later); removeEventListener("scroll", later, true); document.removeEventListener("keydown", keys, true);
+    tourNow = tourOff = null; TOUR.set("tour_seen", 1); scrollTo(0, 0);
+    o.innerHTML = ""; o.className = "tourshield"; ["role", "aria-modal", "aria-labelledby", "aria-describedby"].forEach((a) => o.removeAttribute(a));
+    setTimeout(() => o.remove(), TWICE);
+    if (from && from !== document.body && from.isConnected && from.getClientRects().length) from.focus({ preventScroll: true });
+  };
+  tourOff = end;
+  const handOn = (x, y) => {
+    o.style.visibility = "hidden"; const under = x === undefined ? null : document.elementFromPoint(x, y); o.style.visibility = "";
+    const what = "input,textarea,select,button,a[href],summary", el = (under && lit.contains(under) && under.closest(what)) || (lit.matches(what) ? lit : lit.querySelector(what));
+    end(); if (!el) return;
+    if (el.matches("input,textarea,select")) el.focus(); else el.click();
+  };
+  const draw = () => {
+    const c = T[i], last = i === T.length - 1;
+    o.innerHTML = `<div class="tourring${c.tap ? " tap" : ""}" hidden></div><div class="tourcard"><div class="tourmain">${c.pic && TOUR.pic ? '<canvas class="tourpic" aria-hidden="true"></canvas>' : ""}<div class="tourbody"><b id="tourT">${esc(c.title)}</b><p id="tourP">${esc(c.text)}</p></div></div>
+      <div class="tourrow"><span class="tourdots" id="tourN" role="img" aria-label="Card ${i + 1} of ${T.length}">${T.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("")}</span><button type="button" class="tourbtn" data-tour="skip">Skip</button><button type="button" class="tourbtn go" data-tour="next" aria-describedby="tourT tourP tourN">${last ? "Let's go" : "Next"}</button></div></div>`;
+    place();
+    const p = o.querySelector(".tourpic"); if (p) { try { TOUR.pic(p, c.pic); } catch (e) { p.remove(); } }
+    o.querySelector('[data-tour="next"]').focus({ preventScroll: true });
+  };
+  o.addEventListener("click", (e) => {
+    e.stopPropagation(); if (tourNow !== o) return;
+    const b = e.target.closest("[data-tour]"), gone = e.timeStamp - since;
+    if (b && b.dataset.tour === "skip") return end();
+    if (b) { if (gone < TWICE) return; if (i >= T.length - 1) return T[i].go && T[i].tap && lit ? handOn() : end(); since = e.timeStamp; i++; return draw(); }
+    if (T[i].tap && lit && gone >= RING && e.target.closest(".tourring")) handOn(e.clientX, e.clientY);
+  });
+  const still = (e) => { const w = e.target.closest(".tourmain"); if (!w || w.scrollHeight <= w.clientHeight) e.preventDefault(); };
+  o.addEventListener("wheel", still, { passive: false }); o.addEventListener("touchmove", still, { passive: false });
+  o.addEventListener("mousedown", (e) => { if (!e.target.closest("button")) e.preventDefault(); });
+  addEventListener("resize", later); addEventListener("scroll", later, true); document.addEventListener("keydown", keys, true);
+  draw();
+}
+function tourAgain() { if (!TOUR || tourNow) return; TOUR.home(); tourStart(false); }
 (function (TT) {
   var A = TT.app = { d: TT.load(), stack: [], sess: null, timer: null, confirm: null };
   var NAMES = ['Times Tables', 'The Grid', 'Multiply', 'Times Table Trivia'];
@@ -349,7 +468,12 @@ TT.count = function (what) {
   function today() { return TT.testDay !== undefined ? TT.testDay : TT.dayNumber(); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function P() { return A.d.profile; }
-  function save() { TT.save(A.d); }
+  function save() {
+    var was = TT.save(A.d);
+    if (!was) return;
+    A.d = was; TT.dateMissed(A.d.facts, today()); TT.save(A.d); TT.applyLook();
+    if (P().started) { A.found = true; home(); }
+  }
   function title() { return NAMES[P().title] || NAMES[0]; }
   function rec(a, b) { return A.d.facts[TT.key(a, b)]; }
   function reduce() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
@@ -358,8 +482,6 @@ TT.count = function (what) {
     document.body.setAttribute('data-look', P().look || 'slate');
     document.documentElement.style.setProperty('--ts', String(P().text || 1));
   };
-
-   
   function bar(t, opts) {
     opts = opts || {};
     var left = opts.home ? '<button class="icon say" data-act="readscreen" aria-label="Read this screen">🔊</button>'
@@ -380,15 +502,14 @@ TT.count = function (what) {
   function legend(c) {
     return '<div class="legend"><span><i style="border:1px solid var(--line)"></i>not yet</span>' +
       '<span><i style="border:2px solid var(--started)"></i>started ' + c.started + '</span>' +
-      '<span><i style="background:var(--learnt)"></i>learnt ' + c.learnt + '</span>' +
-      '<span><i style="background:var(--secure)"></i>secure ' + c.secure + '</span></div>';
+      '<span><i style="background:var(--learnt)"></i>known ' + c.learnt + '</span>' +
+      '<span><i style="background:var(--secure)"></i>kept ' + c.secure + '</span></div>';
   }
   function meter(c) {
     return '<span class="meter"><span style="width:' + (c.secure / 12 * 100) + '%;background:var(--secure)"></span>' +
       '<span style="width:' + (c.learnt / 12 * 100) + '%;background:var(--learnt)"></span>' +
       '<span style="width:' + (c.started / 12 * 100) + '%;background:var(--started);opacity:.5"></span></span>';
   }
-   
   function dots(a, b) {
     var s = 10, g = 5, r = 3.4;
     function pos(i) { return 6 + i * s + Math.floor(i / 5) * g; }
@@ -397,8 +518,6 @@ TT.count = function (what) {
     return '<svg class="dots" viewBox="0 0 ' + w + ' ' + h + '" style="max-width:' + Math.min(300, w * 2.4) + 'px" role="img" aria-label="' + a + ' rows of ' + b + ' dots">' + out + '</svg>';
   }
   function times(a, b) { return a + ' × ' + b; }
-
-   
   var S = {};
   S.first = function () {
     var p = P(), t = '';
@@ -408,11 +527,11 @@ TT.count = function (what) {
     });
     var n = '';
     NAMES.forEach(function (x, i) { n += '<button class="chip' + (p.title === i ? ' on' : '') + '" data-act="title:' + i + '">' + esc(x) + '</button>'; });
-    return { say: 'Pick a look and a name. Then tap Next.', html: bar('Set it up', { right: '<span class="spacer"></span>', home: false }).replace('data-act="back"', 'data-act="none" style="visibility:hidden"') +
+    return { say: 'Pick a look, and a name for the app. Then tap Next.', html: bar('Set it up', { right: '<span class="spacer"></span>', home: false }).replace('data-act="back"', 'data-act="none" style="visibility:hidden"') +
       '<div class="main"><p class="big">Learn them once.<br>Keep them for good.</p>' +
       '<label class="note" for="nm">What should it call you? (stays on this device)</label><input id="nm" autocomplete="off" autocapitalize="words" maxlength="20" value="' + esc(p.name) + '" enterkeyhint="done">' +
       '<p class="note">Pick a look</p><div class="tiles">' + t + '</div>' +
-      '<p class="note">Pick a name</p><div class="choices">' + n + '</div>' +
+      '<p class="note">What should the app be called?</p><div class="choices">' + n + '</div>' +
       '<div style="flex:1"></div><button class="btn go" data-act="firstnext">Next</button></div>' };
   };
   S.homecard = function () {
@@ -430,12 +549,13 @@ TT.count = function (what) {
     var b = '';
     if (!placed) b += '<button class="btn go" data-act="start:place">Show what you know<span class="sub">· 24 questions, no clock</span></button>';
     if (placed && due) b += '<button class="btn go" data-act="start:review">Review<span class="sub">· ' + due + ' to bring back today</span></button>';
-    b += '<button class="btn' + (placed && !due ? ' go' : '') + '" data-act="go:tables">Practise a table</button>';
+    b += '<button class="btn' + (placed && !due ? ' go' : '') + '" data-act="go:tables">Pick a table</button>';
+    if (!placed && due) b += '<button class="btn" data-act="start:review">Review<span class="sub">· ' + due + ' to bring back today</span></button>';
     if (placed && !due) b += '<button class="btn" disabled>Review<span class="sub">· nothing due today</span></button>';
     if (placed) b += '<button class="btn" data-act="start:place">' + (checkAgain ? 'Check how far you’ve come' : 'Show what you know') + '<span class="sub">· no clock</span></button>';
-    return { say: placed ? 'Your grid. Green is learnt, gold is secure. Pick something to do.' : 'Start with Show what you know. Twenty four questions, no clock.',
+    return { say: placed ? 'Your grid. Green is known, gold is kept. Pick something to do.' : 'Start with Show what you know. Twenty four questions, no clock.',
       html: bar(title(), { home: true }) + '<div class="main">' + gridHTML() + legend(c) +
-        '<p class="note">' + (c.lit ? c.lit + ' of 78 facts lit' + who + '. ' : '') + 'Turnarounds count once: 7 × 8 lights 8 × 7 too.</p>' + b + '</div>' };
+        '<p class="note">' + (c.lit ? c.lit + ' of 78 facts lit' + who + '. ' : '') + '7 × 8 and 8 × 7 are one fact, so both squares light up.</p>' + b + '</div>' };
   };
   S.tables = function () {
     var lo = null, last = A.d.place[A.d.place.length - 1];
@@ -475,44 +595,46 @@ TT.count = function (what) {
     [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (k) { keys += '<button class="key" data-act="k:' + k + '">' + k + '</button>'; });
     keys += '<button class="key" data-act="k:del" aria-label="Delete">⌫</button><button class="key" data-act="k:0">0</button><button class="key ok" data-act="k:ok" aria-label="Check">✓</button>';
     return { say: TT.sumWords(q[0], q[1]), auto: true, html: bar(label, { right: right }) +
-      '<div class="main"><div class="progress"><span style="width:' + (s.done / s.total * 100) + '%"></span></div><p class="note" id="count">' + count + '</p>' +
+      '<div class="main quiz"><div class="progress"><span style="width:' + (s.done / s.total * 100) + '%"></span></div><p class="note" id="count">' + count + '</p>' +
       '<div class="qwrap"><div class="qsum">' + times(q[0], q[1]) + '</div><div class="qans' + (s.right ? ' right pop' : '') + '" id="ans" aria-live="polite">' + (s.typed || '&nbsp;') + '</div>' +
       (s.right ? '<p class="note">' + (reduce() ? 'Tap anywhere to go on' : '✓') + '</p>' : '') + '</div>' +
-      '<div class="pad">' + keys + '</div></div>' };
+      '<button class="btn small unsure" data-act="unsure">Not sure</button><div class="pad">' + keys + '</div></div>' };
   };
   function missCard(s) {
     var q = s.q[s.i], a = q[0], b = q[1], p = a * b, nf = TT.nearFact(a, b);
-    var steps = nf.steps.map(function (st) { return st[0] + ' = <b>' + st[1] + '</b>'; }).join('<br>');
+    var steps = nf.lines.map(function (t) { return esc(t).replace(/( is | are | = )(\d+)\.$/, '$1<b>$2</b>.'); }).join('<br>');
     var swap = TT.isSwap(s.typed, p) ? '<p class="flag">Nearly: the digits are the wrong way round.</p>' : (s.typed ? '<p class="flag">You put ' + esc(s.typed) + '.</p>' : '');
-    return { say: TT.sumWords(a, b) + ' is ' + p + '. ' + nf.say, auto: true, html: bar('Not quite') +
-      '<div class="main"><button class="miss" data-act="carryon"><div class="fact pop">' + times(a, b) + ' = ' + p + '</div>' + swap +
+    return { say: TT.sumWords(a, b) + ' is ' + p + '. ' + nf.say, auto: true, html: bar(s.unsure ? 'Here it is' : 'Not quite') +
+      '<div class="main"><div class="miss"><div class="fact pop">' + times(a, b) + ' = ' + p + '</div>' + swap +
       dots(a, b) + (a !== b ? '<p class="why">Same as <b>' + times(b, a) + '</b></p>' : '') +
-      '<p class="why">' + esc(nf.say) + '<br>' + steps + '</p></button>' +
-      '<button class="btn go" data-act="carryon">Carry on</button></div>' };
+      '<p class="why">' + steps + '</p></div>' +
+      '<button class="btn go" data-act="carryon">Got it</button></div>' };
   }
   S.result = function () {
-    var s = A.sess, h = '', sayit = '', btns = '';
+    var s = A.sess, h = '', sayit = '', btns = '', gone = Object.keys(s.wrong).length;
+    var more = TT.dueKeys(A.d.facts, today() + 1).length;
+    var after = (gone ? 'The ones you missed will come back.' : 'Nothing missed.') + (more ? ' Tomorrow: ' + more + ' to bring back.' : '');
     if (s.mode === 'place') {
       var res = s.res, right = res.filter(function (r) { return r[2]; }).length, lo = TT.lowestFailed(res);
-      sayit = 'You knew ' + right + ' of ' + res.length + '. ' + (lo ? 'Start with the ' + lo + 's.' : '');
-      h = '<p class="done pop">' + right + ' / ' + res.length + '</p><p class="big">' + (lo ? 'Start with the ' + lo + 's' : 'Every one right') + '</p>' +
-        '<p class="note">Your grid now shows what you know. Facts you got right are lit.</p>' +
+      sayit = 'You knew ' + right + ' of ' + res.length + '. ' + (lo ? 'Start with the ' + lo + 's. ' : '') + after;
+      h = '<p class="done pop">' + right + ' of ' + res.length + '</p><p class="big">' + (lo ? 'Start with the ' + lo + 's' : 'Every one right') + '</p>' +
+        '<p class="note">Your grid now shows what you know. Facts you got right are lit.</p><p class="note">' + after + '</p>' +
         '<p class="note">How was that? (one tap, stays on this device)</p><div class="faces">' +
         ['😌', '🙂', '😣'].map(function (f, i) { return '<button class="icon' + (s.feel === i ? '' : (s.feel !== undefined ? ' off' : '')) + '" data-act="feel:' + i + '" aria-label="' + ['easy', 'OK', 'hard'][i] + '">' + f + '</button>'; }).join('') + '</div>';
-      btns = (lo ? '<button class="btn go" data-act="go:table:' + lo + '">Practise the ' + lo + 's</button>' : '') + '<button class="btn" data-act="home">Home</button>';
+      btns = (lo ? '<button class="btn go" data-act="go:table:' + lo + '">Go to the ' + lo + 's</button>' : '') + '<button class="btn" data-act="home">Home</button>';
     } else if (s.mode === 'test' && s.missed.length) {
       var got = s.total - s.missed.length;
       sayit = got + ' out of ' + s.total + '. Now just the ' + s.missed.length + ' you missed.';
-      h = '<p class="done pop">' + got + ' / ' + s.total + '</p><p class="big">Now just the ' + s.missed.length + ' you missed</p>';
+      h = '<p class="done pop">' + got + ' of ' + s.total + '</p><p class="big">Now just the ' + s.missed.length + ' you missed</p>';
       btns = '<button class="btn go" data-act="retry">Go</button><button class="btn" data-act="back">Stop for now</button>';
     } else if (s.mode === 'test') {
-      sayit = s.round === 1 ? 'Twelve out of twelve.' : 'All twelve right now.';
-      h = '<p class="done pop">' + (s.round === 1 ? '12 / 12' : '✓') + '</p><p class="big">' + (s.round === 1 ? 'The ' + s.n + 's: all 12, first go' : 'All 12 right now') + '</p>' +
-        (s.round > 1 ? '<p class="note">First go: ' + s.firstScore + ' of 12. The ones you missed will come back in Review.</p>' : '<p class="note">They will come back in Review to stay secure.</p>');
+      sayit = (s.round === 1 ? 'Twelve out of twelve. ' : 'All twelve right now. ') + after;
+      h = '<p class="done pop">' + (s.round === 1 ? '12 of 12' : '✓') + '</p><p class="big">' + (s.round === 1 ? 'The ' + s.n + 's: all 12, first go' : 'All 12 right now') + '</p>' +
+        (s.round > 1 ? '<p class="note">First go: ' + s.firstScore + ' of 12. ' + after + '</p>' : '<p class="note">' + after + '</p>');
       btns = '<button class="btn go" data-act="go:tables">Another table</button><button class="btn" data-act="home">Home</button>';
     } else {
-      sayit = s.firstRight + ' of ' + s.orig + ' right first time.';
-      h = '<p class="done pop">' + s.firstRight + ' / ' + s.orig + '</p><p class="big">right first time</p><p class="note">The ones you missed came back until you had them.</p>';
+      sayit = s.firstRight + ' of ' + s.orig + ' right first time. ' + after;
+      h = '<p class="done pop">' + s.firstRight + ' of ' + s.orig + '</p><p class="big">right first time</p><p class="note">' + after + '</p>';
       btns = s.mode === 'try' ? '<button class="btn go" data-act="start:test:' + s.n + '">Test the ' + s.n + 's</button><button class="btn" data-act="start:try:' + s.n + ':1">Try again</button><button class="btn" data-act="home">Home</button>'
                               : '<button class="btn go" data-act="home">Home</button>';
     }
@@ -525,12 +647,13 @@ TT.count = function (what) {
     [[1, 'Normal'], [1.15, 'Large'], [1.3, 'Larger']].forEach(function (x) { z += '<button class="chip' + (p.text === x[0] ? ' on' : '') + '" data-act="text:' + x[0] + '">' + x[1] + '</button>'; });
     return { say: 'Settings.', html: bar('Settings') + '<div class="main">' +
       '<label class="note" for="nm">Your name (stays on this device)</label><input id="nm" autocomplete="off" maxlength="20" value="' + esc(p.name) + '" enterkeyhint="done">' +
-      '<p class="note">Look</p><div class="tiles">' + t + '</div><p class="note">Name</p><div class="choices">' + n + '</div>' +
+      '<p class="note">Look</p><div class="tiles">' + t + '</div><p class="note">The app’s name</p><div class="choices">' + n + '</div>' +
       '<p class="note">Text size</p><div class="choices">' + z + '</div>' +
       '<p class="note">Voice</p><div class="choices"><button class="chip' + (p.voice ? ' on' : '') + '" data-act="voiceset:1">On</button><button class="chip' + (!p.voice ? ' on' : '') + '" data-act="voiceset:0">Off</button></div>' +
       (TT.canSpeak() ? '' : '<p class="flag">This browser has no voice.</p>') +
       '<button class="btn" data-act="go:backup">Backup and restore</button>' +
       '<button class="btn small" data-act="homecard">Add to Home Screen: how</button>' +
+      '<button class="btn small" data-act="tour">Show me around again</button>' +
       '<button class="btn small" data-act="reset">Start again from nothing</button>' +
       '<p class="note">Version ' + esc(TT.VERSION) + (TT.EDITION === 'test' ? ' (test version)' : '') + '</p></div>' };
   };
@@ -542,8 +665,6 @@ TT.count = function (what) {
       '<p class="note" style="margin-top:10px">Restore: paste a code, then tap Restore.</p><textarea id="incode" rows="3" aria-label="Paste a backup code"></textarea>' +
       '<button class="btn" data-act="restore">Restore</button><p class="note" id="msg" aria-live="polite"></p></div>' };
   };
-
-   
   var root;
   function draw() {
     var top = A.stack[A.stack.length - 1], f = S[top.name];
@@ -557,22 +678,24 @@ TT.count = function (what) {
     var c = A.confirm;
     return '<div style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9">' +
       '<div class="card" style="max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px"><p class="big" style="font-size:1.2rem">' + esc(c.text) + '</p>' +
-      '<div class="two"><button class="btn" data-act="cno">' + esc(c.no) + '</button><button class="btn go" data-act="cyes">' + esc(c.yes) + '</button></div></div></div>';
+      '<div class="two"><button class="btn' + (c.stay ? ' go' : '') + '" data-act="cno">' + esc(c.no) + '</button><button class="btn' + (c.stay ? '' : ' go') + '" data-act="cyes">' + esc(c.yes) + '</button></div></div></div>';
   }
+  var moved = 0, tapped = null, TWICE = 500, NEAR = 44;
   function go(name, args, replace) {
-    TT.hush(); clearTimeout(A.timer);
+    moved++; TT.hush(); clearTimeout(A.timer);
     if (replace) A.stack[A.stack.length - 1] = { name: name, args: args || [] };
     else { A.stack.push({ name: name, args: args || [] }); try { history.pushState({ d: A.stack.length }, ''); } catch (e) {} }
     draw();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
-  function home() { A.sess = null; A.stack = [{ name: 'home', args: [] }]; try { history.pushState({ d: 1 }, ''); } catch (e) {} draw(); }
+  function home() { moved++; A.sess = null; A.stack = [{ name: 'home', args: [] }]; try { history.pushState({ d: 1 }, ''); } catch (e) {} draw(); tourMaybe(); }
   function inRound() { var t = A.stack[A.stack.length - 1].name; return t === 'quiz' && A.sess && A.sess.done > 0; }
   function back() {
-    if (inRound()) { ask('End this round? Your answers so far are kept.', 'End it', 'Keep going', function () { A.sess = null; popOne(); }); return; }
+    if (inRound()) { ask('Stop here? Your answers are saved.', 'Stop', 'Keep going', function () { A.sess = null; popOne(); }, true); return; }
     popOne();
   }
   function popOne() {
+    moved++;
     TT.hush(); clearTimeout(A.timer);
     if (A.stack.length > 1) A.stack.pop();
     var t = A.stack[A.stack.length - 1].name;
@@ -580,9 +703,7 @@ TT.count = function (what) {
     if (!A.stack.length) A.stack = [{ name: 'home', args: [] }];
     draw();
   }
-  function ask(text, yes, no, fn) { A.confirm = { text: text, yes: yes, no: no, fn: fn }; draw(); }
-
-   
+  function ask(text, yes, no, fn, stay) { moved++; A.confirm = { text: text, yes: yes, no: no, fn: fn, stay: stay }; draw(); }
   function startRound(mode, n, mixed) {
     TT.count('round-start/' + mode);
     var q;
@@ -591,7 +712,7 @@ TT.count = function (what) {
     else if (mode === 'test') q = TT.tableQs(n, true);
     else q = TT.tableQs(n, !!mixed);
     if (!q.length) { home(); return; }
-    A.sess = { kind: 'quiz', mode: mode, n: n, q: q, i: 0, done: 0, total: q.length, orig: q.length, typed: '', firstRight: 0, missed: [], res: [], round: 1, again: {}, t0: Date.now() };
+    A.sess = { kind: 'quiz', mode: mode, n: n, q: q, i: 0, done: 0, total: q.length, orig: q.length, typed: '', firstRight: 0, missed: [], res: [], wrong: {}, round: 1, again: {}, t0: Date.now() };
     go('quiz', []);
   }
   function key(k) {
@@ -604,27 +725,34 @@ TT.count = function (what) {
     else if (s.typed.length < 3) s.typed += k;
     var el = document.getElementById('ans'); if (el) el.innerHTML = s.typed || '&nbsp;';
   }
-  
-
   function check() {
-    var s = A.sess, q = s.q[s.i], ok = (+s.typed === q[0] * q[1]), k = TT.key(q[0], q[1]), d = today();
+    var s = A.sess, q = s.q[s.i], ok = !s.unsure && (+s.typed === q[0] * q[1]), k = TT.key(q[0], q[1]), d = today();
     A.d.facts[k] = TT.record(A.d.facts[k], ok, d, s.mode === 'place' ? 'place' : s.mode === 'review' ? 'review' : 'try');
     A.d.log.push([d, k, ok ? 1 : 0, Date.now() - s.t0, s.mode]);
     if (s.mode === 'place') s.res.push([q[0], q[1], ok]);
     if (ok && !q[2]) s.firstRight++;
     if (!ok) {
+      s.wrong[k] = 1;
       if (s.mode === 'test') s.missed.push([q[0], q[1]]);
       else if (s.mode !== 'place' && !s.again[k]) { s.again[k] = 1; s.q.splice(Math.min(s.i + 4, s.q.length), 0, [q[0], q[1], 'again']); s.total = s.q.length; }
     }
     save();
     s.done++;
     if (ok) { s.right = true; A.silent = true; draw(); if (!reduce()) A.timer = setTimeout(next, 900); }
-    else { s.miss = true; draw(); }
+    else { s.miss = true; s.missAt = performance.now(); draw(); }
   }
+  function unsure() {
+    var s = A.sess;
+    if (!s || s.miss) return;
+    if (s.right) { next(); return; }
+    s.typed = ''; s.unsure = true; check();
+  }
+  var CARD_HOLD = 700;
+  function closeCard() { var s = A.sess; if (s && s.miss && performance.now() - s.missAt >= CARD_HOLD) next(); }
   function next() {
     var s = A.sess; if (!s) return;
-    clearTimeout(A.timer);
-    s.right = false; s.miss = false; s.typed = ''; s.i++; s.t0 = Date.now();
+    moved++; clearTimeout(A.timer);
+    s.right = false; s.miss = false; s.unsure = false; s.typed = ''; s.i++; s.t0 = Date.now();
     if (s.i >= s.q.length) {
       TT.count('round-end/' + s.mode);
       if (s.mode === 'place') A.d.place.push({ day: today(), res: s.res });
@@ -638,8 +766,6 @@ TT.count = function (what) {
     s.q = TT.shuffle(s.missed); s.missed = []; s.i = 0; s.done = 0; s.total = s.q.length; s.orig = s.q.length; s.round++; s.firstRight = 0; s.t0 = Date.now();
     go('quiz', [], true);
   }
-
-   
   var ACT = {
     none: function () {},
     back: back, home: home,
@@ -650,38 +776,59 @@ TT.count = function (what) {
     text: function (a) { P().text = +a[1]; save(); TT.applyLook(); keepName(); draw(); },
     voice: function () { P().voice = !P().voice; save(); if (!P().voice) TT.hush(); A.silent = !P().voice; draw(); },
     voiceset: function (a) { P().voice = a[1] === '1'; save(); keepName(); draw(); if (P().voice) TT.say('Voice on.'); },
-    firstnext: function () { keepName(); P().started = true; save(); TT.say('Ready.', false); if (standalone()) { P().homeDone = true; save(); home(); } else go('homecard', [], true); },
+    firstnext: function () { A.found = false; keepName(); P().started = true; save(); if (A.found) return; TT.say('Ready.', false); if (standalone()) { P().homeDone = true; save(); home(); } else go('homecard', [], true); },
     homecard: function () { go('homecard'); },
+    tour: function () { keepName(); tourAgain(); },
     homedone: function () { P().homeDone = true; save(); home(); },
     homelater: function () { home(); },
     start: function (a) { startRound(a[1], a[2] !== undefined ? +a[2] : null, a[3] === '1'); },
     see: function (a) { A.sess = null; go('see', [+a[1], a[2] === '1']); },
-    seenext: function () { var s = A.sess; if (s.i < s.list.length - 1) { s.i++; draw(); } else { var n = s.n; A.sess = null; startRound('try', n, false); } },
+    seenext: function () { var s = A.sess; if (s.i < s.list.length - 1) { s.i++; if (s.i === s.list.length - 1) moved++; draw(); } else { var n = s.n; A.sess = null; startRound('try', n, false); } },
     k: function (a) { key(a[1]); },
-    carryon: function () { next(); },
+    carryon: closeCard, unsure: unsure,
     retry: retry,
     feel: function (a) { var s = A.sess; s.feel = +a[1]; var last = A.d.place[A.d.place.length - 1]; if (last) last.feel = ['easy', 'ok', 'hard'][s.feel]; save(); draw(); },
-    reset: function () { ask('Start again from nothing? This clears all progress on this device.', 'Clear it', 'Keep it', function () { var p = P(); A.d = TT.blank(); A.d.profile = p; save(); home(); }); },
+    reset: function () { ask('Start again from nothing? This clears all progress on this device. If you might want it back, make a backup code first.', 'Clear it', 'Keep it', function () { var p = P(); A.d = TT.blank(); A.d.profile = p; save(); home(); }, true); },
     makecode: function () { var t = document.getElementById('code'); t.value = TT.exportCode(A.d); t.classList.remove('hidden'); document.getElementById('copy').classList.remove('hidden'); t.focus(); t.select(); },
     copycode: function () { var t = document.getElementById('code'), m = document.getElementById('msg'); try { navigator.clipboard.writeText(t.value).then(function () { m.textContent = 'Copied.'; }, function () { t.select(); m.textContent = 'Select the code and copy it.'; }); } catch (e) { t.select(); m.textContent = 'Select the code and copy it.'; } },
     restore: function () {
       var v = document.getElementById('incode').value, d = TT.importCode(v), m = document.getElementById('msg');
+      if (!v.trim()) { m.textContent = 'Paste a code in the box first.'; return; }
       if (!d) { m.textContent = 'That code did not work. Check it was copied in full.'; return; }
-      ask('Restore this backup? It replaces the progress on this device.', 'Restore', 'Cancel', function () { A.d = d; save(); TT.applyLook(); home(); });
+      ask('Restore this backup? It replaces the progress on this device.', 'Restore', 'Cancel', function () { A.d = d; TT.dateMissed(A.d.facts, today()); save(); TT.applyLook(); home(); });
     },
     cyes: function () { var f = A.confirm.fn; A.confirm = null; f(); },
-    cno: function () { A.confirm = null; draw(); }
+    cno: function () { moved++; A.confirm = null; draw(); }
   };
   function keepName() { var el = document.getElementById('nm'); if (el) { P().name = el.value.trim().slice(0, 20); save(); } }
-
+  function aloud() { return P().voice && TT.hasVoice(); }
+  tourSetup({
+    cards: function () {
+      return [
+        { title: 'Your grid', text: 'Each square is one question, up to 12 × 12. Green: you know it. Gold: you still know it two weeks later.', sel: '.grid', small: '.legend' },
+        { title: aloud() ? 'It reads aloud' : 'Make it yours', text: aloud() ? 'You will hear each question. In here you can turn the voice off, and change how it looks.' : 'In here you can change how it looks, and the size of the words.', sel: '[data-act="go:settings"]' },
+        { title: 'Start here', text: '24 questions, no clock. If you don’t know one, tap Not sure. The ones you miss come back tomorrow.', sel: '[data-act="start:place"]', tap: true, go: true }
+      ];
+    },
+    get: function (k, other) { return P()[k] && TT.kept() ? P()[k] : other; },
+    set: function (k, v) { P()[k] = v; save(); },
+    ready: function () { return A.stack.length === 1 && A.stack[0].name === 'home' && !A.confirm; },
+    fresh: function () { return P().started && !A.d.log.length && !A.d.place.length && !Object.keys(A.d.facts).length; },
+    home: home, wait: 700
+  });
   TT.start = function (el) {
     root = el; TT.applyLook();
+    if (TT.dateMissed(A.d.facts, today())) save();
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     root.addEventListener('click', function (e) {
       var t = e.target.closest('[data-act]');
       if (!t) { if (A.sess && A.sess.right && reduce()) next(); return; }
-      var parts = t.getAttribute('data-act').split(':');
-      if (ACT[parts[0]]) { e.preventDefault(); ACT[parts[0]](parts); }
+      var parts = t.getAttribute('data-act').split(':'), now = performance.now(), was = moved;
+      if (!ACT[parts[0]]) return;
+      e.preventDefault();
+      if (e.detail && tapped && now - tapped.at < TWICE && Math.abs(e.clientX - tapped.x) < NEAR && Math.abs(e.clientY - tapped.y) < NEAR) return;
+      ACT[parts[0]](parts);
+      tapped = moved !== was && e.detail && parts[0] !== 'k' && parts[0] !== 'back' ? { x: e.clientX, y: e.clientY, at: now } : null;
     });
     root.addEventListener('change', function (e) { if (e.target.id === 'nm') keepName(); });
     document.addEventListener('keydown', function (e) {
@@ -690,9 +837,11 @@ TT.count = function (what) {
       if (!top || top.name !== 'quiz' || !A.sess) return;
       if (/^[0-9]$/.test(e.key)) key(e.key);
       else if (e.key === 'Backspace') key('del');
-      else if (e.key === 'Enter') { if (A.sess.miss || A.sess.right) next(); else key('ok'); }
+      else if (e.key === 'Enter') { if (A.sess.miss) closeCard(); else if (A.sess.right) next(); else key('ok'); }
     });
     window.addEventListener('popstate', function () {
+      tapped = null;
+      if (tourEnd()) { try { history.pushState({}, ''); } catch (e) {} return; }
       if (A.confirm) { A.confirm = null; draw(); try { history.pushState({}, ''); } catch (e) {} return; }
       if (inRound()) { try { history.pushState({}, ''); } catch (e) {} back(); return; }
       if (A.stack.length > 1) popOne();
@@ -701,13 +850,9 @@ TT.count = function (what) {
     if (!P().started) { A.stack = [{ name: 'first', args: [] }]; draw(); }
     else home();
   };
-   
   if (TT.EDITION === 'test') window.__tt = { setDay: function (n) { TT.testDay = n; }, data: function () { return A.d; }, today: today, sess: function () { return A.sess; } };
 })(TT);
-
- 
 TT.start(document.getElementById('app'));
-
 </script>
 <script data-goatcounter="https://glassfiles.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
